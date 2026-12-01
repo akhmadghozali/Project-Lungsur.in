@@ -33,18 +33,24 @@
                 <!-- Dashboard -->
                 <a href="{{ route('admin.dashboard') }}"
                    class="flex items-center gap-2.5 rounded-xl px-3 py-2 transition {{ $active === 'dashboard' ? 'bg-blue-600 font-semibold text-white shadow-xs' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
-                    <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                    <svg class="h-4 w-4 shrink-0 {{ $active === 'dashboard' ? 'text-white' : 'text-slate-400' }}"
+                         fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                              d="M4 6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6Zm10 0a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2V6ZM4 16a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2Zm10 0a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2Z"/>
                     </svg>
                     <span>Dashboard</span>
                 </a>
 
-                <!-- User Verification -->
+                <!-- Verifikasi User -->
                 <a href="{{ route('admin.verifications.index') }}"
                    class="flex items-center justify-between rounded-xl px-3 py-2 transition {{ $active === 'verifications' ? 'bg-blue-600 font-semibold text-white shadow-xs' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                     <span class="flex items-center gap-2.5">
-                        <span class="text-sm leading-none">🛡</span>
-                        <span>User Verification</span>
+                        <svg class="h-4 w-4 shrink-0 {{ $active === 'verifications' ? 'text-white' : 'text-slate-400' }}"
+                             fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                  d="M9 12.75 11.25 15 15 9.75M12 3l8.25 4.5v5.25c0 4.5-3.75 7.5-8.25 9-4.5-1.5-8.25-4.5-8.25-9V7.5L12 3Z"/>
+                        </svg>
+                        <span>Verifikasi User</span>
                     </span>
                     @if ($pendingKtmCount > 0)
                         <span class="rounded-full bg-red-500 px-1.5 py-0.5 text-[10px] font-bold text-white shadow-xs">{{ $pendingKtmCount }}</span>
@@ -61,7 +67,11 @@
                 <a href="{{ route('admin.payments.boost') }}"
                    class="flex items-center justify-between rounded-xl px-3 py-2 transition {{ $active === 'payments.boost' ? 'bg-blue-600 font-semibold text-white shadow-xs' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                     <span class="flex items-center gap-2.5">
-                        <span class="text-amber-400 leading-none text-xs">⚡</span>
+                        <svg class="h-4 w-4 shrink-0 {{ $active === 'payments.boost' ? 'text-white' : 'text-slate-400' }}"
+                             fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                  d="m13 2-9 12h7l-1 8 10-13h-7l1-7Z"/>
+                        </svg>
                         <span>Verifikasi Boost Iklan</span>
                     </span>
                     @if ($pendingBoostCount > 0)
@@ -73,7 +83,13 @@
                 <a href="{{ route('admin.payments.auction') }}"
                    class="flex items-center justify-between rounded-xl px-3 py-2 transition {{ $active === 'payments.auction' ? 'bg-blue-600 font-semibold text-white shadow-xs' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                     <span class="flex items-center gap-2.5">
-                        <span class="text-sky-300 leading-none text-xs">🔨</span>
+                        <svg class="h-4 w-4 shrink-0 {{ $active === 'payments.auction' ? 'text-white' : 'text-slate-400' }}"
+                             fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                            <rect x="3" y="6" width="18" height="12" rx="2"/>
+                            <circle cx="12" cy="12" r="2.5"/>
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                  d="M7 9h.01M17 15h.01"/>
+                        </svg>
                         <span>Verifikasi Biaya Lelang</span>
                     </span>
                     @if ($pendingAuctionCount > 0)
@@ -91,7 +107,13 @@
                 <a href="{{ route('admin.reports.index') }}"
                    class="flex items-center justify-between rounded-xl px-3 py-2 transition {{ $active === 'reports' ? 'bg-blue-600 font-semibold text-white shadow-xs' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                     <span class="flex items-center gap-2.5">
-                        <span class="text-rose-400 leading-none text-xs">🚩</span>
+                        <svg class="h-4 w-4 shrink-0 {{ $active === 'reports' ? 'text-white' : 'text-slate-400' }}"
+                             fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                  d="M7.5 3.75h6l4.5 4.5v12H7.5a2.25 2.25 0 0 1-2.25-2.25V6A2.25 2.25 0 0 1 7.5 3.75Z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                  d="M13.5 3.75v4.5H18M9 12h6M9 15.75h6"/>
+                        </svg>
                         <span>Laporan Iklan</span>
                     </span>
                     @if ($pendingListingReportsCount > 0)
@@ -103,7 +125,13 @@
                 <a href="{{ route('admin.account_reports.index') }}"
                    class="flex items-center justify-between rounded-xl px-3 py-2 transition {{ $active === 'account_reports' ? 'bg-blue-600 font-semibold text-white shadow-xs' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                     <span class="flex items-center gap-2.5">
-                        <span class="text-rose-400 leading-none text-xs">🛡</span>
+                        <svg class="h-4 w-4 shrink-0 {{ $active === 'account_reports' ? 'text-white' : 'text-slate-400' }}"
+                             fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                  d="M15 19.5a6 6 0 0 0-12 0m12 0h6m-6 0a6 6 0 0 0-1.2-3.6M9 13.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                  d="M18 8.25v4.5m-2.25-2.25h4.5"/>
+                        </svg>
                         <span>Laporan Akun</span>
                     </span>
                     @if ($pendingAccountReportsCount > 0)

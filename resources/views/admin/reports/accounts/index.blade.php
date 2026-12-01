@@ -37,7 +37,7 @@
 <div class="flex min-h-screen">
 
     {{-- ===== SIDEBAR UTAMA ===== --}}
-    @include('admin.layouts.sidebar')
+    <x-admin-sidebar active="account_reports" />
 
     {{-- ===== KONTEN UTAMA ===== --}}
     <div class="flex min-w-0 flex-1 flex-col">

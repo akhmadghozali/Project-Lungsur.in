@@ -190,7 +190,7 @@
                               d="M9 12.75 11.25 15 15 9.75M12 3l8.25 4.5v5.25c0 4.5-3.75 7.5-8.25 9-4.5-1.5-8.25-4.5-8.25-9V7.5L12 3Z"/>
                     </svg>
 
-                    <span>User Verification</span>
+                    <span>Verifikasi User</span>
                 </span>
 
                 @if ($pendingVerificationCount > 0)
