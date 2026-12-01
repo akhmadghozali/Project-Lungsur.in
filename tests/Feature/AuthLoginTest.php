@@ -99,10 +99,10 @@ class AuthLoginTest extends TestCase
         ]);
 
         $response->assertStatus(403)
-            ->assertJsonPath('status', 'error')
+            ->assertJsonPath('status', 'account_banned')
             ->assertJsonPath(
                 'message',
-                'Akun Anda ditangguhkan sementara oleh administrator. Silakan hubungi admin jika merasa ini kekeliruan.'
+                'Akun Anda sedang diblokir sementara karena pelanggaran ketentuan platform.'
             );
 
         $this->assertGuest();
@@ -122,10 +122,10 @@ class AuthLoginTest extends TestCase
         ]);
 
         $response->assertStatus(403)
-            ->assertJsonPath('status', 'error')
+            ->assertJsonPath('status', 'account_banned')
             ->assertJsonPath(
                 'message',
-                'Akun Anda diblokir permanen oleh administrator. Silakan hubungi admin jika merasa ini kekeliruan.'
+                'Akun Anda diblokir secara permanen karena pelanggaran ketentuan platform.'
             );
 
         $this->assertGuest();

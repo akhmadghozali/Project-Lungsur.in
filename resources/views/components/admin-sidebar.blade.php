@@ -11,7 +11,8 @@
     $pendingKtmCount = \App\Models\User::where('verification_status', 'pending')->count();
     $pendingBoostCount = \App\Models\BoostPayment::where('status', 'pending')->count();
     $pendingAuctionCount = \App\Models\AuctionPayment::where('status', 'pending')->count();
-    $pendingReportsCount = \App\Models\Report::where('status', 'pending')->count();
+    $pendingListingReportsCount = \App\Models\Report::where('report_type', 'listing')->where('status', 'pending')->count();
+    $pendingAccountReportsCount = \App\Models\Report::where('report_type', 'account')->where('status', 'pending')->count();
 @endphp
 
 <aside class="hidden lg:flex w-60 shrink-0 flex-col bg-[#1c2541] text-slate-300 border-r border-slate-800/80 sticky top-0 h-screen no-print print:hidden select-none">
@@ -86,15 +87,27 @@
         <div>
             <div class="px-3 pb-1 text-[10px] font-bold tracking-widest text-slate-400 uppercase">SISTEM & ADUAN</div>
             <nav class="space-y-0.5 text-xs font-medium">
-                <!-- Reported Items -->
+                <!-- Laporan Iklan -->
                 <a href="{{ route('admin.reports.index') }}"
                    class="flex items-center justify-between rounded-xl px-3 py-2 transition {{ $active === 'reports' ? 'bg-blue-600 font-semibold text-white shadow-xs' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                     <span class="flex items-center gap-2.5">
                         <span class="text-rose-400 leading-none text-xs">🚩</span>
-                        <span>Reported Items</span>
+                        <span>Laporan Iklan</span>
                     </span>
-                    @if ($pendingReportsCount > 0)
-                        <span class="rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-bold text-white shadow-xs">{{ $pendingReportsCount }}</span>
+                    @if ($pendingListingReportsCount > 0)
+                        <span class="rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-bold text-slate-900 shadow-xs">{{ $pendingListingReportsCount }}</span>
+                    @endif
+                </a>
+
+                <!-- Laporan Akun -->
+                <a href="{{ route('admin.account_reports.index') }}"
+                   class="flex items-center justify-between rounded-xl px-3 py-2 transition {{ $active === 'account_reports' ? 'bg-blue-600 font-semibold text-white shadow-xs' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
+                    <span class="flex items-center gap-2.5">
+                        <span class="text-rose-400 leading-none text-xs">🛡</span>
+                        <span>Laporan Akun</span>
+                    </span>
+                    @if ($pendingAccountReportsCount > 0)
+                        <span class="rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-bold text-white shadow-xs">{{ $pendingAccountReportsCount }}</span>
                     @endif
                 </a>
             </nav>
