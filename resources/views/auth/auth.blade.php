@@ -28,9 +28,9 @@
                      x-transition:leave-end="opacity-0 -translate-x-4"
                      class="col-start-1 row-start-1 h-full flex flex-col justify-between p-5 sm:p-8 lg:p-12 text-white relative overflow-hidden">
                 
-                    <img src="{{ asset('images/auth/auth-login.jpg') }}" 
+                    <img src="{{ asset('images/auth/auth-login.svg') }}" 
                          alt="Kamar Kos Mahasiswa Malam" 
-                         class="absolute inset-0 w-full h-full object-cover object-center pointer-events-none opacity-75">
+                         class="absolute inset-0 w-full h-full object-cover object-center pointer-events-none opacity-80">
 
                     <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/75 via-40% to-slate-950/20 to-80% pointer-events-none"></div>
 
@@ -75,9 +75,9 @@
                      x-transition:leave-end="opacity-0 translate-x-4"
                      class="col-start-1 row-start-1 h-full flex flex-col justify-between p-5 sm:p-8 lg:p-12 text-white relative overflow-hidden">
                 
-                    <img src="{{ asset('images/auth/auth-register.jpg') }}" 
+                    <img src="{{ asset('images/auth/auth-register.svg') }}" 
                          alt="Kamar Kos Mahasiswa Suasana Hujan" 
-                         class="absolute inset-0 w-full h-full object-cover object-center pointer-events-none opacity-75">
+                         class="absolute inset-0 w-full h-full object-cover object-center pointer-events-none opacity-80">
 
                     <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/75 via-40% to-slate-950/20 to-80% pointer-events-none"></div>
 
@@ -144,9 +144,9 @@
                      x-transition:leave-end="opacity-0 -translate-x-4"
                      class="col-start-1 row-start-1 h-full flex flex-col justify-between p-5 sm:p-8 lg:p-12 text-white relative overflow-hidden">
                 
-                    <img src="{{ asset('images/auth/auth-login.jpg') }}" 
+                    <img src="{{ asset('images/auth/auth-login.svg') }}" 
                          alt="Kamar Kos Mahasiswa" 
-                         class="absolute inset-0 w-full h-full object-cover object-center pointer-events-none opacity-60">
+                         class="absolute inset-0 w-full h-full object-cover object-center pointer-events-none opacity-65">
 
                     <div class="absolute inset-0 bg-gradient-to-t from-indigo-950 via-indigo-950/75 via-40% to-indigo-950/20 to-80% pointer-events-none"></div>
 
@@ -466,6 +466,19 @@
                                     <option value="Institut Teknologi Nasional Malang">ITN Malang</option>
                                     <option value="Lainnya">Kampus Lainnya di Malang</option>
                                 </select>
+                            </div>
+
+                            <div x-show="selectedCampus === 'Lainnya'" x-cloak x-transition>
+                                <label for="reg_custom_campus" class="block text-xs font-bold text-slate-700 mb-1">
+                                    Nama Kampus Anda <span class="text-red-600">*</span>
+                                </label>
+                                <input type="text"
+                                       name="custom_campus"
+                                       id="reg_custom_campus"
+                                       x-model="customCampus"
+                                       :required="selectedCampus === 'Lainnya'"
+                                       maxlength="150"
+                                       class="w-full min-h-[46px] px-4 py-2.5 rounded-2xl border border-slate-200 bg-white text-slate-900 font-medium text-base sm:text-sm focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition shadow-2xs">
                             </div>
 
                             <div>
@@ -794,7 +807,6 @@
                                        name="email" 
                                        type="email" 
                                        value="{{ old('email', $presetEmail ?? '') }}"
-                                       placeholder="nama@student.ub.ac.id atau nama@gmail.com" 
                                        required 
                                        autocomplete="email"
                                        class="w-full min-h-[46px] px-4 py-3 rounded-2xl border border-slate-200 bg-white text-slate-900 placeholder-slate-500 font-medium text-base sm:text-sm focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition shadow-2xs">
@@ -857,7 +869,6 @@
                                        name="email" 
                                        type="email" 
                                        value="{{ old('email', $presetEmail ?? '') }}"
-                                       placeholder="nama@email.com" 
                                        required 
                                        autocomplete="email"
                                        class="w-full min-h-[46px] px-4 py-3 rounded-2xl border border-slate-200 bg-white text-slate-900 placeholder-slate-500 font-medium text-base sm:text-sm focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition shadow-2xs">
@@ -874,7 +885,6 @@
                                        pattern="[0-9]*"
                                        autocomplete="one-time-code"
                                        maxlength="6"
-                                       placeholder="123456" 
                                        required 
                                        class="w-full min-h-[48px] px-4 py-3 rounded-2xl border border-slate-200 bg-white text-slate-900 placeholder-slate-400 font-mono text-center tracking-[0.4em] text-lg font-bold focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition shadow-2xs">
                             </div>
@@ -913,7 +923,6 @@
                                 <input id="reset_password_confirmation" 
                                        name="password_confirmation" 
                                        type="password" 
-                                       placeholder="Ulangi kata sandi baru" 
                                        required 
                                        autocomplete="new-password"
                                        class="w-full min-h-[46px] px-4 py-3 rounded-2xl border border-slate-200 bg-white text-slate-900 placeholder-slate-500 font-medium text-base sm:text-sm focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition shadow-2xs">
@@ -1141,6 +1150,7 @@
 
                 email: '{{ old('mode') === 'register' ? old('email', '') : '' }}',
                 selectedCampus: '{{ old('mode') === 'register' ? old('campus', '') : '' }}',
+                customCampus: @js(old('mode') === 'register' ? old('custom_campus', '') : ''),
                 detectedDomain: '',
                 isCampus: false,
                 isPublic: false,
@@ -1369,7 +1379,7 @@
                     }
                 },
 
-                processFile(file) {
+                async processFile(file) {
                     if (!file) return;
 
                     if (!['image/jpeg', 'image/png', 'image/jpg'].includes(file.type)) {
@@ -1382,15 +1392,25 @@
                         return;
                     }
 
-                    this.ktmFileName = file.name;
-                    this.ktmFileSize = (file.size / 1024).toFixed(0) + ' KB';
+                    const optimized = typeof window.compressImageFile === 'function'
+                        ? await window.compressImageFile(file, { maxWidth: 1200, maxHeight: 1200, maxBytes: 450 * 1024 })
+                        : file;
+
+                    if (optimized !== file && this.$refs.ktmInput) {
+                        const dt = new DataTransfer();
+                        dt.items.add(optimized);
+                        this.$refs.ktmInput.files = dt.files;
+                    }
+
+                    this.ktmFileName = optimized.name;
+                    this.ktmFileSize = (optimized.size / 1024).toFixed(0) + ' KB';
                     this.ktmFileSelected = true;
 
                     const reader = new FileReader();
                     reader.onload = (e) => {
                         this.ktmPreview = e.target.result;
                     };
-                    reader.readAsDataURL(file);
+                    reader.readAsDataURL(optimized);
                 },
 
                 removeKtmFile() {
@@ -1402,6 +1422,12 @@
                 },
 
                 validateBeforeSubmit(event) {
+                    if (this.selectedCampus === 'Lainnya' && !this.customCampus.trim()) {
+                        this.registerError = 'Silakan ketik nama kampus Anda.';
+                        event.preventDefault();
+                        return false;
+                    }
+
                     if (this.isCampusMismatch) {
                         alert(this.campusMismatchMessage || 'Pilihan kampus dan domain email tidak cocok!');
                         event.preventDefault();

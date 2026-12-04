@@ -21,6 +21,15 @@
 
     <div class="space-y-6 sm:space-y-10" 
          x-data="{ 
+             draftKey: 'lungsurin_draft_wanted_create_{{ auth()->id() ?? 'guest' }}',
+             hasServerOld: {{ $errors->any() ? 'true' : 'false' }},
+             draftRestored: false,
+             wantedTitle: @js(old('title', '')),
+             wantedCategoryId: @js((string) old('category_id', '')),
+             wantedBudgetMax: @js((string) old('budget_max', '')),
+             wantedAddresses: @js(old('addresses', '')),
+             wantedDescription: @js(old('description', '')),
+
              createModalOpen: {{ $errors->any() && $isUserBuyer ? 'true' : 'false' }},
              offerModalOpen: false,
              chatUnavailable: false,
@@ -37,6 +46,60 @@
              },
              selectedListingId: null,
              myListings: {{ \Illuminate\Support\Js::from($myListingsPayload) }},
+
+             init() {
+                 if (!this.hasServerOld) {
+                     try {
+                         const raw = localStorage.getItem(this.draftKey);
+                         if (raw) {
+                             const saved = JSON.parse(raw);
+                             let restoredAny = false;
+                             const fields = {
+                                 wantedTitle: 'title',
+                                 wantedCategoryId: 'category_id',
+                                 wantedBudgetMax: 'budget_max',
+                                 wantedAddresses: 'addresses',
+                                 wantedDescription: 'description',
+                             };
+                             Object.entries(fields).forEach(([prop, key]) => {
+                                 if (saved[key] !== undefined && saved[key] !== null && String(saved[key]).trim() !== '') {
+                                     this[prop] = String(saved[key]);
+                                     restoredAny = true;
+                                 }
+                             });
+                             if (restoredAny) this.draftRestored = true;
+                         }
+                     } catch (_) {}
+                 } else {
+                     this.saveWantedDraft();
+                 }
+
+                 ['wantedTitle', 'wantedCategoryId', 'wantedBudgetMax', 'wantedAddresses', 'wantedDescription'].forEach((prop) => {
+                     this.$watch(prop, () => this.saveWantedDraft());
+                 });
+             },
+
+             saveWantedDraft() {
+                 try {
+                     localStorage.setItem(this.draftKey, JSON.stringify({
+                         title: this.wantedTitle,
+                         category_id: this.wantedCategoryId,
+                         budget_max: this.wantedBudgetMax,
+                         addresses: this.wantedAddresses,
+                         description: this.wantedDescription,
+                     }));
+                 } catch (_) {}
+             },
+
+             clearWantedDraft() {
+                 try { localStorage.removeItem(this.draftKey); } catch (_) {}
+                 this.wantedTitle = '';
+                 this.wantedCategoryId = '';
+                 this.wantedBudgetMax = '';
+                 this.wantedAddresses = '';
+                 this.wantedDescription = '';
+                 this.draftRestored = false;
+             },
 
              openOffer(ad) {
                  this.selectedAd = ad;
@@ -115,7 +178,7 @@
                         </h1>
 
                         <p class="text-xs sm:text-sm text-slate-700 leading-relaxed max-w-2xl">
-                            Belum menemukan perabot atau perlengkapan kos yang cocok di katalog? Pasang pengumuman barang yang kamu cari secara <strong>gratis</strong>. Sesama mahasiswa yang punya barang tersebut akan langsung menawarkan barang dagangannya kepadamu melalui fitur obrolan.
+                            Belum menemukan perabot atau perlengkapan kos yang cocok di katalog? Pasang pengumuman barang yang kamu cari di sini. Sesama mahasiswa yang punya barang tersebut akan langsung menawarkan barang dagangannya kepadamu melalui fitur obrolan.
                         </p>
 
                         <div class="pt-1 flex flex-wrap items-center gap-2.5 sm:gap-3">
@@ -196,7 +259,7 @@
                                name="q" 
                                value="{{ $search ?? '' }}" 
                                aria-label="Cari barang yang sedang dicari mahasiswa"
-                               placeholder="Cari barang yang dicari (contoh: meja lipat, kasur busa)..." 
+                               placeholder="Cari barang..." 
                                class="w-full min-h-[44px] pl-10 pr-4 py-2.5 text-base sm:text-sm rounded-xl border border-slate-200 bg-slate-50/70 text-slate-900 placeholder-slate-500 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100">
                     </div>
 
@@ -564,8 +627,15 @@
                         </p>
                     </div>
 
-                    <form action="{{ route('wanted-ads.store') }}" method="POST" class="space-y-4">
+                    <form action="{{ route('wanted-ads.store') }}" method="POST" @submit="try { localStorage.removeItem(draftKey); } catch (_) {}" class="space-y-4">
                         @csrf
+
+                        <div x-cloak x-show="draftRestored" class="px-3.5 py-2.5 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-between gap-2 text-xs text-blue-900">
+                            <span class="font-semibold">Draf isian dipulihkan otomatis.</span>
+                            <button type="button" @click="clearWantedDraft()" class="px-2.5 py-1 rounded-lg bg-white border border-blue-200 text-blue-700 hover:bg-blue-100 font-bold cursor-pointer">
+                                Reset Draf
+                            </button>
+                        </div>
 
                         <div>
                             <label for="title" class="block text-xs font-bold text-slate-700 mb-1.5">
@@ -574,10 +644,9 @@
                             <input type="text" 
                                    id="title" 
                                    name="title" 
-                                   value="{{ old('title') }}" 
+                                   x-model="wantedTitle"
                                    required 
                                    maxlength="200" 
-                                   placeholder="Contoh: Meja Belajar Lipat Kayu Minimalis" 
                                    class="w-full min-h-[44px] text-base sm:text-sm px-3.5 py-2.5 rounded-xl border {{ $errors->has('title') ? 'border-rose-400 bg-rose-50/40' : 'border-slate-200 bg-slate-50/60' }} text-slate-900 placeholder-slate-500 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100">
                             @error('title')
                                 <p class="text-rose-600 font-semibold text-[11px] mt-1">{{ $message }}</p>
@@ -591,11 +660,12 @@
                                 </label>
                                 <select id="category_id" 
                                         name="category_id" 
+                                        x-model="wantedCategoryId"
                                         required 
                                         class="w-full min-h-[44px] text-base sm:text-sm px-3.5 py-2.5 rounded-xl border {{ $errors->has('category_id') ? 'border-rose-400 bg-rose-50/40' : 'border-slate-200 bg-slate-50/60' }} text-slate-900 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100">
                                     <option value="">Pilih Kategori</option>
                                     @foreach ($categories as $cat)
-                                        <option value="{{ $cat->id }}" {{ old('category_id') == $cat->id ? 'selected' : '' }}>
+                                        <option value="{{ $cat->id }}">
                                             {{ $cat->name }}
                                         </option>
                                     @endforeach
@@ -613,11 +683,10 @@
                                        id="budget_max" 
                                        name="budget_max" 
                                        inputmode="numeric"
-                                       value="{{ old('budget_max') }}" 
+                                       x-model="wantedBudgetMax"
                                        required 
                                        min="1000" 
                                        step="1000" 
-                                       placeholder="Contoh: 150000" 
                                        class="w-full min-h-[44px] text-base sm:text-sm px-3.5 py-2.5 rounded-xl border {{ $errors->has('budget_max') ? 'border-rose-400 bg-rose-50/40' : 'border-slate-200 bg-slate-50/60' }} text-slate-900 placeholder-slate-500 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100">
                                 <span class="text-[11px] text-slate-600 mt-1 block">Wajib kelipatan bulat Rp 1.000</span>
                                 @error('budget_max')
@@ -633,10 +702,10 @@
                             <input type="text" 
                                    id="addresses" 
                                    name="addresses" 
-                                   value="{{ old('addresses') }}" 
+                                   x-model="wantedAddresses"
                                    required 
                                    maxlength="255" 
-                                   placeholder="Contoh: Kawasan Sigura-gura, dekat Gerbang Belakang UB / Polinema" 
+                                   placeholder="Area kos atau titik COD" 
                                    class="w-full min-h-[44px] text-base sm:text-sm px-3.5 py-2.5 rounded-xl border {{ $errors->has('addresses') ? 'border-rose-400 bg-rose-50/40' : 'border-slate-200 bg-slate-50/60' }} text-slate-900 placeholder-slate-500 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100">
                             @error('addresses')
                                 <p class="text-rose-600 font-semibold text-[11px] mt-1">{{ $message }}</p>
@@ -651,8 +720,8 @@
                                       name="description" 
                                       rows="3" 
                                       required 
-                                      placeholder="Jelaskan kriteria barang, seperti warna, ukuran, kondisi minimal yang bisa diterima..." 
-                                      class="w-full text-base sm:text-sm px-3.5 py-2.5 rounded-xl border {{ $errors->has('description') ? 'border-rose-400 bg-rose-50/40' : 'border-slate-200 bg-slate-50/60' }} text-slate-900 placeholder-slate-500 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100">{{ old('description') }}</textarea>
+                                      x-model="wantedDescription"
+                                      class="w-full text-base sm:text-sm px-3.5 py-2.5 rounded-xl border {{ $errors->has('description') ? 'border-rose-400 bg-rose-50/40' : 'border-slate-200 bg-slate-50/60' }} text-slate-900 placeholder-slate-500 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"></textarea>
                             @error('description')
                                 <p class="text-rose-600 font-semibold text-[11px] mt-1">{{ $message }}</p>
                             @enderror
@@ -666,7 +735,7 @@
                             </button>
                             <button type="submit" 
                                     class="min-h-[44px] px-6 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-md shadow-blue-500/25 transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-                                Publikasikan Kebutuhan (Gratis)
+                                Publikasikan Kebutuhan
                             </button>
                         </div>
                     </form>

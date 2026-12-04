@@ -8,7 +8,6 @@
     @else
         <div class="space-y-10 sm:space-y-16"
              x-data="{
-                 mobileFilterOpen: {{ ($hasFilter ?? false) ? 'true' : 'false' }},
                  mobileSingleCol: false
              }">
 
@@ -79,15 +78,246 @@
                         </div>
                     </div>
 
+                    @php
+                        $ropeCategories = [
+                            [
+                                'name' => 'Kasur & Tidur',
+                                'slug' => 'kasur-dan-perlengkapan-tidur',
+                                'bg' => '#FFE7A3',
+                                'border' => '#E8C66D',
+                                'duration' => '3.9s',
+                                'delay' => '0s',
+                                'svg' => '<rect x="18" y="64" width="84" height="22" rx="6" fill="#2563eb"/><rect x="22" y="54" width="32" height="14" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/><rect x="54" y="56" width="44" height="12" rx="4" fill="#60a5fa"/><rect x="18" y="42" width="10" height="48" rx="3" fill="#92400e"/><rect x="92" y="58" width="10" height="32" rx="3" fill="#92400e"/><rect x="22" y="86" width="6" height="8" rx="2" fill="#78350f"/><rect x="92" y="86" width="6" height="8" rx="2" fill="#78350f"/>',
+                            ],
+                            [
+                                'name' => 'Elektronik',
+                                'slug' => 'elektronik',
+                                'bg' => '#C2D7EA',
+                                'border' => '#4D6882',
+                                'duration' => '4.4s',
+                                'delay' => '-1.1s',
+                                'svg' => '<rect x="25" y="32" width="70" height="46" rx="4" fill="#334155" stroke="#475569" stroke-width="2"/><rect x="29" y="36" width="62" height="38" rx="2" fill="#090d16"/><path d="M44 51L37 55L44 59" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line x1="56" y1="49" x2="64" y2="61" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/><path d="M76 51L83 55L76 59" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 80C16 78.5 17.5 77 19 77H101C102.5 77 104 78.5 104 80L100 84C99.5 85 98 85.5 96 85.5H24C22 85.5 20.5 85 20 84L16 80Z" fill="#475569" stroke="#334155" stroke-width="1.5"/><rect x="52" y="78" width="16" height="2" rx="1" fill="#1e293b"/>',
+                            ],
+                            [
+                                'name' => 'Meja & Kursi',
+                                'slug' => 'meja-dan-kursi',
+                                'bg' => '#C7D9B7',
+                                'border' => '#526447',
+                                'duration' => '4.1s',
+                                'delay' => '-2.0s',
+                                'svg' => '<rect x="20" y="46" width="80" height="10" rx="3" fill="#b45309"/><rect x="26" y="56" width="7" height="36" rx="2" fill="#92400e"/><rect x="87" y="56" width="7" height="36" rx="2" fill="#92400e"/><rect x="36" y="56" width="32" height="14" rx="2" fill="#d97706"/><rect x="48" y="61" width="8" height="3" rx="1.5" fill="#fef3c7"/><rect x="34" y="34" width="24" height="12" rx="2" fill="#2563eb"/>',
+                            ],
+                            [
+                                'name' => 'Buku & Belajar',
+                                'slug' => 'perlengkapan-belajar',
+                                'bg' => '#E9DDF8',
+                                'border' => '#A58BBE',
+                                'duration' => '3.7s',
+                                'delay' => '-0.5s',
+                                'svg' => '<rect x="70" y="37" width="14" height="15" rx="3" fill="#f8fafc"/><path d="M84 41C87 41 89 43 89 45C89 47 87 49 84 49" stroke="#f8fafc" stroke-width="2.5" fill="none"/><path d="M74 31C73 33 75 34 74 36" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/><path d="M78 31C77 33 79 34 78 36" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/><rect x="30" y="52" width="60" height="9" rx="2.5" fill="#06b6d4"/><rect x="84" y="53.5" width="4" height="6" fill="#f8fafc"/><rect x="25" y="62" width="70" height="10" rx="2.5" fill="#eab308"/><rect x="88" y="63.5" width="5" height="7" fill="#f8fafc"/><rect x="22" y="73" width="76" height="11" rx="3" fill="#ea580c"/><rect x="91" y="74.5" width="5" height="8" fill="#f8fafc"/><line x1="28" y1="78.5" x2="88" y2="78.5" stroke="#c2410c" stroke-width="1.5"/>',
+                            ],
+                            [
+                                'name' => 'Lemari & Rak',
+                                'slug' => 'lemari-dan-penyimpanan',
+                                'bg' => '#F2C6C6',
+                                'border' => '#875858',
+                                'duration' => '4.3s',
+                                'delay' => '-2.7s',
+                                'svg' => '<rect x="30" y="28" width="60" height="64" rx="6" fill="#ea580c"/><line x1="60" y1="28" x2="60" y2="76" stroke="#9a3412" stroke-width="2"/><line x1="30" y1="76" x2="90" y2="76" stroke="#9a3412" stroke-width="2"/><circle cx="53" cy="54" r="2.5" fill="#fef3c7"/><circle cx="67" cy="54" r="2.5" fill="#fef3c7"/><rect x="52" y="82" width="16" height="3" rx="1.5" fill="#fef3c7"/>',
+                            ],
+                            [
+                                'name' => 'Alat Masak',
+                                'slug' => 'peralatan-dapur',
+                                'bg' => '#FDE6C4',
+                                'border' => '#D9A760',
+                                'duration' => '4.0s',
+                                'delay' => '-1.4s',
+                                'svg' => '<rect x="32" y="44" width="56" height="44" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/><path d="M36 44C38 34 46 30 60 30C74 30 82 34 84 44H36Z" fill="#ef4444"/><rect x="52" y="25" width="16" height="6" rx="3" fill="#475569"/><circle cx="60" cy="68" r="7" fill="#cbd5e1"/><circle cx="60" cy="68" r="3" fill="#ef4444"/><rect x="24" y="54" width="8" height="12" rx="3" fill="#475569"/><rect x="88" y="54" width="8" height="12" rx="3" fill="#475569"/>',
+                            ],
+                            [
+                                'name' => 'Dekorasi Kamar',
+                                'slug' => 'dekorasi-kamar',
+                                'bg' => '#D6ECFA',
+                                'border' => '#72A7C9',
+                                'duration' => '4.5s',
+                                'delay' => '-3.1s',
+                                'svg' => '<path d="M40 56L48 30H72L80 56H40Z" fill="#facc15" stroke="#ca8a04" stroke-width="2"/><rect x="57" y="56" width="6" height="26" fill="#475569"/><ellipse cx="60" cy="84" rx="18" ry="5" fill="#334155"/><line x1="68" y1="56" x2="68" y2="66" stroke="#64748b" stroke-width="1.5"/><circle cx="68" cy="68" r="2.5" fill="#f59e0b"/>',
+                            ],
+                            [
+                                'name' => 'Lainnya',
+                                'slug' => 'lain-lain',
+                                'bg' => '#E2E8F0',
+                                'border' => '#94A3B8',
+                                'duration' => '3.8s',
+                                'delay' => '-1.8s',
+                                'svg' => '<path d="M52 35C52 31 55 28 60 28C65 28 68 31 68 35" stroke="#c2410c" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="34" y="35" width="52" height="58" rx="14" fill="#f97316"/><path d="M42 46C42 41 46 38 60 38C74 38 78 41 78 46" stroke="#ea580c" stroke-width="2" fill="none"/><rect x="42" y="58" width="36" height="28" rx="8" fill="#facc15"/><line x1="48" y1="64" x2="72" y2="64" stroke="#d97706" stroke-width="2" stroke-linecap="round"/><rect x="30" y="54" width="4" height="20" rx="2" fill="#c2410c"/><rect x="86" y="54" width="4" height="20" rx="2" fill="#c2410c"/>',
+                            ],
+                        ];
+                    @endphp
+
                     <div class="relative w-full pt-5 sm:pt-8"
                          x-data="{
-                             scrollRope(dir) {
-                                 const track = this.$refs.ropeTrack;
-                                 if (track) {
-                                     track.scrollBy({ left: dir * 180, behavior: 'smooth' });
+                             total: {{ count($ropeCategories) }},
+                             currentIndex: 0,
+                             stepPx: 164,
+                             animate: true,
+                             isSliding: false,
+                             paused: false,
+                             timer: null,
+                             resumeTimeout: null,
+                             touchStartX: 0,
+                             touchStartY: 0,
+                             dragOffset: 0,
+                             dragging: false,
+
+                             init() {
+                                 this.$nextTick(() => this.measureStep());
+                                 const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                                 if (!reduced) {
+                                     this.startAutoplay();
                                  }
+                             },
+
+                             measureStep() {
+                                 const track = this.$refs.ropeTrack;
+                                 if (!track) return;
+                                 const items = track.querySelectorAll('[data-rope-item]');
+                                 if (items.length >= 2) {
+                                     const diff = items[1].offsetLeft - items[0].offsetLeft;
+                                     if (diff > 0) this.stepPx = diff;
+                                 }
+                             },
+
+                             get trackStyle() {
+                                 const x = -(this.currentIndex * this.stepPx) + this.dragOffset;
+                                 const transition = this.animate
+                                     ? 'transform 820ms cubic-bezier(0.22, 1, 0.36, 1)'
+                                     : 'none';
+                                 return `transform: translate3d(${x}px, 0, 0); transition: ${transition};`;
+                             },
+
+                             startAutoplay() {
+                                 if (this.timer) clearInterval(this.timer);
+                                 this.timer = setInterval(() => {
+                                     if (this.paused || this.dragging || document.hidden) return;
+                                     this.next();
+                                 }, 2800);
+                             },
+
+                             pauseAutoplay() {
+                                 this.paused = true;
+                                 if (this.resumeTimeout) clearTimeout(this.resumeTimeout);
+                             },
+
+                             resumeAutoplay(delay = 0) {
+                                 if (this.resumeTimeout) clearTimeout(this.resumeTimeout);
+                                 if (delay > 0) {
+                                     this.resumeTimeout = setTimeout(() => { this.paused = false; }, delay);
+                                 } else {
+                                     this.paused = false;
+                                 }
+                             },
+
+                             next() {
+                                 if (this.isSliding) return;
+                                 this.isSliding = true;
+                                 this.animate = true;
+                                 this.dragOffset = 0;
+                                 this.currentIndex += 1;
+                                 setTimeout(() => {
+                                     if (this.currentIndex >= this.total) {
+                                         this.animate = false;
+                                         this.currentIndex = 0;
+                                         requestAnimationFrame(() => {
+                                             requestAnimationFrame(() => {
+                                                 this.isSliding = false;
+                                             });
+                                         });
+                                     } else {
+                                         this.isSliding = false;
+                                     }
+                                 }, 840);
+                             },
+
+                             prev() {
+                                 if (this.isSliding) return;
+                                 this.isSliding = true;
+                                 this.dragOffset = 0;
+                                 if (this.currentIndex <= 0) {
+                                     this.animate = false;
+                                     this.currentIndex = this.total;
+                                     requestAnimationFrame(() => {
+                                         requestAnimationFrame(() => {
+                                             this.animate = true;
+                                             this.currentIndex = this.total - 1;
+                                             setTimeout(() => { this.isSliding = false; }, 840);
+                                         });
+                                     });
+                                 } else {
+                                     this.animate = true;
+                                     this.currentIndex -= 1;
+                                     setTimeout(() => { this.isSliding = false; }, 840);
+                                 }
+                             },
+
+                             goTo(idx) {
+                                 if (this.isSliding) return;
+                                 this.pauseAutoplay();
+                                 this.animate = true;
+                                 this.dragOffset = 0;
+                                 this.currentIndex = idx;
+                                 this.resumeAutoplay(3200);
+                             },
+
+                             scrollRope(dir) {
+                                 this.pauseAutoplay();
+                                 if (dir > 0) {
+                                     this.next();
+                                 } else {
+                                     this.prev();
+                                 }
+                                 this.resumeAutoplay(3500);
+                             },
+
+                             onTouchStart(e) {
+                                 if (!e.touches || !e.touches.length) return;
+                                 this.pauseAutoplay();
+                                 this.touchStartX = e.touches[0].clientX;
+                                 this.touchStartY = e.touches[0].clientY;
+                                 this.dragging = true;
+                                 this.animate = false;
+                                 this.dragOffset = 0;
+                             },
+
+                             onTouchMove(e) {
+                                 if (!this.dragging || !e.touches || !e.touches.length) return;
+                                 const dx = e.touches[0].clientX - this.touchStartX;
+                                 const dy = e.touches[0].clientY - this.touchStartY;
+                                 if (Math.abs(dx) > Math.abs(dy)) {
+                                     this.dragOffset = dx;
+                                 }
+                             },
+
+                             onTouchEnd() {
+                                 if (!this.dragging) return;
+                                 this.dragging = false;
+                                 const delta = this.dragOffset;
+                                 this.dragOffset = 0;
+                                 if (delta < -42) {
+                                     this.next();
+                                 } else if (delta > 42) {
+                                     this.prev();
+                                 } else {
+                                     this.animate = true;
+                                 }
+                                 this.resumeAutoplay(3200);
                              }
-                         }">
+                         }"
+                         @resize.window.debounce.150ms="measureStep()"
+                         @mouseenter="pauseAutoplay()"
+                         @mouseleave="resumeAutoplay()"
+                         @focusin="pauseAutoplay()"
+                         @focusout="resumeAutoplay()">
                         <div class="relative z-20 text-center mb-6 sm:mb-8">
                             <div class="inline-block bg-[#FFF5B8] text-[#5C4825] font-black text-xs sm:text-base px-5 sm:px-9 py-2.5 sm:py-3.5 rounded-xl sm:rounded-2xl shadow-sm border border-[#F0D77A]">
                                 Lungsurkan Barang, Temukan Kebutuhan!
@@ -97,125 +327,77 @@
                         <div class="relative">
                             <div class="absolute top-3 sm:top-4 left-2 right-2 h-12 pointer-events-none z-10">
                                 <svg class="w-full h-full" viewBox="0 0 1000 70" preserveAspectRatio="none" aria-hidden="true">
-                                    <path d="M5 8 Q500 75 995 8" stroke="#92400e" stroke-width="10" opacity=".15" fill="none" stroke-linecap="round"/>
-                                    <path d="M5 5 Q500 72 995 5" stroke="#a87943" stroke-width="6" fill="none" stroke-linecap="round"/>
-                                    <path d="M5 4 Q500 71 995 4" stroke="#e6c18b" stroke-width="2" stroke-dasharray="5 4" fill="none" stroke-linecap="round"/>
-                                    <path d="M5 2 Q500 69 995 2" stroke="#f5deb3" stroke-width="1.5" opacity=".9" fill="none"/>
+                                    <path d="M5 10 Q500 58 995 10" stroke="#92400e" stroke-width="10" opacity=".14" fill="none" stroke-linecap="round"/>
+                                    <path d="M5 7 Q500 55 995 7" stroke="#a87943" stroke-width="6" fill="none" stroke-linecap="round"/>
+                                    <path d="M5 6 Q500 54 995 6" stroke="#e6c18b" stroke-width="2" stroke-dasharray="5 4" fill="none" stroke-linecap="round"/>
+                                    <path d="M5 4 Q500 52 995 4" stroke="#f5deb3" stroke-width="1.5" opacity=".9" fill="none"/>
                                 </svg>
                             </div>
 
-                            <div x-ref="ropeTrack" class="flex items-end justify-start sm:justify-center gap-3 sm:gap-4 lg:gap-5 overflow-x-auto pb-3 pt-2 no-scrollbar snap-x snap-mandatory relative z-20 px-2">
-
-                                <a href="{{ Route::has('listings.index') ? route('listings.index', ['q' => 'sepatu']) : url('/katalog') }}" class="flex flex-col items-center shrink-0 snap-center group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 rounded-2xl">
-                                    <div class="w-3.5 h-7 sm:w-4 sm:h-7 bg-[#d59850] border border-[#a26829] rounded-xs mx-auto -mb-3 sm:-mb-3.5 relative z-30 shadow-2xs flex flex-col items-center justify-center">
-                                        <div class="w-full h-1 bg-[#8c521b] opacity-80"></div>
-                                    </div>
-                                    <div class="mt-3 w-32 sm:w-44 lg:w-48 h-44 sm:h-56 lg:h-60 rounded-2xl sm:rounded-3xl bg-[#FFE7A3] border border-[#E8C66D] p-3 sm:p-4 flex flex-col items-center justify-between shadow-md transition-transform duration-200 group-hover:-translate-y-1.5">
-                                        <svg class="w-20 h-20 sm:w-28 sm:h-28 my-auto" viewBox="0 0 120 120" fill="none" aria-hidden="true">
-                                            <path d="M22 76C24 64 36 60 48 60L72 58C78 52 86 42 94 40C98 39 104 43 103 49L99 74C98 77 95 78 90 78L22 78Z" fill="#ef4444"/>
-                                            <path d="M22 76C23 68 28 64 36 63L35 78L22 78Z" fill="#f8fafc"/>
-                                            <circle cx="86" cy="58" r="6" fill="#f8fafc"/>
-                                            <path d="M86 54L87.5 57H90.5L88 59L89 62L86 60.5L83 62L84 59L81.5 57H84.5L86 54Z" fill="#dc2626"/>
-                                            <line x1="48" y1="62" x2="56" y2="54" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round"/>
-                                            <line x1="56" y1="63" x2="65" y2="53" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round"/>
-                                            <line x1="65" y1="64" x2="74" y2="52" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round"/>
-                                            <rect x="18" y="77" width="87" height="10" rx="4" fill="#f8fafc"/>
-                                            <line x1="20" y1="82" x2="103" y2="82" stroke="#cbd5e1" stroke-width="1.5"/>
-                                        </svg>
-                                        <span class="text-xs font-extrabold text-slate-900 bg-white/85 px-2.5 py-0.5 rounded-lg">Sepatu</span>
-                                    </div>
-                                </a>
-
-                                <a href="{{ Route::has('listings.index') ? route('listings.index', ['q' => 'laptop']) : url('/katalog') }}" class="flex flex-col items-center shrink-0 snap-center group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 rounded-2xl">
-                                    <div class="w-3.5 h-6 sm:w-4 sm:h-7 bg-[#d59850] border border-[#a26829] rounded-xs mx-auto -mb-3 sm:-mb-3.5 relative z-30 shadow-2xs flex flex-col items-center justify-center">
-                                        <div class="w-full h-1 bg-[#8c521b] opacity-80"></div>
-                                    </div>
-                                    <div class="mt-3 w-32 sm:w-44 lg:w-48 h-44 sm:h-56 lg:h-60 rounded-2xl sm:rounded-3xl bg-[#C2D7EA] border border-[#4D6882]/60 p-3 sm:p-4 flex flex-col items-center justify-between shadow-md transition-transform duration-200 group-hover:-translate-y-1.5">
-                                        <svg class="w-20 h-20 sm:w-28 sm:h-28 my-auto" viewBox="0 0 120 120" fill="none" aria-hidden="true">
-                                            <rect x="25" y="32" width="70" height="46" rx="4" fill="#334155" stroke="#475569" stroke-width="2"/>
-                                            <rect x="29" y="36" width="62" height="38" rx="2" fill="#090d16"/>
-                                            <path d="M44 51L37 55L44 59" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-                                            <line x1="56" y1="49" x2="64" y2="61" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
-                                            <path d="M76 51L83 55L76 59" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-                                            <path d="M16 80C16 78.5 17.5 77 19 77H101C102.5 77 104 78.5 104 80L100 84C99.5 85 98 85.5 96 85.5H24C22 85.5 20.5 85 20 84L16 80Z" fill="#475569" stroke="#334155" stroke-width="1.5"/>
-                                            <rect x="52" y="78" width="16" height="2" rx="1" fill="#1e293b"/>
-                                        </svg>
-                                        <span class="text-xs font-extrabold text-slate-900 bg-white/85 px-2.5 py-0.5 rounded-lg">Elektronik</span>
-                                    </div>
-                                </a>
-
-                                <a href="{{ Route::has('listings.index') ? route('listings.index', ['q' => 'baju']) : url('/katalog') }}" class="flex flex-col items-center shrink-0 snap-center group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 rounded-2xl">
-                                    <div class="w-3.5 h-6 sm:w-4 sm:h-7 bg-[#d59850] border border-[#a26829] rounded-xs mx-auto -mb-3 sm:-mb-3.5 relative z-30 shadow-2xs flex flex-col items-center justify-center">
-                                        <div class="w-full h-1 bg-[#8c521b] opacity-80"></div>
-                                    </div>
-                                    <div class="mt-3 w-32 sm:w-44 lg:w-48 h-44 sm:h-56 lg:h-60 rounded-2xl sm:rounded-3xl bg-[#C7D9B7] border border-[#526447]/60 p-3 sm:p-4 flex flex-col items-center justify-between shadow-md transition-transform duration-200 group-hover:-translate-y-1.5">
-                                        <svg class="w-20 h-20 sm:w-28 sm:h-28 my-auto" viewBox="0 0 120 120" fill="none" aria-hidden="true">
-                                            <path d="M60 38C60 34 63 31 66 31C69 31 71 33 71 35C71 38 68 40 64 42L60 45" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round"/>
-                                            <path d="M60 45L34 56C32 57 32 59 34 60L60 63L86 60C88 59 88 57 86 56L60 45Z" stroke="#cbd5e1" stroke-width="2" fill="none"/>
-                                            <path d="M37 58L22 72L31 80L40 73V92C40 93.5 41.5 95 43 95H77C78.5 95 80 93.5 80 92V73L89 80L98 72L83 58L69 63L60 60L51 63L37 58Z" fill="#2563eb"/>
-                                            <path d="M51 63L60 69L69 63L64 57L60 59L56 57L51 63Z" fill="#bfdbfe"/>
-                                            <line x1="60" y1="69" x2="60" y2="95" stroke="#1d4ed8" stroke-width="2"/>
-                                        </svg>
-                                        <span class="text-xs font-extrabold text-slate-900 bg-white/85 px-2.5 py-0.5 rounded-lg">Pakaian</span>
-                                    </div>
-                                </a>
-
-                                <a href="{{ Route::has('listings.index') ? route('listings.index', ['q' => 'buku']) : url('/katalog') }}" class="flex flex-col items-center shrink-0 snap-center group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 rounded-2xl">
-                                    <div class="w-3.5 h-6 sm:w-4 sm:h-7 bg-[#d59850] border border-[#a26829] rounded-xs mx-auto -mb-3 sm:-mb-3.5 relative z-30 shadow-2xs flex flex-col items-center justify-center">
-                                        <div class="w-full h-1 bg-[#8c521b] opacity-80"></div>
-                                    </div>
-                                    <div class="mt-3 w-32 sm:w-44 lg:w-48 h-44 sm:h-56 lg:h-60 rounded-2xl sm:rounded-3xl bg-[#E9DDF8] border border-[#A58BBE]/60 p-3 sm:p-4 flex flex-col items-center justify-between shadow-md transition-transform duration-200 group-hover:-translate-y-1.5">
-                                        <svg class="w-20 h-20 sm:w-28 sm:h-28 my-auto" viewBox="0 0 120 120" fill="none" aria-hidden="true">
-                                            <rect x="70" y="37" width="14" height="15" rx="3" fill="#f8fafc"/>
-                                            <path d="M84 41C87 41 89 43 89 45C89 47 87 49 84 49" stroke="#f8fafc" stroke-width="2.5" fill="none"/>
-                                            <path d="M74 31C73 33 75 34 74 36" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
-                                            <path d="M78 31C77 33 79 34 78 36" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
-                                            <rect x="30" y="52" width="60" height="9" rx="2.5" fill="#06b6d4"/>
-                                            <rect x="84" y="53.5" width="4" height="6" fill="#f8fafc"/>
-                                            <rect x="25" y="62" width="70" height="10" rx="2.5" fill="#eab308"/>
-                                            <rect x="88" y="63.5" width="5" height="7" fill="#f8fafc"/>
-                                            <rect x="22" y="73" width="76" height="11" rx="3" fill="#ea580c"/>
-                                            <rect x="91" y="74.5" width="5" height="8" fill="#f8fafc"/>
-                                            <line x1="28" y1="78.5" x2="88" y2="78.5" stroke="#c2410c" stroke-width="1.5"/>
-                                        </svg>
-                                        <span class="text-xs font-extrabold text-slate-900 bg-white/85 px-2.5 py-0.5 rounded-lg">Buku Kuliah</span>
-                                    </div>
-                                </a>
-
-                                <a href="{{ Route::has('listings.index') ? route('listings.index', ['q' => 'tas']) : url('/katalog') }}" class="flex flex-col items-center shrink-0 snap-center group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 rounded-2xl">
-                                    <div class="w-3.5 h-6 sm:w-4 sm:h-7 bg-[#d59850] border border-[#a26829] rounded-xs mx-auto -mb-3 sm:-mb-3.5 relative z-30 shadow-2xs flex flex-col items-center justify-center">
-                                        <div class="w-full h-1 bg-[#8c521b] opacity-80"></div>
-                                    </div>
-                                    <div class="mt-3 w-32 sm:w-44 lg:w-48 h-44 sm:h-56 lg:h-60 rounded-2xl sm:rounded-3xl bg-[#F2C6C6] border border-[#875858]/60 p-3 sm:p-4 flex flex-col items-center justify-between shadow-md transition-transform duration-200 group-hover:-translate-y-1.5">
-                                        <svg class="w-20 h-20 sm:w-28 sm:h-28 my-auto" viewBox="0 0 120 120" fill="none" aria-hidden="true">
-                                            <path d="M52 35C52 31 55 28 60 28C65 28 68 31 68 35" stroke="#c2410c" stroke-width="3" fill="none" stroke-linecap="round"/>
-                                            <rect x="34" y="35" width="52" height="58" rx="14" fill="#f97316"/>
-                                            <path d="M42 46C42 41 46 38 60 38C74 38 78 41 78 46" stroke="#ea580c" stroke-width="2" fill="none"/>
-                                            <rect x="42" y="58" width="36" height="28" rx="8" fill="#facc15"/>
-                                            <line x1="48" y1="64" x2="72" y2="64" stroke="#d97706" stroke-width="2" stroke-linecap="round"/>
-                                            <rect x="30" y="54" width="4" height="20" rx="2" fill="#c2410c"/>
-                                            <rect x="86" y="54" width="4" height="20" rx="2" fill="#c2410c"/>
-                                        </svg>
-                                        <span class="text-xs font-extrabold text-slate-900 bg-white/85 px-2.5 py-0.5 rounded-lg">Tas &amp; Ransel</span>
-                                    </div>
-                                </a>
-
+                            <div class="clothesline-viewport overflow-hidden relative z-20 py-2"
+                                 @touchstart.passive="onTouchStart($event)"
+                                 @touchmove.passive="onTouchMove($event)"
+                                 @touchend.passive="onTouchEnd()">
+                                <div x-ref="ropeTrack"
+                                     :style="trackStyle"
+                                     class="clothesline-track flex items-end gap-3 sm:gap-4 lg:gap-5 px-3 sm:px-4 pb-5 pt-1">
+                                    @for ($pass = 0; $pass < 2; $pass++)
+                                        @foreach ($ropeCategories as $cat)
+                                            <a href="{{ Route::has('listings.index') ? route('listings.index', ['category' => $cat['slug']]) : url('/katalog?category=' . $cat['slug']) }}"
+                                               data-rope-item
+                                               @if ($pass === 1) aria-hidden="true" tabindex="-1" @endif
+                                               class="shrink-0 group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 rounded-2xl select-none">
+                                                <div class="clothesline-sway flex flex-col items-center"
+                                                     style="--sway-duration: {{ $cat['duration'] }}; --sway-delay: {{ $cat['delay'] }};">
+                                                    <div class="w-3.5 h-7 sm:w-4 sm:h-7 bg-[#d59850] border border-[#a26829] rounded-xs mx-auto -mb-3 sm:-mb-3.5 relative z-30 shadow-2xs flex flex-col items-center justify-center">
+                                                        <div class="w-full h-1 bg-[#8c521b] opacity-80"></div>
+                                                    </div>
+                                                    <div style="background-color: {{ $cat['bg'] }}; border-color: {{ $cat['border'] }}99;"
+                                                         class="mt-3 w-36 sm:w-44 lg:w-48 h-44 sm:h-56 lg:h-60 rounded-2xl sm:rounded-3xl border p-3 sm:p-4 flex flex-col items-center justify-between shadow-md transition-transform duration-300 ease-out group-hover:-translate-y-1.5">
+                                                        <svg class="w-20 h-20 sm:w-28 sm:h-28 my-auto" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+                                                            {!! $cat['svg'] !!}
+                                                        </svg>
+                                                        <span class="text-xs font-extrabold text-slate-900 bg-white/90 px-2.5 py-0.5 rounded-lg">
+                                                            {{ $cat['name'] }}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                        @endforeach
+                                    @endfor
+                                </div>
                             </div>
 
-                            <div class="mt-3 sm:hidden flex items-center justify-center gap-3">
+                            <div class="mt-2 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
                                 <button type="button"
                                         @click="scrollRope(-1)"
-                                        class="min-w-[44px] min-h-[44px] rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 flex items-center justify-center shadow-2xs cursor-pointer"
-                                        aria-label="Geser kartu ke kiri">
+                                        class="min-w-[44px] min-h-[44px] rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 flex items-center justify-center shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                                        aria-label="Geser kategori ke kiri">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7"/></svg>
                                 </button>
-                                <span class="text-xs font-semibold text-slate-600">Geser kategori populer</span>
+
+                                <div class="flex items-center gap-1.5 px-1" role="tablist" aria-label="Pilih kategori">
+                                    @foreach ($ropeCategories as $dotIdx => $dotCat)
+                                        <button type="button"
+                                                @click="goTo({{ $dotIdx }})"
+                                                aria-label="Tampilkan kategori {{ $dotCat['name'] }}"
+                                                :class="(currentIndex % total) === {{ $dotIdx }} ? 'w-5 bg-blue-600' : 'w-2 bg-slate-300 hover:bg-slate-400'"
+                                                class="h-2 rounded-full transition-all duration-300 cursor-pointer"></button>
+                                    @endforeach
+                                </div>
+
                                 <button type="button"
                                         @click="scrollRope(1)"
-                                        class="min-w-[44px] min-h-[44px] rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 flex items-center justify-center shadow-2xs cursor-pointer"
-                                        aria-label="Geser kartu ke kanan">
+                                        class="min-w-[44px] min-h-[44px] rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 flex items-center justify-center shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                                        aria-label="Geser kategori ke kanan">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7"/></svg>
                                 </button>
+
+                                <a href="{{ Route::has('listings.index') ? route('listings.index') : url('/katalog') }}"
+                                   class="min-h-[44px] px-3 inline-flex items-center gap-1 text-xs font-bold text-blue-700 hover:text-blue-800 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+                                    <span>Semua Kategori</span>
+                                    <span aria-hidden="true">&rarr;</span>
+                                </a>
                             </div>
                         </div>
                     </div>
@@ -358,54 +540,6 @@
                 </section>
             @endif
 
-            <section class="space-y-4 sm:space-y-5">
-                <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
-                            </svg>
-                        </div>
-                        <h2 class="text-lg sm:text-xl font-black text-slate-900 tracking-tight">Kategori Barang</h2>
-                    </div>
-
-                    <a href="{{ Route::has('listings.index') ? route('listings.index') : url('/katalog') }}"
-                       class="min-h-[44px] px-2 text-xs sm:text-sm font-bold text-blue-700 hover:text-blue-800 inline-flex items-center gap-1 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 rounded-xl">
-                        <span>Semua Kategori</span>
-                        <span aria-hidden="true">&rarr;</span>
-                    </a>
-                </div>
-
-                <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-2.5 sm:gap-4">
-                    @php
-                        $categories = [
-                            ['name' => 'Elektronik', 'icon' => 'M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z'],
-                            ['name' => 'Meja & Kursi', 'icon' => 'M4 6h16M4 10h16M4 14h16M4 18h16'],
-                            ['name' => 'Kasur & Lemari', 'icon' => 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3'],
-                            ['name' => 'Alat Masak', 'icon' => 'M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z'],
-                            ['name' => 'Buku & Tulis', 'icon' => 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253'],
-                            ['name' => 'Fashion', 'icon' => 'M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z'],
-                            ['name' => 'Olahraga', 'icon' => 'M13 10V3L4 14h7v7l9-11h-7z'],
-                            ['name' => 'Lainnya', 'icon' => 'M5 12h.01M12 12h.01M19 12h.01M6 12a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0z'],
-                        ];
-                    @endphp
-
-                    @foreach ($categories as $cat)
-                        <a href="{{ Route::has('listings.index') ? route('listings.index', ['category' => strtolower($cat['name'])]) : url('/katalog?category='.strtolower($cat['name'])) }}"
-                           class="min-h-[56px] group bg-blue-50/60 hover:bg-blue-100/80 border border-blue-200/50 rounded-2xl p-3 sm:p-4 flex flex-row sm:flex-col items-center sm:justify-center gap-3 sm:gap-0 text-left sm:text-center transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-                            <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-blue-100 group-hover:bg-blue-600 text-blue-700 group-hover:text-white flex items-center justify-center sm:mb-2.5 shrink-0 transition">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $cat['icon'] }}"/>
-                                </svg>
-                            </div>
-                            <span class="text-xs font-bold text-slate-900 group-hover:text-blue-700 transition leading-tight">
-                                {{ $cat['name'] }}
-                            </span>
-                        </a>
-                    @endforeach
-                </div>
-            </section>
-
             <section class="bg-gradient-to-r from-blue-50 via-sky-50 to-blue-50/80 rounded-3xl border border-blue-200/80 p-5 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-5 sm:gap-6 shadow-2xs">
                 <div class="flex items-start sm:items-center gap-3.5 sm:gap-4 text-left">
                     <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-sm shrink-0">
@@ -495,18 +629,7 @@
                         </p>
                     </div>
 
-                    <div class="flex items-center justify-between sm:justify-end gap-2">
-                        <!-- Tombol Buka/Tutup Filter Khusus Layar Ponsel (sm:hidden) -->
-                        <button type="button"
-                                @click="mobileFilterOpen = !mobileFilterOpen"
-                                class="sm:hidden min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-800 text-xs font-bold inline-flex items-center gap-1.5 shadow-2xs cursor-pointer"
-                                :aria-expanded="mobileFilterOpen.toString()">
-                            <svg class="w-4 h-4 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
-                            </svg>
-                            <span x-text="mobileFilterOpen ? 'Tutup Filter' : 'Filter Barang'">Filter Barang</span>
-                        </button>
-
+                    <div class="flex items-center justify-end gap-2">
                         <div class="flex items-center gap-1.5">
                             <div class="relative" id="sort-dropdown">
                                 <button
@@ -572,111 +695,6 @@
                     </div>
                 </div>
 
-                <!-- Bilah Filter Multi-Kriteria (Tertutup ringkas di HP kecuali dibuka, terbuka penuh di sm/desktop) -->
-                <div x-show="mobileFilterOpen"
-                     x-transition
-                     class="sm:!block bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-2xs">
-                    <form action="{{ Route::has('listings.index') ? route('listings.index') : url('/katalog') }}" method="GET" class="space-y-4">
-                        @if (!empty($search))
-                            <input type="hidden" name="q" value="{{ $search }}">
-                        @endif
-                        <input type="hidden" name="sort" value="{{ $sort }}">
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3">
-                            <div>
-                                <label for="home_filter_kampus" class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">Asal Kampus</label>
-                                <select id="home_filter_kampus" name="kampus" class="w-full min-h-[44px] sm:min-h-[38px] text-base sm:text-xs rounded-xl border border-slate-300 bg-slate-50/70 px-3 py-2 text-slate-800 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-100">
-                                    <option value="">Semua Kampus</option>
-                                    <option value="UB" {{ ($filters['kampus'] ?? '') === 'UB' ? 'selected' : '' }}>UB (Universitas Brawijaya)</option>
-                                    <option value="Polinema" {{ ($filters['kampus'] ?? '') === 'Polinema' ? 'selected' : '' }}>Politeknik Negeri Malang</option>
-                                    <option value="UM" {{ ($filters['kampus'] ?? '') === 'UM' ? 'selected' : '' }}>UM (Universitas Negeri Malang)</option>
-                                    <option value="UIN" {{ ($filters['kampus'] ?? '') === 'UIN' ? 'selected' : '' }}>UIN Maulana Malik Ibrahim</option>
-                                    <option value="UMM" {{ ($filters['kampus'] ?? '') === 'UMM' ? 'selected' : '' }}>UMM (Muhammadiyah)</option>
-                                    <option value="ITN" {{ ($filters['kampus'] ?? '') === 'ITN' ? 'selected' : '' }}>ITN Malang</option>
-                                </select>
-                            </div>
-
-                            <div>
-                                <label for="home_filter_kondisi" class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">Kondisi Barang</label>
-                                <select id="home_filter_kondisi" name="kondisi" class="w-full min-h-[44px] sm:min-h-[38px] text-base sm:text-xs rounded-xl border border-slate-300 bg-slate-50/70 px-3 py-2 text-slate-800 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-100">
-                                    <option value="">Semua Kondisi</option>
-                                    <option value="bekas" {{ ($filters['kondisi'] ?? '') === 'bekas' ? 'selected' : '' }}>Bekas (Semua Varian)</option>
-                                    <option value="baru" {{ ($filters['kondisi'] ?? '') === 'baru' ? 'selected' : '' }}>Baru</option>
-                                </select>
-                            </div>
-
-                            <div>
-                                <label for="home_filter_category" class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">Kategori</label>
-                                <select id="home_filter_category" name="category" class="w-full min-h-[44px] sm:min-h-[38px] text-base sm:text-xs rounded-xl border border-slate-300 bg-slate-50/70 px-3 py-2 text-slate-800 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-100">
-                                    <option value="">Semua Kategori</option>
-                                    @foreach ($allCategories ?? [] as $cat)
-                                        <option value="{{ $cat->slug }}" {{ ($filters['category'] ?? '') === $cat->slug ? 'selected' : '' }}>{{ $cat->name }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-
-                            <div>
-                                <label for="home_filter_min" class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">Harga Min (Rp)</label>
-                                <input id="home_filter_min" type="number" step="1000" min="0" name="min" value="{{ $filters['min'] ?? '' }}" placeholder="Contoh: 50000" class="w-full min-h-[44px] sm:min-h-[38px] text-base sm:text-xs rounded-xl border border-slate-300 bg-slate-50/70 px-3 py-2 text-slate-800 placeholder-slate-500 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-100">
-                            </div>
-
-                            <div>
-                                <label for="home_filter_max" class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">Harga Maks (Rp)</label>
-                                <input id="home_filter_max" type="number" step="1000" min="0" name="max" value="{{ $filters['max'] ?? '' }}" placeholder="Contoh: 200000" class="w-full min-h-[44px] sm:min-h-[38px] text-base sm:text-xs rounded-xl border border-slate-300 bg-slate-50/70 px-3 py-2 text-slate-800 placeholder-slate-500 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-100">
-                            </div>
-                        </div>
-
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-100 text-xs">
-                            <div class="flex flex-wrap items-center gap-1.5 text-slate-700">
-                                @if ($hasFilter ?? false)
-                                    <span class="text-[11px] font-semibold text-slate-600">Filter aktif:</span>
-                                    @if (!empty($filters['kampus']))
-                                        <span class="inline-flex items-center gap-1 bg-blue-50 text-blue-700 px-2 py-0.5 rounded-md font-semibold text-[11px] border border-blue-200/80">
-                                            Kampus: {{ strtoupper($filters['kampus']) }}
-                                        </span>
-                                    @endif
-                                    @if (!empty($filters['kondisi']))
-                                        <span class="inline-flex items-center gap-1 bg-blue-50 text-blue-700 px-2 py-0.5 rounded-md font-semibold text-[11px] border border-blue-200/80">
-                                            Kondisi: {{ ucfirst($filters['kondisi']) }}
-                                        </span>
-                                    @endif
-                                    @if (!empty($filters['min']))
-                                        <span class="inline-flex items-center gap-1 bg-blue-50 text-blue-700 px-2 py-0.5 rounded-md font-semibold text-[11px] border border-blue-200/80">
-                                            Min: Rp{{ number_format($filters['min'], 0, ',', '.') }}
-                                        </span>
-                                    @endif
-                                    @if (!empty($filters['max']))
-                                        <span class="inline-flex items-center gap-1 bg-blue-50 text-blue-700 px-2 py-0.5 rounded-md font-semibold text-[11px] border border-blue-200/80">
-                                            Maks: Rp{{ number_format($filters['max'], 0, ',', '.') }}
-                                        </span>
-                                    @endif
-                                    @if (!empty($filters['category']))
-                                        <span class="inline-flex items-center gap-1 bg-blue-50 text-blue-700 px-2 py-0.5 rounded-md font-semibold text-[11px] border border-blue-200/80">
-                                            Kategori: {{ ucfirst($filters['category']) }}
-                                        </span>
-                                    @endif
-                                @else
-                                    <span class="text-[11px] text-slate-600">Saring iklan sesuai kampus, kondisi barang, atau batas anggaranmu.</span>
-                                @endif
-                            </div>
-
-                            <div class="flex items-center gap-2 self-end sm:self-auto w-full sm:w-auto justify-end">
-                                @if ($hasFilter ?? false)
-                                    <a href="{{ Route::has('listings.index') ? route('listings.index') : url('/katalog') }}" class="min-h-[44px] sm:min-h-0 inline-flex items-center text-xs font-bold text-rose-700 hover:text-rose-800 hover:underline px-2.5 py-1.5 transition">
-                                        Reset Filter
-                                    </a>
-                                @endif
-                                <button type="submit" class="min-h-[44px] sm:min-h-[38px] w-full sm:w-auto inline-flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-5 py-2.5 sm:py-2 rounded-xl shadow-2xs transition cursor-pointer">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
-                                    </svg>
-                                    <span>Terapkan Filter</span>
-                                </button>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-
                 <div id="listing-content">
                     @php
                         $isCatalogPage = $isCatalog ?? request()->is('katalog*');
@@ -715,18 +733,6 @@
                             <a href="{{ $resetUrl }}" class="min-h-[36px] font-bold text-rose-700 hover:text-rose-800 hover:underline flex items-center gap-1 shrink-0">
                                 <span>Reset Pencarian</span>
                                 <span aria-hidden="true">&times;</span>
-                            </a>
-                        </div>
-                    @endif
-
-                    @if ($listings->isNotEmpty())
-                        <div class="mt-4 flex flex-wrap items-center justify-between gap-2 bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold px-4 py-2.5 rounded-xl">
-                            <div class="inline-flex items-center gap-2">
-                                <span class="w-2 h-2 rounded-full bg-amber-600 shrink-0"></span>
-                                <span>Halaman Beranda menampilkan produk yang sedang aktif di-boost</span>
-                            </div>
-                            <a href="{{ Route::has('listings.index') ? route('listings.index') : url('/katalog') }}" class="font-bold text-amber-950 hover:underline">
-                                Buka Semua Katalog &rarr;
                             </a>
                         </div>
                     @endif

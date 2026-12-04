@@ -43,3 +43,53 @@
     -ms-overflow-style: none;
     scrollbar-width: none;
 }
+
+/* Efek berayun jemuran kategori di beranda (60fps GPU-accelerated pendulum) */
+@keyframes clothesline-pendulum {
+    0% {
+        transform: rotate3d(0, 0, 1, -2.4deg) translateZ(0);
+    }
+    25% {
+        transform: rotate3d(0, 0, 1, 0deg) translateZ(0);
+    }
+    50% {
+        transform: rotate3d(0, 0, 1, 2.4deg) translateZ(0);
+    }
+    75% {
+        transform: rotate3d(0, 0, 1, 0deg) translateZ(0);
+    }
+    100% {
+        transform: rotate3d(0, 0, 1, -2.4deg) translateZ(0);
+    }
+}
+
+.clothesline-viewport {
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%);
+}
+
+.clothesline-track {
+    will-change: transform;
+    backface-visibility: hidden;
+}
+
+.clothesline-sway {
+    transform-origin: 50% 6px;
+    animation: clothesline-pendulum var(--sway-duration, 4s) cubic-bezier(0.37, 0, 0.63, 1) var(--sway-delay, 0s) infinite;
+    will-change: transform;
+    backface-visibility: hidden;
+}
+
+.clothesline-sway:hover,
+.clothesline-sway:focus-visible {
+    animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .clothesline-sway {
+        animation: none;
+    }
+    .clothesline-track {
+        transition: none !important;
+    }
+}
