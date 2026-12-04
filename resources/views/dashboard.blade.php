@@ -90,9 +90,15 @@
 
             <div class="lg:col-span-1 bg-white border border-slate-200/80 rounded-3xl p-5 sm:p-6 shadow-xs space-y-4 sm:space-y-5">
                 <div class="flex items-center gap-3.5 sm:gap-4">
-                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl {{ $mode === 'seller' ? 'bg-emerald-700' : 'bg-blue-600' }} text-white font-black text-lg sm:text-xl flex items-center justify-center shadow-md shrink-0">
-                        {{ strtoupper(substr($user->name, 0, 2)) }}
-                    </div>
+                    @if($user->avatar)
+                        <img src="{{ asset('storage/' . $user->avatar) }}"
+                             alt="{{ $user->name }}"
+                             class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl object-cover shadow-md shrink-0">
+                    @else
+                        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl {{ $mode === 'seller' ? 'bg-emerald-700' : 'bg-blue-600' }} text-white font-black text-lg sm:text-xl flex items-center justify-center shadow-md shrink-0">
+                            {{ strtoupper(substr($user->name, 0, 2)) }}
+                        </div>
+                    @endif
                     <div class="overflow-hidden">
                         <h3 class="font-bold text-slate-900 text-sm sm:text-base truncate">{{ $user->name }}</h3>
                         <p class="text-xs text-slate-600 font-medium truncate">{{ $user->email }}</p>
