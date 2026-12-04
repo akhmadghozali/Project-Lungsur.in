@@ -513,11 +513,11 @@
         <div class="pt-3 border-t border-slate-200">
             @if (auth()->check() && auth()->user()->isSeller())
                 <a href="{{ route('katalog.pasang') }}" class="min-h-[48px] flex items-center justify-center px-4 py-3 text-sm font-bold bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl shadow-xs transition">
-                    + Pasang Iklan Barang Baru
+                    Pasang Iklan Barang Baru
                 </a>
             @elseif (auth()->check() && auth()->user()->isBuyer())
                 <a href="{{ route('wanted-ads.index') }}" class="min-h-[48px] flex items-center justify-center px-4 py-3 text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-xs transition">
-                    + Pasang Wanted Ad (Cari Barang)
+                    Pasang Wanted Ad (Cari Barang)
                 </a>
             @else
                 <div class="grid grid-cols-2 gap-2.5">

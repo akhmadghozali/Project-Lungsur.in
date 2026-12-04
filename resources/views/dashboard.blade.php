@@ -674,7 +674,7 @@
                         </div>
                         <a href="{{ route('wanted-ads.index') }}" class="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md transition self-start sm:self-auto">
                             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
-                            <span>+ Pasang Wanted Ad Baru</span>
+                            <span>Pasang Wanted Ad Baru</span>
                         </a>
                     </div>
 
@@ -855,7 +855,7 @@
                                 <p class="text-xs font-bold text-amber-900">Anda belum memiliki barang dagangan aktif yang tersedia.</p>
                                 <p class="text-xs text-amber-800">Pasang iklan barang Anda di katalog terlebih dahulu agar dapat ditawarkan ke pembeli.</p>
                                 <a href="{{ route('katalog.pasang') }}" class="min-h-[44px] inline-flex items-center justify-center py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow-xs transition">
-                                    + Pasang Iklan Sekarang
+                                    Pasang Iklan Sekarang
                                 </a>
                             </div>
                         @endif
