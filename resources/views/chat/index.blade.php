@@ -955,6 +955,11 @@ function chatApp(initialListing = null, currentUser = null) {
 
         async sendMessage() {
             if ((!this.newMessage.trim() && !this.selectedImage) || !this.activeRoom || this.isSending || this.activeRoom.is_blocked || this.currentListing?.chat_locked) return;
+            if (this.sendCooldownUntil && Date.now() < this.sendCooldownUntil) {
+                const waitSec = Math.max(1, Math.ceil((this.sendCooldownUntil - Date.now()) / 1000));
+                this.errorMessage = `Tunggu ${waitSec} detik sebelum mengirim pesan berikutnya.`;
+                return;
+            }
 
             const text = this.newMessage.trim();
             const image = this.selectedImage;
@@ -985,7 +990,7 @@ function chatApp(initialListing = null, currentUser = null) {
                 is_read: false
             });
 
-            this.activeRoom.last_message = text || '📷 Foto';
+            this.activeRoom.last_message = text || 'Foto';
             this.activeRoom.time = 'Baru saja';
             this.scrollToBottom();
 
@@ -1020,11 +1025,16 @@ function chatApp(initialListing = null, currentUser = null) {
 
                     this.newMessage = '';
                     this.removeSelectedImage();
+                    this.sendCooldownUntil = Date.now() + 1800;
                 } else {
                     const idx = this.messages.findIndex(m => m.id === tempId);
 
                     if (idx !== -1) {
                         this.messages.splice(idx, 1);
+                    }
+
+                    if (res.status === 429) {
+                        this.sendCooldownUntil = Date.now() + ((json.retry_after || 3) * 1000);
                     }
 
                     if (json.chat_locked && this.currentListing) {

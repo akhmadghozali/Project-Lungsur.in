@@ -264,6 +264,6 @@
             <p class="text-xs font-bold text-slate-900" x-text="toast?.title"></p>
             <p class="text-xs text-slate-600 mt-0.5 line-clamp-2" x-text="toast?.message"></p>
         </div>
-        <button type="button" @click="toast = null" class="text-slate-400 hover:text-slate-600 text-xs font-bold cursor-pointer">✕</button>
+        <button type="button" @click="toast = null" aria-label="Tutup notifikasi" class="text-slate-400 hover:text-slate-600 inline-flex items-center justify-center cursor-pointer"><x-icon name="x" class="w-4 h-4" /></button>
     </div>
 </div>

@@ -39,32 +39,37 @@
             <nav aria-label="Menu Admin Mobile" class="no-print lg:hidden bg-[#1c2541] px-3 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar border-b border-slate-800">
                 <a href="{{ route('admin.dashboard') }}"
                    class="min-h-[44px] shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-xs">
-                    <span>📊 Dashboard</span>
+                    <x-icon name="chart" class="w-4 h-4" />
+                    <span>Dashboard</span>
                 </a>
                 <a href="{{ route('admin.verifications.index') }}"
                    class="min-h-[44px] shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-200 bg-white/10 hover:bg-white/15">
-                    <span>🛡 Verifikasi KTM</span>
+                    <x-icon name="shield" class="w-4 h-4" />
+                    <span>Verifikasi KTM</span>
                     @if ($pendingKtm > 0)
                         <span class="rounded-full bg-red-500 px-1.5 py-0.5 text-[10px] font-extrabold text-white">{{ $pendingKtm }}</span>
                     @endif
                 </a>
                 <a href="{{ route('admin.payments.boost') }}"
                    class="min-h-[44px] shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-200 bg-white/10 hover:bg-white/15">
-                    <span>⚡ Boost Iklan</span>
+                    <x-icon name="bolt" class="w-4 h-4" />
+                    <span>Boost Iklan</span>
                     @if ($pendingBoostCount > 0)
                         <span class="rounded-full bg-amber-500 px-1.5 py-0.5 text-[10px] font-extrabold text-slate-950">{{ $pendingBoostCount }}</span>
                     @endif
                 </a>
                 <a href="{{ route('admin.payments.auction') }}"
                    class="min-h-[44px] shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-200 bg-white/10 hover:bg-white/15">
-                    <span>🔨 Biaya Lelang</span>
+                    <x-icon name="gavel" class="w-4 h-4" />
+                    <span>Biaya Lelang</span>
                     @if ($pendingAuctionCount > 0)
                         <span class="rounded-full bg-emerald-500 px-1.5 py-0.5 text-[10px] font-extrabold text-white">{{ $pendingAuctionCount }}</span>
                     @endif
                 </a>
                 <a href="{{ route('admin.reports.index') }}"
                    class="min-h-[44px] shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-200 bg-white/10 hover:bg-white/15">
-                    <span>⚑ Laporan Iklan</span>
+                    <x-icon name="flag" class="w-4 h-4" />
+                    <span>Laporan Iklan</span>
                 </a>
             </nav>
 
@@ -96,8 +101,8 @@
             <div class="no-print flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
                 <div>
                     <div class="flex items-center gap-3">
-                        <span class="inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-blue-600 text-white font-black text-lg shadow-sm">
-                            📊
+                        <span class="inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-blue-600 text-white shadow-sm">
+                            <x-icon name="chart" class="w-5 h-5" />
                         </span>
                         <div>
                             <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Dasbor Analitik Bisnis</h1>
@@ -134,7 +139,9 @@
                 <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-2xs">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Mahasiswa Aktif</span>
-                        <span class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-sm">🎓</span>
+                        <span class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                            <x-icon name="graduation" class="w-5 h-5" />
+                        </span>
                     </div>
                     <div class="mt-3 flex items-baseline gap-2">
                         <span class="text-2xl font-black text-slate-900">{{ number_format($totalStudents, 0, ',', '.') }}</span>
@@ -152,7 +159,9 @@
                 <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-2xs">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Iklan Tersedia</span>
-                        <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-sm">📦</span>
+                        <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                            <x-icon name="package" class="w-5 h-5" />
+                        </span>
                     </div>
                     <div class="mt-3 flex items-baseline gap-2">
                         <span class="text-2xl font-black text-slate-900">{{ number_format($activeListings, 0, ',', '.') }}</span>
@@ -170,7 +179,9 @@
                 <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-2xs">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Sesi Lelang Aktif</span>
-                        <span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-sm">🔨</span>
+                        <span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                            <x-icon name="gavel" class="w-5 h-5" />
+                        </span>
                     </div>
                     <div class="mt-3 flex items-baseline gap-2">
                         <span class="text-2xl font-black text-slate-900">{{ number_format($activeAuctions, 0, ',', '.') }}</span>
@@ -188,7 +199,9 @@
                 <div class="bg-white rounded-2xl p-5 border border-emerald-200 bg-linear-to-br from-white via-white to-emerald-50/40 shadow-2xs">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-bold text-emerald-700 uppercase tracking-wider">Pendapatan Mikro</span>
-                        <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm">💰</span>
+                        <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                            <x-icon name="wallet" class="w-5 h-5" />
+                        </span>
                     </div>
                     <div class="mt-3">
                         <span class="text-2xl font-black text-emerald-700">Rp{{ number_format($totalRevenue, 0, ',', '.') }}</span>
@@ -258,7 +271,9 @@
                         <div class="space-y-3">
                             <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/60">
                                 <div class="flex items-center gap-2.5">
-                                    <span class="text-base leading-none">🚩</span>
+                                    <span class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                                        <x-icon name="flag" class="w-4 h-4" />
+                                    </span>
                                     <div>
                                         <div class="text-xs font-bold text-slate-800">Tiket Aduan Pending</div>
                                         <div class="text-[10px] text-slate-400">Laporan iklan/penjual nakal</div>
@@ -271,7 +286,9 @@
 
                             <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/60">
                                 <div class="flex items-center gap-2.5">
-                                    <span class="text-base leading-none">🚫</span>
+                                    <span class="w-8 h-8 rounded-lg bg-slate-200/70 text-slate-700 flex items-center justify-center shrink-0">
+                                        <x-icon name="ban" class="w-4 h-4" />
+                                    </span>
                                     <div>
                                         <div class="text-xs font-bold text-slate-800">Akun Disanksi / Banned</div>
                                         <div class="text-[10px] text-slate-400">Pelanggaran troll / fraud</div>
@@ -284,7 +301,9 @@
 
                             <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/60">
                                 <div class="flex items-center gap-2.5">
-                                    <span class="text-base leading-none">🛡️</span>
+                                    <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
+                                        <x-icon name="shield" class="w-4 h-4" />
+                                    </span>
                                     <div>
                                         <div class="text-xs font-bold text-slate-800">Antrean Verifikasi KTM</div>
                                         <div class="text-[10px] text-slate-400">Pendaftar email publik</div>

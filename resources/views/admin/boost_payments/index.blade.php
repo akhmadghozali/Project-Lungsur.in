@@ -76,32 +76,37 @@
         <nav aria-label="Menu Admin Mobile" class="lg:hidden bg-[#1c2541] px-3 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar border-b border-slate-800">
             <a href="{{ route('admin.dashboard') }}"
                class="min-h-[44px] shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-200 bg-white/10 hover:bg-white/15">
-                <span>📊 Dashboard</span>
+                <x-icon name="chart" class="w-4 h-4" />
+                <span>Dashboard</span>
             </a>
             <a href="{{ route('admin.verifications.index') }}"
                class="min-h-[44px] shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-200 bg-white/10 hover:bg-white/15">
-                <span>🛡 Verifikasi KTM</span>
+                <x-icon name="shield" class="w-4 h-4" />
+                <span>Verifikasi KTM</span>
                 @if ($pendingUsers > 0)
                     <span class="rounded-full bg-red-500 px-1.5 py-0.5 text-[10px] font-extrabold text-white">{{ $pendingUsers }}</span>
                 @endif
             </a>
             <a href="{{ route('admin.payments.boost') }}"
                class="min-h-[44px] shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-600 text-white shadow-xs">
-                <span>⚡ Boost Iklan</span>
+                <x-icon name="bolt" class="w-4 h-4" />
+                <span>Boost Iklan</span>
                 @if ($stats['pending'] > 0)
                     <span class="rounded-full bg-white px-1.5 py-0.5 text-[10px] font-extrabold text-amber-800">{{ $stats['pending'] }}</span>
                 @endif
             </a>
             <a href="{{ route('admin.payments.auction') }}"
                class="min-h-[44px] shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-200 bg-white/10 hover:bg-white/15">
-                <span>🔨 Biaya Lelang</span>
+                <x-icon name="gavel" class="w-4 h-4" />
+                <span>Biaya Lelang</span>
                 @if ($pendingAuctionCount > 0)
                     <span class="rounded-full bg-emerald-500 px-1.5 py-0.5 text-[10px] font-extrabold text-white">{{ $pendingAuctionCount }}</span>
                 @endif
             </a>
             <a href="{{ route('admin.reports.index') }}"
                class="min-h-[44px] shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-200 bg-white/10 hover:bg-white/15">
-                <span>⚑ Laporan Iklan</span>
+                <x-icon name="flag" class="w-4 h-4" />
+                <span>Laporan Iklan</span>
             </a>
         </nav>
 
@@ -109,7 +114,8 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                     <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-                        <span>⚡ Verifikasi Pembayaran Boost Iklan</span>
+                        <x-icon name="bolt" class="w-6 h-6 text-amber-600 shrink-0" />
+                        <span>Verifikasi Pembayaran Boost Iklan</span>
                     </h1>
                     <p class="text-xs sm:text-sm text-slate-600 mt-1">
                         Tinjau bukti struk transfer/QRIS manual (Rp 5.000 / 30 Hari). Begitu disetujui, iklan otomatis diprioritaskan di posisi teratas katalog.
@@ -226,7 +232,8 @@
                                     <td class="py-4 px-4 whitespace-nowrap">
                                         @if ($payment->status === 'verified')
                                             <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                                                ✓ Disetujui (30 Hari)
+                                                <x-icon name="check" class="w-3.5 h-3.5" />
+                                                <span>Disetujui (30 Hari)</span>
                                             </span>
                                             @if ($payment->listing && $payment->listing->boosted_until)
                                                 <div class="text-[10px] text-slate-600 mt-1">
@@ -235,7 +242,8 @@
                                             @endif
                                         @elseif ($payment->status === 'rejected')
                                             <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 text-rose-800 border border-rose-200">
-                                                ✕ Ditolak
+                                                <x-icon name="x" class="w-3.5 h-3.5" />
+                                                <span>Ditolak</span>
                                             </span>
                                             @if ($payment->rejection_note)
                                                 <div class="text-[10px] text-rose-600 mt-1 max-w-xs truncate" title="{{ $payment->rejection_note }}">
@@ -255,7 +263,8 @@
                                                     @csrf
                                                     <button type="submit" 
                                                             class="min-h-[38px] px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold transition shadow-2xs cursor-pointer flex items-center gap-1">
-                                                        <span>✓ Setujui (30 Hari)</span>
+                                                        <x-icon name="check" class="w-3.5 h-3.5" />
+                                                        <span>Setujui (30 Hari)</span>
                                                     </button>
                                                 </form>
 
@@ -299,7 +308,7 @@
         <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl relative">
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-sm font-bold text-slate-900">Bukti Struk Transfer Pembayaran Boost</h3>
-                <button type="button" @click="modalImage = null" aria-label="Tutup pratinjau struk" class="w-11 h-11 flex items-center justify-center text-slate-500 hover:text-slate-900 font-bold text-lg cursor-pointer">✕</button>
+                <button type="button" @click="modalImage = null" aria-label="Tutup pratinjau struk" class="w-11 h-11 flex items-center justify-center text-slate-500 hover:text-slate-900 cursor-pointer"><x-icon name="x" class="w-5 h-5" /></button>
             </div>
             <div class="max-h-[70vh] overflow-auto rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-center p-2">
                 <img :src="modalImage" alt="Struk Transfer" class="max-w-full max-h-[60vh] object-contain rounded-lg">

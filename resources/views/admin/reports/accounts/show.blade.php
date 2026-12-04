@@ -356,8 +356,9 @@
 
                                         @if ($isReportedMessage)
                                             <div class="mt-3 border-t border-red-200 pt-2">
-                                                <span class="text-xs font-bold text-red-600">
-                                                    ⚑ PESAN YANG DILAPORKAN
+                                                <span class="inline-flex items-center gap-1 text-xs font-bold text-red-600">
+                                                    <x-icon name="flag" class="w-3.5 h-3.5" />
+                                                    <span>PESAN YANG DILAPORKAN</span>
                                                 </span>
                                             </div>
                                         @endif
@@ -367,7 +368,9 @@
                             </div>
                         @else
                             <div class="rounded-xl bg-slate-50 p-8 text-center">
-                                <div class="text-3xl">💬</div>
+                                <div class="mx-auto w-11 h-11 rounded-2xl bg-white border border-slate-200 text-slate-500 flex items-center justify-center">
+                                    <x-icon name="chat" class="w-5 h-5" />
+                                </div>
                                 <p class="mt-2 text-sm font-semibold">Belum ada pesan</p>
                                 <p class="mt-1 text-xs text-slate-400">
                                     Riwayat percakapan tidak tersedia.
@@ -385,7 +388,9 @@
 
                 @else
                     <div class="mt-4 rounded-xl bg-slate-50 p-8 text-center">
-                        <div class="text-3xl">📭</div>
+                        <div class="mx-auto w-11 h-11 rounded-2xl bg-white border border-slate-200 text-slate-500 flex items-center justify-center">
+                            <x-icon name="inbox" class="w-5 h-5" />
+                        </div>
                         <p class="mt-2 text-sm font-semibold">Data percakapan tidak tersedia</p>
                         <p class="mt-1 text-xs text-slate-400">
                             Percakapan yang terkait dengan laporan ini tidak ditemukan.
@@ -435,7 +440,9 @@
 
                             {{-- ABAIKAN LAPORAN --}}
                             <div class="rounded-xl border border-slate-200 p-4">
-                                <div class="text-2xl">✓</div>
+                                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                                    <x-icon name="check" class="w-5 h-5" />
+                                </div>
                                 <h3 class="mt-2 font-bold">Abaikan Laporan</h3>
                                 <p class="mt-1 min-h-12 text-xs text-slate-500">
                                     Laporan tidak ditindaklanjuti dan ditandai sudah ditinjau.
@@ -504,7 +511,9 @@
 
                             {{-- BAN PERMANEN --}}
                             <div class="rounded-xl border border-red-200 p-4">
-                                <div class="text-2xl">🚫</div>
+                                <div class="w-10 h-10 rounded-xl bg-red-50 text-red-600 flex items-center justify-center">
+                                    <x-icon name="ban" class="w-5 h-5" />
+                                </div>
                                 <h3 class="mt-2 font-bold">Ban Permanen</h3>
                                 <p class="mt-1 text-xs text-slate-500">
                                     Blokir akun secara permanen tanpa batas waktu.

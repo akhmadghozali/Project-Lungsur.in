@@ -159,8 +159,8 @@
                     Biarkan sesama mahasiswa menawar barangmu dengan harga terbaik. Cukup biaya buka sesi lelang sebesar <strong>Rp {{ number_format($openingFee, 0, ',', '.') }}</strong> via QRIS Statis.
                 </p>
             </div>
-            <div class="absolute right-4 -bottom-6 text-white/10 text-9xl font-black select-none pointer-events-none hidden md:block">
-                🔨
+            <div class="absolute right-6 -bottom-4 text-white/10 select-none pointer-events-none hidden md:block">
+                <x-icon name="gavel" class="w-32 h-32" />
             </div>
         </div>
 
@@ -352,8 +352,8 @@
                             {{-- Banner Metode Pembayaran --}}
                             <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200/70 p-3.5 flex items-center justify-between">
                                 <div class="flex items-center gap-3">
-                                    <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shadow-xs">
-                                        🔨
+                                    <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-xs">
+                                        <x-icon name="gavel" class="w-4 h-4" />
                                     </div>
                                     <div>
                                         <div class="text-xs font-bold text-slate-800">Metode Pembayaran</div>
@@ -413,7 +413,8 @@
                         <div class="pt-2 flex flex-col sm:flex-row items-center gap-3">
                             <button type="submit"
                                     class="w-full sm:flex-1 py-3 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold text-sm tracking-wide shadow-md shadow-emerald-600/20 transition cursor-pointer flex items-center justify-center gap-2">
-                                <span>🔨 Kirim Bukti QRIS &amp; Ajukan Buka Lelang (Rp {{ number_format($openingFee, 0, ',', '.') }})</span>
+                                <x-icon name="gavel" class="w-4 h-4 shrink-0" />
+                                <span>Kirim Bukti QRIS &amp; Ajukan Buka Lelang (Rp {{ number_format($openingFee, 0, ',', '.') }})</span>
                             </button>
                             <a href="{{ route('auctions.create') }}"
                                class="w-full sm:w-auto py-3 px-5 rounded-2xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-bold text-xs text-center transition">

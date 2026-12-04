@@ -19,11 +19,11 @@
                         <svg class="w-3.5 h-3.5 text-slate-950 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
                         </svg>
-                        <span>Komunitas Jual Beli Mahasiswa Malang</span>
+                        <span>Forum Lungsuran Barang Mahasiswa Malang</span>
                     </div>
 
                     <h1 class="text-2xl sm:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight leading-[1.2] sm:leading-[1.15] max-w-4xl mx-auto">
-                        Pasang Iklan, <span class="inline-block bg-[#c2410c] text-white px-2.5 sm:px-4 py-0.5 sm:py-1 rounded-xl sm:rounded-2xl font-black shadow-sm mx-0.5 sm:mx-1 align-middle">Wanted Ads</span>, dan Lelang Barang Mahasiswa
+                        Pasang Iklan, <span class="inline-block bg-[#c2410c] text-white px-2.5 sm:px-4 py-0.5 sm:py-1 rounded-xl sm:rounded-2xl font-black shadow-sm mx-0.5 sm:mx-1 align-middle">Cari Barang</span> dan Lelang Barang Mahasiswa
                     </h1>
 
                     <p class="text-xs sm:text-base text-slate-700 leading-relaxed max-w-2xl mx-auto font-normal">
@@ -38,8 +38,9 @@
                                 </svg>
                                 <input type="text"
                                        name="q"
+                                       placeholder="Cari kulkas mini, lemari kos, atau buku kuliah..."
                                        aria-label="Cari barang"
-                                       class="w-full min-h-[40px] text-base sm:text-sm text-slate-900 focus:outline-none bg-transparent">
+                                       class="w-full min-h-[40px] text-base sm:text-sm text-slate-900 placeholder-slate-500 focus:outline-none bg-transparent">
                             </div>
                             <button type="submit"
                                     class="min-h-[44px] shrink-0 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm px-5 sm:px-6 py-2.5 rounded-xl sm:rounded-full shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
@@ -50,33 +51,6 @@
                             </button>
                         </div>
                     </form>
-
-                    <div class="pt-1 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs font-semibold text-slate-800">
-                        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-50 border border-blue-200/80">
-                            <span class="w-4 h-4 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
-                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
-                                </svg>
-                            </span>
-                            <span>Verifikasi Email Kampus &amp; KTM</span>
-                        </div>
-                        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-50 border border-blue-200/80">
-                            <span class="w-4 h-4 rounded-full bg-blue-100 text-blue-800 flex items-center justify-center shrink-0">
-                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
-                                </svg>
-                            </span>
-                            <span>Katalog, Wanted Ads &amp; Lelang</span>
-                        </div>
-                        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-50 border border-blue-200/80">
-                            <span class="w-4 h-4 rounded-full bg-amber-100 text-amber-900 flex items-center justify-center shrink-0">
-                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
-                                </svg>
-                            </span>
-                            <span>Nego &amp; Deal via Chat</span>
-                        </div>
-                    </div>
 
                     @php
                         $ropeCategories = [
@@ -585,9 +559,7 @@
                         <div class="flex items-center gap-2">
                             @if (!($isCatalog ?? false) && empty($search))
                                 <div class="w-6 h-6 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center text-xs shrink-0">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                                    </svg>
+                                    <x-icon name="thumbs-up" class="w-3.5 h-3.5" />
                                 </div>
                                 <h2 class="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
                                     Iklan Unggulan Pilihan
@@ -744,9 +716,7 @@
                         @empty
                             <div class="col-span-full rounded-2xl border border-dashed border-amber-300 bg-amber-50/40 px-6 py-12 sm:py-14 text-center">
                                 <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center mx-auto mb-3">
-                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                                    </svg>
+                                    <x-icon name="thumbs-up" class="w-6 h-6" />
                                 </div>
                                 <p class="text-sm font-bold text-slate-900">
                                     Belum ada iklan unggulan saat ini

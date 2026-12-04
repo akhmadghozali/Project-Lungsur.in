@@ -117,6 +117,7 @@
         
         <div class="flex items-center justify-between gap-2 mb-3.5 sm:mb-4">
             <div class="flex items-center gap-2">
+                <x-icon name="thumbs-up" class="w-5 h-5 text-amber-600 shrink-0" />
                 <h2 class="text-lg sm:text-xl font-black text-slate-900 tracking-tight">Cek Iklan Pilihan</h2>
             </div>
 
@@ -542,7 +543,7 @@
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
                             </svg>
-                            <span>+ Pasang Iklan Gratis</span>
+                            <span>Pasang Iklan Gratis</span>
                         </button>
                     </form>
                 @else
@@ -551,7 +552,7 @@
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
                         </svg>
-                        <span>+ Pasang Iklan Gratis</span>
+                        <span>Pasang Iklan Gratis</span>
                     </a>
                 @endif
             </div>

@@ -55,7 +55,7 @@
             <section class="space-y-3.5 sm:space-y-4">
                 <div class="flex items-center justify-between gap-3">
                     <h2 class="flex items-center gap-2 text-lg sm:text-xl font-black tracking-tight text-slate-900">
-                        <span class="text-blue-600" aria-hidden="true">✦</span>
+                        <x-icon name="gavel" class="w-5 h-5 text-blue-600 shrink-0" />
                         <span>Spotlight Lelang Unggulan</span>
                     </h2>
 
@@ -64,11 +64,11 @@
                     </span>
                 </div>
 
-                <article class="grid overflow-hidden rounded-2xl border border-blue-200/80 bg-white shadow-sm lg:grid-cols-[0.9fr_1.1fr]">
+                <article class="grid overflow-hidden rounded-2xl border border-blue-200/80 bg-white shadow-sm sm:grid-cols-[210px_1fr] lg:grid-cols-[260px_1fr]">
 
                     <a
                         href="{{ route('auctions.show', $spotlight->id) }}"
-                        class="group relative block aspect-[4/3] overflow-hidden bg-slate-100 lg:aspect-auto lg:min-h-[320px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                        class="group relative block h-44 sm:h-full sm:min-h-[190px] overflow-hidden bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                     >
                         @if ($spotlightListing?->photo_url)
                             <img
@@ -78,85 +78,76 @@
                                 class="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                             >
                         @else
-                            <div class="flex h-full min-h-56 items-center justify-center text-sm font-medium text-slate-500">
+                            <div class="flex h-full items-center justify-center text-xs font-medium text-slate-500">
                                 Belum ada foto
                             </div>
                         @endif
 
-                        <span class="absolute left-3 top-3 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-bold text-white shadow">
-                            ✦ SPOTLIGHT
+                        <span class="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1 text-[11px] font-bold text-white shadow">
+                            <x-icon name="gavel" class="w-3 h-3" />
+                            <span>SPOTLIGHT</span>
                         </span>
 
-                        <span class="absolute bottom-3 left-3 rounded-lg bg-white/95 border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-800 shadow-2xs">
-                            {{ (int) ($spotlight->unique_bidders_count ?? 0) }} penawar berbeda
+                        <span class="absolute bottom-2.5 left-2.5 rounded-lg bg-white/95 border border-slate-200 px-2.5 py-1 text-[11px] font-bold text-slate-800 shadow-2xs">
+                            {{ (int) ($spotlight->unique_bidders_count ?? 0) }} penawar
                         </span>
                     </a>
 
-                    <div class="flex flex-col justify-center p-4 sm:p-7">
-                        <div class="mb-2.5 sm:mb-3 flex flex-wrap items-center gap-2">
-                            <span class="rounded-md bg-blue-50 border border-blue-100 px-2.5 py-1 text-xs font-bold text-blue-700">
-                                {{ $spotlightListing?->category?->name ?? 'Perlengkapan Kos' }}
-                            </span>
+                    <div class="flex flex-col justify-between p-4 sm:p-5 gap-3">
+                        <div>
+                            <div class="mb-1.5 flex flex-wrap items-center gap-2">
+                                <span class="rounded-md bg-blue-50 border border-blue-100 px-2 py-0.5 text-[11px] font-bold text-blue-700">
+                                    {{ $spotlightListing?->category?->name ?? 'Perlengkapan Kos' }}
+                                </span>
 
-                            <span class="text-xs font-bold text-emerald-700">
-                                ● Sedang Berlangsung
-                            </span>
-                        </div>
-
-                        <h3 class="text-lg sm:text-2xl font-black leading-snug text-slate-900">
-                            <a href="{{ route('auctions.show', $spotlight->id) }}" class="hover:text-blue-600 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-                                {{ $spotlightListing?->title ?? 'Barang lelang' }}
-                            </a>
-                        </h3>
-
-                        <p class="mt-2 line-clamp-2 sm:line-clamp-3 text-xs sm:text-sm leading-relaxed text-slate-600">
-                            {{ $spotlightListing?->description ?? 'Lihat detail barang dan ajukan penawaran selama lelang masih berlangsung.' }}
-                        </p>
-
-                        <div class="my-4 sm:my-5 grid grid-cols-2 gap-3 border-y border-slate-100 py-3.5 sm:py-4">
-                            <div>
-                                <p class="text-xs font-semibold text-slate-600">
-                                    Harga tertinggi
-                                </p>
-
-                                <p class="mt-1 text-lg sm:text-xl font-black text-blue-700">
-                                    Rp {{ number_format($spotlight->currentPrice(), 0, ',', '.') }}
-                                </p>
-
-                                <p class="mt-1 text-xs font-medium text-slate-600">
-                                    {{ $spotlight->bids()->count() }} total penawaran
-                                </p>
+                                <span class="text-[11px] font-bold text-emerald-700">
+                                    ● Sedang Berlangsung
+                                </span>
                             </div>
 
-                            <div>
-                                <p class="flex items-center gap-1 text-xs font-bold text-rose-600">
-                                    <span aria-hidden="true">◷</span>
-                                    <span>Sisa waktu</span>
-                                </p>
+                            <h3 class="text-base sm:text-lg font-black leading-snug text-slate-900 line-clamp-1">
+                                <a href="{{ route('auctions.show', $spotlight->id) }}" class="hover:text-blue-600 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+                                    {{ $spotlightListing?->title ?? 'Barang lelang' }}
+                                </a>
+                            </h3>
 
-                                <div
-                                    data-auction-countdown
-                                    data-remaining-seconds="{{ $spotlightRemaining }}"
-                                    class="mt-1 text-base sm:text-lg font-black tabular-nums text-slate-900"
-                                >
-                                    <span data-countdown-text>
-                                        Memuat waktu...
-                                    </span>
+                            <p class="mt-1 line-clamp-1 text-xs text-slate-600">
+                                {{ $spotlightListing?->description ?? 'Lihat detail barang dan ajukan penawaran selama lelang masih berlangsung.' }}
+                            </p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
+                            <div class="flex flex-wrap items-center gap-5">
+                                <div>
+                                    <p class="text-[11px] font-semibold text-slate-600">Harga tertinggi</p>
+                                    <p class="text-base sm:text-lg font-black text-blue-700">
+                                        Rp {{ number_format($spotlight->currentPrice(), 0, ',', '.') }}
+                                    </p>
                                 </div>
 
-                                <p class="mt-1 text-xs font-medium text-slate-600">
-                                    Waktu lelang berjalan
-                                </p>
+                                <div>
+                                    <p class="flex items-center gap-1 text-[11px] font-bold text-rose-600">
+                                        <span aria-hidden="true">◷</span>
+                                        <span>Sisa waktu</span>
+                                    </p>
+                                    <div
+                                        data-auction-countdown
+                                        data-remaining-seconds="{{ $spotlightRemaining }}"
+                                        class="text-sm sm:text-base font-black tabular-nums text-slate-900"
+                                    >
+                                        <span data-countdown-text>Memuat waktu...</span>
+                                    </div>
+                                </div>
                             </div>
-                        </div>
 
-                        <a
-                            href="{{ route('auctions.show', $spotlight->id) }}"
-                            class="min-h-[44px] inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-xs sm:text-sm font-bold text-white transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-                        >
-                            <span>Lihat &amp; Ikut Lelang</span>
-                            <span aria-hidden="true">&rarr;</span>
-                        </a>
+                            <a
+                                href="{{ route('auctions.show', $spotlight->id) }}"
+                                class="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                            >
+                                <span>Lihat &amp; Ikut Lelang</span>
+                                <span aria-hidden="true">&rarr;</span>
+                            </a>
+                        </div>
                     </div>
                 </article>
             </section>

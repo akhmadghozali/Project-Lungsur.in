@@ -377,13 +377,11 @@
                                         <div class="text-[11px] font-semibold text-blue-700 truncate">{{ $ad->user->campus ?? 'Mahasiswa Malang' }}</div>
                                     </div>
                                 </div>
+                            </div>
 
-                                <div class="text-right text-[11px] text-slate-600 font-medium shrink-0 max-w-[130px]" title="{{ $ad->addresses }}">
-                                    <span class="inline-flex items-center gap-1 truncate">
-                                        <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                                        <span class="truncate block">{{ $ad->addresses }}</span>
-                                    </span>
-                                </div>
+                            <div class="flex items-start gap-1.5 text-[11px] text-slate-600 font-medium">
+                                <svg class="w-3.5 h-3.5 text-slate-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                <span class="leading-snug">{{ $ad->addresses }}</span>
                             </div>
 
                             <div class="pt-1 flex items-center gap-2">

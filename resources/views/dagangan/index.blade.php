@@ -59,29 +59,23 @@
                 {{-- NAVIGASI 3 TAB (TERTAUT KE /dagangan-saya?tab=...) --}}
                 <div class="flex items-center gap-2 border-b border-slate-200 overflow-x-auto no-scrollbar pb-1">
                     <a href="{{ route('dagangan.index', ['tab' => 'dagangan']) }}"
-                       class="px-5 py-3 border-b-2 text-xs sm:text-sm rounded-t-xl transition flex items-center gap-2 shrink-0 {{ ($activeTab ?? 'dagangan') === 'dagangan' ? 'border-emerald-600 text-emerald-700 font-black bg-emerald-50/60' : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300 font-bold' }}">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
-                        </svg>
+                       class="min-h-[44px] px-5 py-3 border-b-2 text-xs sm:text-sm rounded-t-xl transition flex items-center gap-2 shrink-0 {{ ($activeTab ?? 'dagangan') === 'dagangan' ? 'border-blue-600 text-blue-700 font-black bg-blue-50/70' : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300 font-bold' }}">
+                        <x-icon name="store" class="w-4 h-4 shrink-0" />
                         <span>Barang Dagangan</span>
                         <span class="text-xs px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700">{{ $myListingsCount }}</span>
                     </a>
 
                     <a href="{{ route('dagangan.index', ['tab' => 'lelang']) }}"
-                       class="px-5 py-3 border-b-2 text-xs sm:text-sm rounded-t-xl transition flex items-center gap-2 shrink-0 {{ ($activeTab ?? '') === 'lelang' ? 'border-emerald-600 text-emerald-700 font-black bg-emerald-50/60' : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300 font-bold' }}">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-                        </svg>
-                        <span>Lelang yang Saya Buka</span>
+                       class="min-h-[44px] px-5 py-3 border-b-2 text-xs sm:text-sm rounded-t-xl transition flex items-center gap-2 shrink-0 {{ ($activeTab ?? '') === 'lelang' ? 'border-blue-600 text-blue-700 font-black bg-blue-50/70' : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300 font-bold' }}">
+                        <x-icon name="gavel" class="w-4 h-4 shrink-0" />
+                        <span>Lelang Saya</span>
                         <span class="text-xs px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700">{{ $myAuctionsCount }}</span>
                     </a>
 
                     <a href="{{ route('dagangan.index', ['tab' => 'peluang']) }}"
-                       class="px-5 py-3 border-b-2 text-xs sm:text-sm rounded-t-xl transition flex items-center gap-2 shrink-0 {{ ($activeTab ?? '') === 'peluang' ? 'border-emerald-600 text-emerald-700 font-black bg-emerald-50/60' : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300 font-bold' }}">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                        </svg>
-                        <span>Peluang Wanted Ads</span>
+                       class="min-h-[44px] px-5 py-3 border-b-2 text-xs sm:text-sm rounded-t-xl transition flex items-center gap-2 shrink-0 {{ ($activeTab ?? '') === 'peluang' ? 'border-blue-600 text-blue-700 font-black bg-blue-50/70' : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300 font-bold' }}">
+                        <x-icon name="wanted" class="w-4 h-4 shrink-0" />
+                        <span>Peluang Wanted</span>
                         <span class="text-xs px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700">{{ $wantedOpportunities->count() }}</span>
                     </a>
                 </div>

@@ -2,9 +2,9 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\ServiceProvider;
-
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -21,6 +21,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        app()->setLocale('id');
+        Carbon::setLocale('id');
+
         Blade::component('layouts.app', 'layouts.app');
         Blade::component('layouts.admin', 'layouts.admin');
         Blade::component('layouts.guest', 'layouts.guest');
