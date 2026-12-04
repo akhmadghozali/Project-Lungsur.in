@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\AccountReportController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\ProfileController;
 use Illuminate\Http\Request;
 use App\Models\Listing; 
 use App\Http\Controllers\DaganganController;
@@ -59,6 +60,10 @@ Route::middleware(['auth', 'verified_student'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/dashboard/history', [DashboardController::class, 'history'])->name('dashboard.history');
     Route::post('/switch-mode', [DashboardController::class, 'switchMode'])->name('user.switch_mode');
+
+    // Edit Profil Mahasiswa (Pembeli & Penjual)
+    Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
 
     // Melaporkan iklan (Bisa penjual atau pembeli)
     Route::post('/katalog/{listing}/report', [ReportController::class, 'store'])->name('reports.store');

@@ -567,7 +567,7 @@
                             <p class="text-xs font-bold text-amber-900">Anda belum memiliki barang dagangan aktif yang tersedia.</p>
                             <p class="text-xs text-amber-700">Pasang iklan barang Anda di katalog terlebih dahulu agar dapat ditawarkan ke pembeli.</p>
                             <a href="{{ route('katalog.pasang') }}" class="inline-block py-2 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition">
-                                + Pasang Iklan Sekarang
+                                Pasang Iklan Sekarang
                             </a>
                         </div>
                     @endif

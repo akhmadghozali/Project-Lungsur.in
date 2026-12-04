@@ -161,7 +161,7 @@
                                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
                                 </svg>
-                                <span>+ Pasang Iklan Barang di Katalog</span>
+                                <span>Pasang Iklan Barang di Katalog</span>
                             </a>
                             
                             <form action="{{ route('user.switch_mode') }}" method="POST" class="w-full sm:w-auto inline">
@@ -449,7 +449,7 @@
                             <button type="button" 
                                     @click="createModalOpen = true" 
                                     class="min-h-[44px] inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-5 py-2.5 rounded-xl shadow-xs transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-                                <span>+ Pasang Kebutuhan Sekarang</span>
+                                <span>Pasang Kebutuhan Sekarang</span>
                             </button>
                         @endif
                     </div>
@@ -540,7 +540,7 @@
                                 </p>
                                 <a href="{{ route('katalog.pasang') }}" 
                                    class="min-h-[44px] inline-flex items-center justify-center gap-1.5 text-xs font-bold bg-amber-700 hover:bg-amber-800 text-white px-4 py-2.5 rounded-xl transition">
-                                    <span>+ Pasang Iklan Barang di Katalog Sekarang</span>
+                                    <span>Pasang Iklan Barang di Katalog Sekarang</span>
                                 </a>
                             </div>
                         </template>

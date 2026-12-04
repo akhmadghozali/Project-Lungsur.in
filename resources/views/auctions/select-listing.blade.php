@@ -47,7 +47,7 @@
                 <div class="pt-2">
                     <a href="{{ route('katalog.pasang') }}"
                        class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md transition">
-                        <span>+ Pasang Barang Sekarang</span>
+                        <span>Pasang Barang Sekarang</span>
                     </a>
                 </div>
             </div>
