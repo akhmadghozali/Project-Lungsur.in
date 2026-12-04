@@ -9,8 +9,8 @@
                 <span class="inline-flex items-center px-3 py-1 rounded-lg bg-blue-50 text-blue-800 border border-blue-200 text-xs font-bold">
                     Dokumen Ketentuan Pengguna
                 </span>
-                <time datetime="2026-11-22" class="text-xs font-semibold text-slate-600">
-                    Pembaruan terakhir: 22 November 2026
+                <time datetime="2026-12-04" class="text-xs font-semibold text-slate-600">
+                    Pembaruan terakhir: 4 Desember 2026
                 </time>
             </div>
 
@@ -18,7 +18,7 @@
                 Syarat, Ketentuan Layanan, dan Kebijakan Privasi
             </h1>
             <p class="mt-3 text-sm sm:text-base text-slate-700 max-w-3xl leading-relaxed">
-                Ketentuan ini mengatur penggunaan platform Lungsur.in oleh mahasiswa di Kota Malang untuk memasang iklan katalog, mengumumkan barang yang dicari (Wanted Ads), mengikuti lelang terbuka, dan berkomunikasi melalui ruang obrolan internal.
+                Dokumen ini merupakan perjanjian elektronik yang mengikat antara pengguna dan pengelola <strong>Lungsur.in</strong> bagi mahasiswa di Kota Malang untuk mengakses katalog jual-beli barang bekas, pengumuman barang dicari (<em>Wanted Ads</em>), lelang terbuka, promosi iklan (<em>Boost</em>), serta ruang obrolan internal. Dengan mencentang persetujuan saat mendaftar atau menggunakan layanan kami, Anda menyatakan telah membaca, memahami, dan menyetujui seluruh ketentuan berikut sesuai hukum Republik Indonesia.
             </p>
         </header>
 
@@ -67,13 +67,13 @@
                         </li>
                         <li>
                             <a href="#moderasi-akun" class="min-h-[44px] px-3 py-2 rounded-xl flex items-center justify-between text-slate-700 hover:text-blue-700 hover:bg-white transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-                                <span>6. Larangan & Moderasi Laporan</span>
+                                <span>6. Larangan, Laporan &amp; Sanksi</span>
                                 <span class="text-xs text-slate-600">06</span>
                             </a>
                         </li>
                         <li>
                             <a href="#kebijakan-privasi" class="min-h-[44px] px-3 py-2 rounded-xl flex items-center justify-between text-slate-700 hover:text-blue-700 hover:bg-white transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-                                <span>7. Kebijakan Privasi Data</span>
+                                <span>7. Kebijakan Privasi (UU PDP)</span>
                                 <span class="text-xs text-slate-600">07</span>
                             </a>
                         </li>
@@ -117,7 +117,7 @@
                         <div class="p-4 rounded-2xl border border-slate-200 bg-white">
                             <div class="text-xs font-bold text-blue-700 mb-1">Biaya Layanan Mikro Rp5.000</div>
                             <p class="text-xs text-slate-700 leading-relaxed">
-                                Pemasangan iklan reguler dan Wanted Ads bersifat gratis. Biaya Rp5.000 via QRIS statis hanya berlaku untuk buka lelang dan boost iklan.
+                                Pemasangan iklan reguler dan Wanted Ads bersifat gratis. Biaya Rp5.000 hanya berlaku untuk pembukaan sesi lelang (durasi 7 hari) dan promosi boost iklan (berlaku 30 hari).
                             </p>
                         </div>
                     </div>
@@ -125,20 +125,20 @@
 
                 <section id="verifikasi-akun" class="scroll-mt-24 space-y-3 border-t border-slate-200 pt-8">
                     <h2 class="text-lg sm:text-xl font-black text-slate-900">
-                        1. Pendaftaran dan Verifikasi Identitas Mahasiswa
+                        1. Pendaftaran, Kelayakan Akun, dan Verifikasi Identitas Mahasiswa
                     </h2>
                     <p class="text-sm text-slate-700 leading-relaxed">
-                        Untuk menjaga keamanan komunitas kos di Kota Malang, setiap pengguna yang mendaftar wajib melewati salah satu dari dua jalur validasi identitas berikut:
+                        Layanan penuh Lungsur.in diperuntukkan khusus bagi mahasiswa di Kota Malang guna menjaga kepercayaan komunitas antar-kampus. Setiap pendaftar wajib melewati salah satu dari dua jalur validasi identitas berikut:
                     </p>
                     <ol class="list-decimal list-inside space-y-2.5 text-sm text-slate-700 leading-relaxed pl-1">
                         <li>
-                            <strong class="text-slate-900">Jalur Email Kampus (Aktivasi Instan):</strong> Pendaftar yang menggunakan domain email resmi perguruan tinggi di Malang yang terdaftar pada sistem (seperti <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-900 text-xs font-mono">@student.polinema.ac.id</code>, <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-900 text-xs font-mono">@student.ub.ac.id</code>, <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-900 text-xs font-mono">@umm.ac.id</code>) akan menerima kode OTP 6 digit. Data pendaftaran disimpan sementara pada cache selama 10 menit dan akun langsung aktif setelah kode OTP diverifikasi.
+                            <strong class="text-slate-900">Jalur Email Kampus (Aktivasi Instan):</strong> Pendaftar yang menggunakan domain email resmi perguruan tinggi yang terdaftar pada sistem (seperti <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-900 text-xs font-mono">@student.polinema.ac.id</code>, <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-900 text-xs font-mono">@student.ub.ac.id</code>, <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-900 text-xs font-mono">@umm.ac.id</code>) wajib memilih asal kampus yang sesuai dan memverifikasi kode OTP 6 digit. Data pendaftaran disimpan sementara pada cache selama 10 menit sebelum akun diaktifkan.
                         </li>
                         <li>
-                            <strong class="text-slate-900">Jalur Email Umum (Verifikasi Berkas KTM):</strong> Pendaftar yang menggunakan email publik (seperti Gmail atau Yahoo), termasuk melalui login Google OAuth non-kampus, wajib melampirkan foto Kartu Tanda Mahasiswa (KTM) aktif berformat JPG atau PNG dengan ukuran maksimal 2 MB. Akun akan berstatus <em>pending</em> hingga administrator menyetujui keabsahan berkas KTM tersebut.
+                            <strong class="text-slate-900">Jalur Email Umum &amp; Google OAuth (Verifikasi KTM):</strong> Pendaftar yang menggunakan email publik (seperti Gmail atau Yahoo), termasuk melalui tombol masuk Google non-kampus, wajib mengisi asal kampus (atau menuliskan nama kampus melalui opsi <em>Lainnya</em>), Nomor Induk Mahasiswa (NIM), serta mengunggah foto Kartu Tanda Mahasiswa (KTM) aktif berformat JPG, JPEG, atau PNG dengan ukuran maksimal 2 MB. Berkas KTM disimpan pada penyimpanan privat server dan akun berstatus <em>pending</em> hingga administrator menyetujui verifikasi.
                         </li>
                         <li>
-                            <strong class="text-slate-900">Kebenaran Data:</strong> Pengguna bertanggung jawab penuh atas keaslian nama lengkap, Nomor Induk Mahasiswa (NIM), asal kampus, dan berkas KTM yang diunggah. Pemalsuan identitas akan berakibat pada penolakan pendaftaran atau penonaktifan akun secara permanen.
+                            <strong class="text-slate-900">Kerahasiaan &amp; Integritas Akun:</strong> Pengguna wajib menggunakan kata sandi minimal 8 karakter dan menjaga kerahasiaan kredensial maupun kode OTP akun. Pemalsuan data identitas/KTM, penggunaan akun orang lain, atau pembuatan akun ganda untuk memanipulasi lelang maupun menghindari sanksi pemblokiran akan berakibat pada penolakan atau pemblokiran akun.
                         </li>
                     </ol>
                 </section>
@@ -175,7 +175,7 @@
                     </p>
                     <ol class="list-decimal list-inside space-y-2.5 text-sm text-slate-700 leading-relaxed pl-1">
                         <li>
-                            <strong class="text-slate-900">Persetujuan Pra-Tayang:</strong> Sesi lelang yang diajukan penjual baru akan tayang dan memulai hitung mundur setelah bukti pembayaran biaya pembukaan lelang diverifikasi oleh administrator.
+                            <strong class="text-slate-900">Persetujuan Pra-Tayang &amp; Durasi Lelang:</strong> Sesi lelang yang diajukan penjual baru akan tayang dan memulai hitung mundur selama <strong>7 hari</strong> setelah bukti pembayaran biaya pembukaan lelang disetujui oleh administrator.
                         </li>
                         <li>
                             <strong class="text-slate-900">Larangan Menawar Barang Sendiri (Anti Self-Bidding):</strong> Penjual dilarang mengajukan tawaran pada sesi lelang miliknya sendiri. Peserta yang sedang memegang posisi penawar tertinggi saat ini juga tidak dapat mengajukan tawaran baru sebelum posisinya dilampaui peserta lain.
@@ -198,55 +198,58 @@
                     </p>
                     <ul class="list-disc list-inside space-y-2.5 text-sm text-slate-700 leading-relaxed pl-1">
                         <li>
-                            <strong class="text-slate-900">Pembukaan Sesi Lelang Terbuka (Rp5.000 per sesi):</strong> Dibayarkan melalui pemindaian kode QRIS statis pengelola saat mengajukan pembukaan lelang.
+                            <strong class="text-slate-900">Pembukaan Sesi Lelang Terbuka (Rp5.000 per sesi, durasi 7 hari):</strong> Dibayarkan melalui pemindaian kode QRIS statis pengelola saat mengajukan pembukaan lelang untuk satu barang.
                         </li>
                         <li>
-                            <strong class="text-slate-900">Promosi Sundul Iklan / Boost (Rp5.000 per pengajuan):</strong> Menempatkan iklan pada urutan prioritas di bagian atas katalog setelah bukti pembayaran QRIS statis disetujui oleh administrator.
+                            <strong class="text-slate-900">Promosi Sundul Iklan / Boost (Rp5.000 per pengajuan, berlaku 30 hari):</strong> Menempatkan iklan pada urutan prioritas di bagian atas katalog selama 30 hari penuh sejak bukti pembayaran (QRIS statis atau saluran transfer bank/dompet digital yang tersedia pada formulir) disetujui oleh administrator.
                         </li>
                         <li>
-                            <strong class="text-slate-900">Ketentuan Bukti Pembayaran:</strong> Penjual wajib mengunggah tangkapan layar atau foto bukti transfer QRIS yang sah (format JPG/PNG, maksimal 2 MB). Biaya layanan yang telah diverifikasi dan diaktifkan oleh administrator tidak dapat ditarik kembali (non-refundable). Apabila pengajuan ditolak karena bukti pembayaran tidak valid, administrator akan mencantumkan alasan penolakan pada dasbor penjual.
+                            <strong class="text-slate-900">Ketentuan Bukti Pembayaran &amp; Kebijakan Non-Refundable:</strong> Penjual wajib mengunggah tangkapan layar atau foto bukti transfer yang sah (format JPG, JPEG, PNG, atau WEBP maksimal 2 MB). Biaya layanan yang telah diverifikasi dan mengaktifkan fitur bersifat final serta tidak dapat ditarik kembali (<em>non-refundable</em>). Apabila pengajuan ditolak karena bukti tidak valid, administrator mencantumkan catatan alasan penolakan agar penjual dapat memperbaiki pengajuan.
                         </li>
                     </ul>
                 </section>
 
                 <section id="transaksi-cod" class="scroll-mt-24 space-y-3 border-t border-slate-200 pt-8">
                     <h2 class="text-lg sm:text-xl font-black text-slate-900">
-                        5. Kesepakatan Transaksi, Ruang Obrolan, dan COD
+                        5. Kesepakatan Transaksi, Ruang Obrolan, COD, dan Batas Tanggung Jawab
                     </h2>
                     <p class="text-sm text-slate-700 leading-relaxed">
-                        Seluruh komunikasi tawar-menawar dan penentuan jadwal serah terima barang dilakukan melalui fitur ruang obrolan internal (In-App Chat) Lungsur.in:
+                        Lungsur.in berperan semata-mata sebagai platform perantara iklan baris dan lelang antar-pengguna (C2C). Seluruh komunikasi negosiasi dan jadwal serah terima barang difasilitasi melalui ruang obrolan internal (<em>In-App Chat</em>) dengan ketentuan:
                     </p>
                     <ul class="list-disc list-inside space-y-2.5 text-sm text-slate-700 leading-relaxed pl-1">
                         <li>
-                            <strong class="text-slate-900">Perlindungan Privasi Kontak:</strong> Pengguna disarankan bernegosiasi di dalam ruang obrolan aplikasi tanpa membagikan nomor telepon pribadi secara terbuka di deskripsi iklan publik.
+                            <strong class="text-slate-900">Ruang Obrolan &amp; Lampiran Gambar:</strong> Pengguna dapat berkirim pesan teks serta gambar kondisi barang atau lokasi pertemuan (JPEG, PNG, atau WEBP maksimal 2 MB) di ruang obrolan tanpa perlu menayangkan nomor telepon pribadi secara terbuka di deskripsi iklan.
                         </li>
                         <li>
-                            <strong class="text-slate-900">Prosedur Cash on Delivery (COD):</strong> Pembeli dan penjual wajib memeriksa kondisi fisik barang secara langsung saat bertemu sebelum menyerahkan pembayaran. Disarankan memilih lokasi pertemuan yang aman dan ramai di lingkungan kampus atau area publik Kota Malang pada jam wajar.
+                            <strong class="text-slate-900">Prosedur Cash on Delivery (COD):</strong> Pembeli dan penjual wajib memeriksa kesesuaian serta kondisi fisik barang secara langsung saat bertemu sebelum menyerahkan pembayaran. Pilih lokasi pertemuan yang aman dan ramai di area kampus atau ruang publik Kota Malang pada jam wajar.
                         </li>
                         <li>
-                            <strong class="text-slate-900">Penyelesaian Sengketa Fisik:</strong> Karena pembayaran harga barang dilakukan di luar sistem, Lungsur.in tidak menanggung ganti rugi finansial atas kerusakan barang pasca-COD, namun akan menindak tegas akun yang terbukti melakukan penipuan berdasarkan laporan pengguna.
+                            <strong class="text-slate-900">Pelepasan Tanggung Jawab Platform:</strong> Karena Lungsur.in tidak memeriksa fisik barang, tidak menyediakan jasa pengiriman, dan tidak memproses dana transaksi jual-beli (<em>non-escrow</em>), pengelola tidak bertanggung jawab atas kerugian finansial maupun sengketa kualitas barang pasca-COD. Namun, pengelola akan menindak tegas akun yang terbukti melakukan penipuan berdasarkan laporan pengguna.
                         </li>
                     </ul>
                 </section>
 
                 <section id="moderasi-akun" class="scroll-mt-24 space-y-3 border-t border-slate-200 pt-8">
                     <h2 class="text-lg sm:text-xl font-black text-slate-900">
-                        6. Barang Terlarang, Pelaporan, dan Moderasi
+                        6. Barang Terlarang, Pelaporan, Sanksi Akun, dan Larangan Panen Data
                     </h2>
                     <p class="text-sm text-slate-700 leading-relaxed">
-                        Pengguna dilarang keras mengunggah atau memperjualbelikan barang ilegal, obat-obatan terlarang, senjata tajam, minuman keras, dokumen akademik palsu, maupun barang hasil tindak pidana. Selain itu, pengguna dilarang mengirimkan pesan pelecehan, spam, atau menyisipkan kode skrip berbahaya pada formulir dan ruang obrolan.
+                        Mengacu pada kepatuhan platform niaga elektronik di Indonesia serta ketertiban komunitas mahasiswa, pengguna dilarang keras mengunggah atau memperjualbelikan barang ilegal, narkotika dan obat-obatan terlarang, senjata tajam/api, minuman beralkohol, dokumen atau jasa akademik palsu (joki skripsi/ijazah palsu), barang hasil tindak pidana, maupun barang bajakan yang melanggar hak kekayaan intelektual.
                     </p>
                     <p class="text-sm text-slate-700 leading-relaxed">
-                        Setiap mahasiswa yang menemukan indikasi iklan fiktif atau pelanggaran aturan dapat menekan tombol <strong>Laporkan Iklan</strong> pada halaman detail barang. Administrator berwenang memeriksa laporan tersebut dan melakukan penurunan paksa iklan (<em>take-down</em>) atau pencabutan hak akses akun pelanggar.
+                        Pengguna juga dilarang mengirim pesan pelecehan, ancaman atau intimidasi, spam, tautan penipuan (<em>phishing</em>), menyisipkan kode skrip berbahaya pada formulir maupun ruang obrolan, serta <strong>memanen (<em>scraping</em>), mengumpulkan, atau menyebarluaskan data pribadi pengguna lain</strong> (termasuk nama, asal kampus, maupun foto dari ruang obrolan) di luar tujuan transaksi wajar tanpa izin pemilik data.
+                    </p>
+                    <p class="text-sm text-slate-700 leading-relaxed">
+                        Untuk menjaga keamanan bersama, mahasiswa dapat menggunakan tombol <strong>Laporkan Iklan</strong> pada halaman detail barang maupun tombol <strong>Laporkan Akun</strong> di dalam ruang obrolan (penipuan, spam, pelecehan, ancaman, atau perilaku mencurigakan). Administrator berwenang memeriksa bukti iklan maupun riwayat percakapan terkait dan menjatuhkan sanksi bertahap berupa penurunan paksa iklan (<em>take-down</em>), <strong>pemblokiran sementara (<em>suspend</em> 1–365 hari)</strong>, hingga <strong>pemblokiran permanen (<em>ban</em>)</strong> terhadap akun pelanggar.
                     </p>
                 </section>
 
                 <section id="kebijakan-privasi" class="scroll-mt-24 space-y-4 border-t border-slate-200 pt-8">
                     <h2 class="text-lg sm:text-xl font-black text-slate-900">
-                        7. Kebijakan Privasi & Pengelolaan Data Pengguna
+                        7. Kebijakan Privasi &amp; Pelindungan Data Pribadi (UU PDP)
                     </h2>
                     <p class="text-sm text-slate-700 leading-relaxed">
-                        Lungsur.in dikelola oleh Tim Pengembang Kelompok 5 Program Studi D-IV Sistem Informasi Bisnis, Jurusan Teknologi Informasi, Politeknik Negeri Malang. Kami hanya mengumpulkan data yang secara teknis diperlukan untuk menjalankan verifikasi mahasiswa dan fitur transaksi katalog:
+                        Lungsur.in dikelola oleh Tim Pengembang Kelompok 5 Program Studi D-IV Sistem Informasi Bisnis, Jurusan Teknologi Informasi, Politeknik Negeri Malang. Pemrosesan data pribadi dilakukan berdasarkan persetujuan eksplisit Anda saat pendaftaran dan kepentingan sah operasional layanan sesuai <strong>Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP)</strong>. Berikut rincian data yang kami kumpulkan dan kelola:
                     </p>
 
                     <div class="overflow-x-auto border border-slate-200 rounded-2xl">
@@ -255,36 +258,58 @@
                                 <tr class="bg-slate-50 border-b border-slate-200 text-slate-900 font-bold">
                                     <th class="p-3.5 sm:p-4">Kategori Data</th>
                                     <th class="p-3.5 sm:p-4">Rincian Informasi</th>
-                                    <th class="p-3.5 sm:p-4">Tujuan Penggunaan & Akses</th>
+                                    <th class="p-3.5 sm:p-4">Tujuan, Pengamanan &amp; Akses</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-200 text-slate-700">
                                 <tr>
-                                    <td class="p-3.5 sm:p-4 font-bold text-slate-900 align-top">Identitas Akun</td>
-                                    <td class="p-3.5 sm:p-4 align-top">Nama lengkap, alamat email, NIM, asal kampus, dan kata sandi terenkripsi (hash).</td>
-                                    <td class="p-3.5 sm:p-4 align-top">Autentikasi login, penandaan asal kampus pada kartu iklan, dan pencegahan akun anonim.</td>
+                                    <td class="p-3.5 sm:p-4 font-bold text-slate-900 align-top">Identitas &amp; Autentikasi Akun</td>
+                                    <td class="p-3.5 sm:p-4 align-top">Nama lengkap, alamat email, NIM (bila diisi), asal kampus (daftar kampus atau isian lainnya), kode OTP sementara (cache 10 menit), dan kata sandi terenkripsi (<em>hash</em>).</td>
+                                    <td class="p-3.5 sm:p-4 align-top">Autentikasi masuk (termasuk Google OAuth), penandaan kampus pada kartu iklan, notifikasi akun, dan pencegahan akun anonim.</td>
                                 </tr>
                                 <tr>
                                     <td class="p-3.5 sm:p-4 font-bold text-slate-900 align-top">Berkas Verifikasi KTM</td>
-                                    <td class="p-3.5 sm:p-4 align-top">File gambar foto Kartu Tanda Mahasiswa bagi pendaftar email non-kampus.</td>
-                                    <td class="p-3.5 sm:p-4 align-top">Hanya dapat diakses oleh administrator untuk memvalidasi status kemahasiswaan pendaftar dan tidak ditampilkan ke publik.</td>
+                                    <td class="p-3.5 sm:p-4 align-top">Foto Kartu Tanda Mahasiswa (JPG/JPEG/PNG maks 2 MB) bagi pendaftar email non-kampus atau jalur Google OAuth umum.</td>
+                                    <td class="p-3.5 sm:p-4 align-top">Disimpan pada <strong>penyimpanan privat server</strong> (bukan URL publik), diakses administrator melalui rute terotorisasi ber-header privat semata untuk validasi kemahasiswaan.</td>
                                 </tr>
                                 <tr>
-                                    <td class="p-3.5 sm:p-4 font-bold text-slate-900 align-top">Data Iklan & Pembayaran</td>
-                                    <td class="p-3.5 sm:p-4 align-top">Foto barang, deskripsi, riwayat penawaran lelang, dan gambar bukti bayar QRIS Rp5.000.</td>
-                                    <td class="p-3.5 sm:p-4 align-top">Menampilkan katalog/lelang kepada mahasiswa yang sudah login dan memverifikasi pengajuan lelang atau boost.</td>
+                                    <td class="p-3.5 sm:p-4 font-bold text-slate-900 align-top">Data Iklan, Lelang &amp; Pembayaran</td>
+                                    <td class="p-3.5 sm:p-4 align-top">Foto barang (maks 5 foto, 5 MB/berkas), deskripsi, riwayat penawaran lelang, serta gambar bukti bayar QRIS/transfer Rp5.000 (maks 2 MB).</td>
+                                    <td class="p-3.5 sm:p-4 align-top">Menampilkan katalog/lelang kepada mahasiswa terverifikasi serta memverifikasi pengajuan buka lelang atau promosi boost.</td>
                                 </tr>
                                 <tr>
-                                    <td class="p-3.5 sm:p-4 font-bold text-slate-900 align-top">Pesan Obrolan Internal</td>
-                                    <td class="p-3.5 sm:p-4 align-top">Teks percakapan antara penjual dan pembeli yang disalurkan melalui Pusher Channels.</td>
-                                    <td class="p-3.5 sm:p-4 align-top">Hanya dapat dibaca oleh kedua pihak yang terlibat dalam ruang percakapan terkait (diisolasi dengan otorisasi ID peserta).</td>
+                                    <td class="p-3.5 sm:p-4 font-bold text-slate-900 align-top">Obrolan Internal &amp; Bukti Laporan</td>
+                                    <td class="p-3.5 sm:p-4 align-top">Pesan teks dan lampiran gambar obrolan (JPEG/PNG/WEBP maks 2 MB) yang disalurkan real-time melalui Pusher Channels.</td>
+                                    <td class="p-3.5 sm:p-4 align-top">Terbatas hanya untuk kedua peserta percakapan (diisolasi per ID peserta), kecuali jika dilaporkan melalui fitur <strong>Laporkan Akun</strong> untuk ditinjau administrator sebagai bukti moderasi.</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3.5 sm:p-4 font-bold text-slate-900 align-top">Notifikasi &amp; Penyimpanan Peramban</td>
+                                    <td class="p-3.5 sm:p-4 align-top">Riwayat notifikasi aplikasi, preferensi izin notifikasi web, kuki sesi login, serta draf isian formulir sementara di penyimpanan lokal peramban (<em>localStorage</em>).</td>
+                                    <td class="p-3.5 sm:p-4 align-top">Menjaga sesi tetap aman, mengirimkan pembaruan lelang/chat/pembayaran sesuai mode peran, dan memulihkan draf ketikan bila halaman tersegarkan.</td>
                                 </tr>
                             </tbody>
                         </table>
                     </div>
 
+                    <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5 space-y-2.5">
+                        <h3 class="text-xs sm:text-sm font-black text-slate-900">
+                            Pengelolaan Data Pengguna &amp; Pihak Ketiga
+                        </h3>
+                        <ul class="list-disc list-inside space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                            <li>
+                                <strong class="text-slate-900">Hak Akses &amp; Pengelolaan Konten Sendiri:</strong> Melalui dasbor pengguna, Anda dapat melihat rincian profil akun, mengubah atau menghapus iklan barang serta pengumuman <em>Wanted Ad</em> milik sendiri, memperbarui status ketersediaan iklan, dan mengatur ulang kata sandi melalui fitur lupa kata sandi.
+                            </li>
+                            <li>
+                                <strong class="text-slate-900">Keterbatasan Fitur Akun Saat Ini:</strong> Fitur pengubahan data identitas akun (nama, NIM, asal kampus) maupun fitur penghapusan akun secara mandiri belum tersedia pada antarmuka aplikasi saat ini. Jika tidak lagi menggunakan layanan, Anda dapat menghapus iklan serta <em>Wanted Ad</em> yang pernah dipasang melalui dasbor sebelum keluar dari akun.
+                            </li>
+                            <li>
+                                <strong class="text-slate-900">Pemrosesan Pihak Ketiga Terbatas:</strong> Lungsur.in tidak menjual atau menyewakan data pengguna kepada pengiklan. Data hanya diproses melalui penyedia infrastruktur teknis operasional aplikasi: basis data PostgreSQL, saluran pesan real-time Pusher Channels, layanan pengiriman email OTP (SMTP), serta layanan autentikasi Google OAuth apabila Anda memilih masuk menggunakan Google.
+                            </li>
+                        </ul>
+                    </div>
+
                     <p class="text-xs text-slate-600 leading-relaxed">
-                        Data pengguna tidak diperjualbelikan atau dibagikan kepada pihak ketiga di luar kebutuhan infrastruktur layanan aplikasi (penyimpanan basis data PostgreSQL dan pengiriman pesan real-time Pusher Channels).
+                        Dengan terus menggunakan Lungsur.in, Anda menyetujui pemrosesan data sebagaimana diuraikan di atas. Pengelola dapat memperbarui Syarat, Ketentuan Layanan, dan Kebijakan Privasi ini sewaktu-waktu seiring pengembangan fitur atau pemenuhan regulasi, dengan mencantumkan tanggal pembaruan terbaru di bagian atas halaman ini.
                     </p>
                 </section>
 
