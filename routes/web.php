@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\AccountReportController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ChatController;
+use App\Http\Controllers\NotificationController;
 use Illuminate\Http\Request;
 use App\Models\Listing; 
 use App\Http\Controllers\DaganganController;
@@ -194,4 +195,9 @@ Route::middleware(['auth'])->group(function () {
     // Halaman khusus manajemen penjual (tampilan bersih seperti gambar kedua)
     Route::get('/dagangan-saya', [DaganganController::class, 'index'])->name('dagangan.index');
     });
+
+    // Notifikasi Real-Time & Persisten
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::patch('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.read_all');
 });

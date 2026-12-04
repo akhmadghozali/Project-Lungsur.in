@@ -214,9 +214,6 @@
                             </div>
 
                             <div class="px-3 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
-                                <a href="{{ route('chat.index') }}" class="min-h-[38px] flex-1 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-center flex items-center justify-center transition">
-                                    Buka Ruang Chat
-                                </a>
                                 <a href="{{ route('dashboard.history') }}" class="min-h-[38px] flex-1 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-center flex items-center justify-center transition">
                                     Riwayat Transaksi
                                 </a>

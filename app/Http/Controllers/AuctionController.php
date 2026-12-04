@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Events\BidPlaced;
+use App\Notifications\LungsurinNotification;
 use App\Models\Auction;
 use App\Models\AuctionBid;
 use App\Models\User;
@@ -394,6 +395,35 @@ class AuctionController extends Controller
                 report($e);
             }
 
+            try {
+                $seller = $auction->listing?->user;
+                $listingTitle = $auction->listing?->title ?? 'Barang Lelang';
+                $formattedBid = number_format($bidAmount, 0, ',', '.');
+                $auctionUrl = route('auctions.show', $auction->id);
+
+                if ($seller) {
+                    $seller->notify(new LungsurinNotification(
+                        title: $isClosed ? 'Lelang Selesai (Buy-Out)' : 'Tawaran Lelang Baru',
+                        message: "{$user->name} menawar Rp {$formattedBid} pada \"{$listingTitle}\".",
+                        type: $isClosed ? 'auction_won' : 'auction_new',
+                        role: 'penjual',
+                        url: $auctionUrl
+                    ));
+                }
+
+                if ($isClosed) {
+                    $user->notify(new LungsurinNotification(
+                        title: 'Selamat! Anda Menang Lelang',
+                        message: "Anda memenangkan lelang \"{$listingTitle}\" dengan tawaran Rp {$formattedBid}.",
+                        type: 'auction_won',
+                        role: 'pelanggan',
+                        url: $auctionUrl
+                    ));
+                }
+            } catch (\Throwable $e) {
+                report($e);
+            }
+
             $successMsg = $isClosed
                 ? 'Selamat! Tawaran Anda mencapai batas maksimal (Bid Cap). Anda memenangkan lelang ini secara instan!'
                 : 'Tawaran sebesar Rp ' . number_format($bidAmount, 0, ',', '.') . ' berhasil diajukan.';
@@ -649,6 +679,33 @@ class AuctionController extends Controller
 
         if ($result['status'] !== 'closed') {
             return response()->json($result, 409);
+        }
+
+        if (!empty($result['winner_id'])) {
+            try {
+                $auction = Auction::with('listing.user')->find($id);
+                $listingTitle = $auction?->listing?->title ?? 'Barang Lelang';
+                $auctionUrl = route('auctions.show', $id);
+
+                $winner = \App\Models\User::find($result['winner_id']);
+                $winner?->notify(new LungsurinNotification(
+                    title: 'Selamat! Anda Menang Lelang',
+                    message: "Anda memenangkan lelang \"{$listingTitle}\". Silakan lanjutkan proses transaksi.",
+                    type: 'auction_won',
+                    role: 'pelanggan',
+                    url: $auctionUrl
+                ));
+
+                $auction?->listing?->user?->notify(new LungsurinNotification(
+                    title: 'Lelang Selesai',
+                    message: "Lelang \"{$listingTitle}\" telah berakhir dan memiliki pemenang.",
+                    type: 'auction_won',
+                    role: 'penjual',
+                    url: $auctionUrl
+                ));
+            } catch (\Throwable $e) {
+                report($e);
+            }
         }
 
         return response()->json([

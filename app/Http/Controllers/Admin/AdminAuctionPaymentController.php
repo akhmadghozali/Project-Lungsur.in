@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\AuctionPaymentController;
 use App\Http\Controllers\Controller;
 use App\Models\AuctionPayment;
+use App\Notifications\LungsurinNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -50,7 +51,19 @@ class AdminAuctionPaymentController extends Controller
     public function approve(Request $request, AuctionPayment $auctionPayment): RedirectResponse
     {
         if (! $auctionPayment->isPending()) {
-            return redirect()->route('admin.payments.auction')
+            try {
+            $auctionPayment->user?->notify(new LungsurinNotification(
+                title: 'Pembayaran Lelang Disetujui',
+                message: "Pembayaran {$auctionPayment->invoice_code} telah disetujui. Sesi lelang Anda kini resmi aktif.",
+                type: 'payment_received',
+                role: 'penjual',
+                url: route('dagangan.index', ['tab' => 'lelang'])
+            ));
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        return redirect()->route('admin.payments.auction')
                 ->with('warning', "Transaksi {$auctionPayment->invoice_code} sudah diproses sebelumnya.");
         }
 
@@ -76,6 +89,18 @@ class AdminAuctionPaymentController extends Controller
             }
         });
 
+        try {
+            $auctionPayment->user?->notify(new LungsurinNotification(
+                title: 'Pembayaran Lelang Disetujui',
+                message: "Pembayaran {$auctionPayment->invoice_code} telah disetujui. Sesi lelang Anda kini resmi aktif.",
+                type: 'payment_received',
+                role: 'penjual',
+                url: route('dagangan.index', ['tab' => 'lelang'])
+            ));
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
         return redirect()->route('admin.payments.auction')
             ->with('success', "Pembayaran lelang {$auctionPayment->invoice_code} berhasil disetujui! Sesi lelang kini resmi aktif.");
     }
@@ -86,7 +111,19 @@ class AdminAuctionPaymentController extends Controller
     public function reject(Request $request, AuctionPayment $auctionPayment): RedirectResponse
     {
         if (! $auctionPayment->isPending()) {
-            return redirect()->route('admin.payments.auction')
+            try {
+            $auctionPayment->user?->notify(new LungsurinNotification(
+                title: 'Pembayaran Lelang Disetujui',
+                message: "Pembayaran {$auctionPayment->invoice_code} telah disetujui. Sesi lelang Anda kini resmi aktif.",
+                type: 'payment_received',
+                role: 'penjual',
+                url: route('dagangan.index', ['tab' => 'lelang'])
+            ));
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        return redirect()->route('admin.payments.auction')
                 ->with('warning', "Transaksi {$auctionPayment->invoice_code} sudah diproses sebelumnya.");
         }
 
@@ -113,6 +150,18 @@ class AdminAuctionPaymentController extends Controller
                 ]);
             }
         });
+
+        try {
+            $auctionPayment->user?->notify(new LungsurinNotification(
+                title: 'Pembayaran Lelang Disetujui',
+                message: "Pembayaran {$auctionPayment->invoice_code} telah disetujui. Sesi lelang Anda kini resmi aktif.",
+                type: 'payment_received',
+                role: 'penjual',
+                url: route('dagangan.index', ['tab' => 'lelang'])
+            ));
+        } catch (\Throwable $e) {
+            report($e);
+        }
 
         return redirect()->route('admin.payments.auction')
             ->with('warning', "Pembayaran lelang {$auctionPayment->invoice_code} telah ditolak.");

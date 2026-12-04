@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\BoostPayment;
+use App\Notifications\LungsurinNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -75,6 +76,18 @@ class AdminBoostPaymentController extends Controller
         ]);
 
         $formattedExpiry = $expiryDate->translatedFormat('d F Y');
+
+        try {
+            $boostPayment->user?->notify(new LungsurinNotification(
+                title: 'Pembayaran Boost Disetujui',
+                message: "Pembayaran {$boostPayment->invoice_code} untuk iklan \"{$boostPayment->listing->title}\" telah disetujui hingga {$formattedExpiry}.",
+                type: 'payment_received',
+                role: 'penjual',
+                url: route('dagangan.index', ['tab' => 'dagangan'])
+            ));
+        } catch (\Throwable $e) {
+            report($e);
+        }
 
         return redirect()->route('admin.payments.boost')
             ->with('success', "Pembayaran {$boostPayment->invoice_code} berhasil disetujui! Iklan \"{$boostPayment->listing->title}\" otomatis meloncat ke urutan teratas katalog selama 30 hari hingga {$formattedExpiry}. 🎉");
