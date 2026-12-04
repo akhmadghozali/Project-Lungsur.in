@@ -152,4 +152,34 @@ class User extends Authenticatable
             })
             ->count();
     }
+
+    /**
+     * URL avatar profil (mengutamakan foto Google OAuth, fallback ke Gravatar email).
+     */
+    public function avatarUrl(int $size = 160): string
+    {
+        if (! empty($this->avatar) && filter_var($this->avatar, FILTER_VALIDATE_URL)) {
+            return $this->avatar;
+        }
+
+        $hash = md5(strtolower(trim((string) $this->email)));
+
+        return "https://www.gravatar.com/avatar/{$hash}?s={$size}&d=mp";
+    }
+
+    /**
+     * Inisial dua huruf untuk fallback jika gambar avatar gagal dimuat.
+     */
+    public function initials(): string
+    {
+        $parts = preg_split('/\s+/', trim((string) $this->name));
+        if (! $parts || count($parts) === 0 || $parts[0] === '') {
+            return 'U';
+        }
+        if (count($parts) === 1) {
+            return strtoupper(mb_substr($parts[0], 0, 2));
+        }
+
+        return strtoupper(mb_substr($parts[0], 0, 1) . mb_substr($parts[1], 0, 1));
+    }
 }

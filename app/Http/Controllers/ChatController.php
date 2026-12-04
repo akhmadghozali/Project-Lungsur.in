@@ -490,11 +490,20 @@ class ChatController extends Controller
         $burstKey = 'chat-burst:' . $user->id;
         $minuteKey = 'chat-minute:' . $user->id;
 
-        if (RateLimiter::tooManyAttempts($burstKey, 6) || RateLimiter::tooManyAttempts($minuteKey, 20)) {
+        if (RateLimiter::tooManyAttempts($burstKey, 3) || RateLimiter::tooManyAttempts($minuteKey, 12)) {
             $seconds = max(RateLimiter::availableIn($burstKey), RateLimiter::availableIn($minuteKey), 1);
             return response()->json([
                 'status' => 'too_many_requests',
                 'message' => "Anda mengirim pesan terlalu cepat (anti-spam aktif). Silakan tunggu {$seconds} detik.",
+                'retry_after' => $seconds,
+            ], 429);
+        }
+
+        if (! Cache::add("chat-cooldown:{$user->id}", 1, 2)) {
+            return response()->json([
+                'status' => 'too_many_requests',
+                'message' => 'Jeda pengiriman pesan minimal 2 detik (anti-spam aktif).',
+                'retry_after' => 2,
             ], 429);
         }
 
@@ -505,12 +514,13 @@ class ChatController extends Controller
                 return response()->json([
                     'status' => 'too_many_requests',
                     'message' => 'Pesan yang sama baru saja dikirim. Hindari mengirim pesan berulang.',
+                    'retry_after' => 5,
                 ], 429);
             }
             Cache::put($lastSentKey, md5($normalizedText), 5);
         }
 
-        RateLimiter::hit($burstKey, 15);
+        RateLimiter::hit($burstKey, 10);
         RateLimiter::hit($minuteKey, 60);
 
         $otherParticipant = $conversation->getOtherParticipant($user->id);

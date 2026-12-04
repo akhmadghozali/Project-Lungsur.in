@@ -31,200 +31,122 @@
             </div>
         @endif
 
-        <div class="bg-gradient-to-r {{ $mode === 'seller' ? 'from-emerald-800 via-teal-900 to-slate-900' : 'from-blue-700 via-indigo-900 to-slate-900' }} rounded-3xl p-5 sm:p-8 text-white shadow-xl shadow-blue-500/10 relative overflow-hidden transition-colors duration-300">
-            <div class="absolute -right-10 -bottom-10 w-64 h-64 rounded-full border border-white/10 pointer-events-none"></div>
-            <div class="absolute -right-4 -bottom-4 w-48 h-48 rounded-full border border-white/15 pointer-events-none"></div>
-
-            <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5 sm:gap-6">
-                <div class="space-y-2">
-                    <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-xs px-3.5 py-1 rounded-full text-xs font-semibold text-white">
-                        <span class="w-2 h-2 rounded-full {{ $mode === 'seller' ? 'bg-emerald-300' : 'bg-blue-300' }}"></span>
-                        <span>{{ $mode === 'seller' ? 'Mode Penjual Aktif' : 'Mode Pembeli Aktif' }}</span>
-                        <span class="text-white/60">&bull;</span>
-                        <span>{{ $user->campus ?? 'Mahasiswa Malang' }}</span>
-                    </div>
-
-                    <h1 class="text-2xl sm:text-3xl font-black tracking-tight">
+        {{-- Single-Row Clean Header (Tanpa Banner Gelap & Tanpa Kartu Profil Terpisah) --}}
+        <header class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5 min-w-0">
+                <img src="{{ $user->avatarUrl(120) }}"
+                     alt="{{ $user->name }}"
+                     class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl object-cover border border-slate-200 shadow-2xs shrink-0">
+                <div class="min-w-0 space-y-1">
+                    <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight truncate">
                         Halo, {{ $user->name }}!
                     </h1>
-                    <p class="text-xs sm:text-sm text-slate-100 max-w-xl leading-relaxed">
-                        @if ($mode === 'seller')
-                            Kelola dagangan perlengkapan kos, pantau tawaran masuk, dan pasang iklan barang baru untuk sesama mahasiswa Malang.
-                        @else
-                            Jelajahi perabot kos hemat, ikuti lelang, pantau wanted ads, dan kelola kesepakatan belanjamu.
-                        @endif
-                    </p>
-                </div>
-
-                <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 shrink-0">
-                    <form method="POST" action="{{ route('user.switch_mode') }}" class="flex-1 sm:flex-initial">
-                        @csrf
-                        <input type="hidden" name="mode" value="{{ $mode === 'seller' ? 'buyer' : 'seller' }}">
-                        <button type="submit"
-                                class="w-full sm:w-auto min-h-[44px] px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs sm:text-sm transition border border-white/25 flex items-center justify-center gap-2 cursor-pointer shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
-                            </svg>
-                            <span>Ganti ke {{ $mode === 'seller' ? 'Mode Pembeli' : 'Mode Penjual' }}</span>
-                        </button>
-                    </form>
-
-                    @if ($mode === 'seller')
-                        <a href="{{ route('katalog.pasang') }}"
-                           class="flex-1 sm:flex-initial min-h-[44px] px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl bg-white text-emerald-800 hover:bg-emerald-50 font-black text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
-                            <span>Pasang Iklan Baru</span>
-                        </a>
-                    @else
-                        <a href="{{ route('wanted-ads.index') }}"
-                           class="flex-1 sm:flex-initial min-h-[44px] px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl bg-white text-blue-700 hover:bg-blue-50 font-bold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                            <span>Pasang Wanted Ad</span>
-                        </a>
-                    @endif
-                </div>
-            </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
-
-            <div class="lg:col-span-1 bg-white border border-slate-200/80 rounded-3xl p-5 sm:p-6 shadow-xs space-y-4 sm:space-y-5">
-                <div class="flex items-center gap-3.5 sm:gap-4">
-                    @if($user->avatar)
-                        <img src="{{ asset('storage/' . $user->avatar) }}"
-                             alt="{{ $user->name }}"
-                             class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl object-cover shadow-md shrink-0">
-                    @else
-                        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl {{ $mode === 'seller' ? 'bg-emerald-700' : 'bg-blue-600' }} text-white font-black text-lg sm:text-xl flex items-center justify-center shadow-md shrink-0">
-                            {{ strtoupper(substr($user->name, 0, 2)) }}
-                        </div>
-                    @endif
-                    <div class="overflow-hidden">
-                        <h3 class="font-bold text-slate-900 text-sm sm:text-base truncate">{{ $user->name }}</h3>
-                        <p class="text-xs text-slate-600 font-medium truncate">{{ $user->email }}</p>
-                        <div class="flex items-center gap-2 mt-1">
-                            <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800">
-                                {{ $user->verification_status === 'active' ? 'Akun Aktif' : $user->verification_status }}
-                            </span>
-                            <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md {{ $mode === 'seller' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-blue-50 text-blue-700 border border-blue-200' }}">
-                                {{ $mode === 'seller' ? 'Penjual' : 'Pembeli' }}
-                            </span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="border-t border-slate-100 pt-3.5 sm:pt-4 space-y-2.5 sm:space-y-3 text-xs">
-                    <div class="flex justify-between py-1 border-b border-slate-50 gap-2">
-                        <span class="text-slate-600 font-medium shrink-0">Asal Kampus</span>
-                        <span class="font-bold text-slate-900 text-right truncate">{{ $user->campus ?? '-' }}</span>
-                    </div>
-                    <div class="flex justify-between py-1 border-b border-slate-50">
-                        <span class="text-slate-600 font-medium">NIM Mahasiswa</span>
-                        <span class="font-bold text-slate-900">{{ $user->nim ?? 'Belum diatur' }}</span>
-                    </div>
-                    <div class="flex justify-between py-1 border-b border-slate-50">
-                        <span class="text-slate-600 font-medium">Jalur Validasi</span>
-                        <span class="font-bold text-slate-900">
-                            {{ $user->email_type === 'campus' ? 'Email Kampus Otomatis' : 'Verifikasi KTM Manual' }}
+                    <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+                        <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 truncate max-w-[200px]">
+                            {{ $user->campus ?? 'Mahasiswa Malang' }}
+                        </span>
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200">
+                            <x-icon name="check" class="w-3 h-3" />
+                            <span>{{ $user->verification_status === 'active' ? 'Terverifikasi' : ucfirst($user->verification_status) }}</span>
+                        </span>
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md {{ $mode === 'seller' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-blue-50 text-blue-700 border border-blue-200' }}">
+                            <x-icon :name="$mode === 'seller' ? 'store' : 'user'" class="w-3 h-3" />
+                            <span>{{ $mode === 'seller' ? 'Mode Penjual' : 'Mode Pembeli' }}</span>
                         </span>
                     </div>
-                    <div class="flex justify-between py-1">
-                        <span class="text-slate-600 font-medium">Bergabung Sejak</span>
-                        <span class="font-bold text-slate-900">{{ $user->created_at?->translatedFormat('d F Y') ?? '-' }}</span>
-                    </div>
                 </div>
             </div>
 
-            <div class="lg:col-span-2 grid grid-cols-3 gap-2.5 sm:gap-4">
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                <form method="POST" action="{{ route('user.switch_mode') }}" class="flex-1 sm:flex-initial">
+                    @csrf
+                    <input type="hidden" name="mode" value="{{ $mode === 'seller' ? 'buyer' : 'seller' }}">
+                    <button type="submit"
+                            class="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition border border-slate-200 flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+                        <x-icon name="switch" class="w-4 h-4 shrink-0" />
+                        <span>Ganti ke {{ $mode === 'seller' ? 'Pembeli' : 'Penjual' }}</span>
+                    </button>
+                </form>
+
                 @if ($mode === 'seller')
-                    <div class="bg-white border border-slate-200/80 rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 shadow-xs flex flex-col justify-between">
-                        <div>
-                            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center mb-2 sm:mb-3">
-                                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                                </svg>
-                            </div>
-                            <div class="text-[11px] sm:text-xs font-bold text-slate-600 leading-tight">Total Iklan</div>
-                            <div class="text-xl sm:text-2xl font-black text-slate-900 mt-1">{{ $myListingsCount }}</div>
-                        </div>
-                        <span class="hidden sm:block text-[11px] {{ $myListingsCount > 0 ? 'text-emerald-700' : 'text-slate-600' }} font-semibold mt-4">
-                            {{ $myListingsCount > 0 ? $myListingsCount . ' iklan terdaftar' : 'Belum ada iklan' }}
-                        </span>
-                    </div>
-
-                    <div class="bg-white border border-slate-200/80 rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 shadow-xs flex flex-col justify-between">
-                        <div>
-                            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mb-2 sm:mb-3">
-                                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                            </div>
-                            <div class="text-[11px] sm:text-xs font-bold text-slate-600 leading-tight">Iklan Aktif</div>
-                            <div class="text-xl sm:text-2xl font-black text-slate-900 mt-1">{{ $activeListingsCount }}</div>
-                        </div>
-                        <span class="hidden sm:block text-[11px] text-blue-700 font-semibold mt-4">Tersedia di katalog</span>
-                    </div>
-
-                    <div class="bg-white border border-slate-200/80 rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 shadow-xs flex flex-col justify-between">
-                        <div>
-                            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center mb-2 sm:mb-3">
-                                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-                                </svg>
-                            </div>
-                            <div class="text-[11px] sm:text-xs font-bold text-slate-600 leading-tight">Sesi Lelang</div>
-                            <div class="text-xl sm:text-2xl font-black text-slate-900 mt-1">{{ $myAuctionsCount }}</div>
-                        </div>
-                        <span class="hidden sm:block text-[11px] text-amber-700 font-semibold mt-4">
-                            {{ $myAuctionsCount > 0 ? $myAuctionsCount . ' sesi lelang' : 'Belum buka lelang' }}
-                        </span>
-                    </div>
+                    <a href="{{ route('katalog.pasang') }}"
+                       class="flex-1 sm:flex-initial min-h-[44px] px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-xs transition flex items-center justify-center gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+                        <x-icon name="plus" class="w-4 h-4 shrink-0" />
+                        <span>Pasang Iklan Baru</span>
+                    </a>
                 @else
-                    <div class="bg-white border border-slate-200/80 rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 shadow-xs flex flex-col justify-between">
-                        <div>
-                            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center mb-2 sm:mb-3">
-                                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                                </svg>
-                            </div>
-                            <div class="text-[11px] sm:text-xs font-bold text-slate-600 leading-tight">Lelang Diikuti</div>
-                            <div class="text-xl sm:text-2xl font-black text-slate-900 mt-1">{{ $myBidsCount }}</div>
-                        </div>
-                        <span class="hidden sm:block text-[11px] {{ $myBidsCount > 0 ? 'text-amber-700' : 'text-slate-600' }} font-semibold mt-4">
-                            {{ $myBidsCount > 0 ? $myBidsCount . ' sesi lelang' : 'Belum ikut lelang' }}
-                        </span>
-                    </div>
-
-                    <div class="bg-white border border-slate-200/80 rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 shadow-xs flex flex-col justify-between">
-                        <div>
-                            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mb-2 sm:mb-3">
-                                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                                </svg>
-                            </div>
-                            <div class="text-[11px] sm:text-xs font-bold text-slate-600 leading-tight">Wanted Ads</div>
-                            <div class="text-xl sm:text-2xl font-black text-slate-900 mt-1">{{ $myWantedAdsCount }}</div>
-                        </div>
-                        <span class="hidden sm:block text-[11px] text-blue-700 font-semibold mt-4">Barang yang kamu cari</span>
-                    </div>
-
-                    <div class="bg-white border border-slate-200/80 rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 shadow-xs flex flex-col justify-between">
-                        <div>
-                            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center mb-2 sm:mb-3">
-                                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                </svg>
-                            </div>
-                            <div class="text-[11px] sm:text-xs font-bold text-slate-600 leading-tight">Deal Selesai</div>
-                            <div class="text-xl sm:text-2xl font-black text-slate-900 mt-1">{{ $purchasedListings->count() + $wonAuctions->count() }}</div>
-                        </div>
-                        <span class="hidden sm:block text-[11px] text-emerald-700 font-semibold mt-4">
-                            {{ ($purchasedListings->count() + $wonAuctions->count()) > 0 ? ($purchasedListings->count() + $wonAuctions->count()) . ' transaksi sukses' : 'Belum ada transaksi selesai' }}
-                        </span>
-                    </div>
+                    <a href="{{ route('wanted-ads.index') }}"
+                       class="flex-1 sm:flex-initial min-h-[44px] px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-xs transition flex items-center justify-center gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+                        <x-icon name="plus" class="w-4 h-4 shrink-0" />
+                        <span>Pasang Wanted Ad</span>
+                    </a>
                 @endif
             </div>
+        </header>
 
+        {{-- 3 Kartu Statistik Horizontal Pendek --}}
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
+            @if ($mode === 'seller')
+                <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:px-5 sm:py-4 shadow-2xs min-h-[92px] flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <div class="text-[11px] sm:text-xs font-bold text-slate-600 truncate">Total Iklan</div>
+                        <div class="text-2xl sm:text-[28px] leading-tight font-black text-slate-900 mt-1">{{ $myListingsCount }}</div>
+                    </div>
+                    <div class="hidden sm:flex w-10 h-10 rounded-xl bg-slate-100 text-slate-700 items-center justify-center shrink-0">
+                        <x-icon name="store" class="w-5 h-5" />
+                    </div>
+                </div>
+
+                <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:px-5 sm:py-4 shadow-2xs min-h-[92px] flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <div class="text-[11px] sm:text-xs font-bold text-slate-600 truncate">Iklan Aktif</div>
+                        <div class="text-2xl sm:text-[28px] leading-tight font-black text-blue-700 mt-1">{{ $activeListingsCount }}</div>
+                    </div>
+                    <div class="hidden sm:flex w-10 h-10 rounded-xl bg-blue-50 text-blue-600 items-center justify-center shrink-0">
+                        <x-icon name="check" class="w-5 h-5" />
+                    </div>
+                </div>
+
+                <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:px-5 sm:py-4 shadow-2xs min-h-[92px] flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <div class="text-[11px] sm:text-xs font-bold text-slate-600 truncate">Sesi Lelang</div>
+                        <div class="text-2xl sm:text-[28px] leading-tight font-black text-slate-900 mt-1">{{ $myAuctionsCount }}</div>
+                    </div>
+                    <div class="hidden sm:flex w-10 h-10 rounded-xl bg-amber-50 text-amber-700 items-center justify-center shrink-0">
+                        <x-icon name="gavel" class="w-5 h-5" />
+                    </div>
+                </div>
+            @else
+                <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:px-5 sm:py-4 shadow-2xs min-h-[92px] flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <div class="text-[11px] sm:text-xs font-bold text-slate-600 truncate">Lelang Diikuti</div>
+                        <div class="text-2xl sm:text-[28px] leading-tight font-black text-slate-900 mt-1">{{ $myBidsCount }}</div>
+                    </div>
+                    <div class="hidden sm:flex w-10 h-10 rounded-xl bg-amber-50 text-amber-700 items-center justify-center shrink-0">
+                        <x-icon name="gavel" class="w-5 h-5" />
+                    </div>
+                </div>
+
+                <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:px-5 sm:py-4 shadow-2xs min-h-[92px] flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <div class="text-[11px] sm:text-xs font-bold text-slate-600 truncate">Wanted Ads</div>
+                        <div class="text-2xl sm:text-[28px] leading-tight font-black text-blue-700 mt-1">{{ $myWantedAdsCount }}</div>
+                    </div>
+                    <div class="hidden sm:flex w-10 h-10 rounded-xl bg-blue-50 text-blue-600 items-center justify-center shrink-0">
+                        <x-icon name="wanted" class="w-5 h-5" />
+                    </div>
+                </div>
+
+                <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:px-5 sm:py-4 shadow-2xs min-h-[92px] flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <div class="text-[11px] sm:text-xs font-bold text-slate-600 truncate">Deal Selesai</div>
+                        <div class="text-2xl sm:text-[28px] leading-tight font-black text-emerald-700 mt-1">{{ $purchasedListings->count() + $wonAuctions->count() }}</div>
+                    </div>
+                    <div class="hidden sm:flex w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 items-center justify-center shrink-0">
+                        <x-icon name="check" class="w-5 h-5" />
+                    </div>
+                </div>
+            @endif
         </div>
 
         <div x-data="{ 
@@ -292,28 +214,28 @@
                 @if ($mode === 'seller')
                     <button type="button" 
                             @click="activeTab = 'dagangan'"
-                            :class="activeTab === 'dagangan' ? 'border-emerald-700 text-emerald-800 font-black bg-emerald-50/70' : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300 font-bold'"
-                            class="min-h-[44px] px-4 sm:px-5 py-2.5 sm:py-3 border-b-2 text-xs sm:text-sm rounded-t-xl transition flex items-center gap-2 cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                            :class="activeTab === 'dagangan' ? 'border-blue-600 text-blue-700 font-black bg-blue-50/70' : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300 font-bold'"
+                            class="min-h-[44px] px-4 sm:px-5 py-2.5 sm:py-3 border-b-2 text-xs sm:text-sm rounded-t-xl transition flex items-center gap-2 cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+                        <x-icon name="store" class="w-4 h-4 shrink-0" />
                         <span>Barang Dagangan</span>
                         <span class="text-xs px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-800">{{ $myListingsCount }}</span>
                     </button>
 
                     <button type="button" 
                             @click="activeTab = 'lelang'"
-                            :class="activeTab === 'lelang' ? 'border-emerald-700 text-emerald-800 font-black bg-emerald-50/70' : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300 font-bold'"
-                            class="min-h-[44px] px-4 sm:px-5 py-2.5 sm:py-3 border-b-2 text-xs sm:text-sm rounded-t-xl transition flex items-center gap-2 cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                            :class="activeTab === 'lelang' ? 'border-blue-600 text-blue-700 font-black bg-blue-50/70' : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300 font-bold'"
+                            class="min-h-[44px] px-4 sm:px-5 py-2.5 sm:py-3 border-b-2 text-xs sm:text-sm rounded-t-xl transition flex items-center gap-2 cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+                        <x-icon name="gavel" class="w-4 h-4 shrink-0" />
                         <span>Lelang Saya</span>
                         <span class="text-xs px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-800">{{ $myAuctionsCount }}</span>
                     </button>
 
                     <button type="button" 
                             @click="activeTab = 'peluang'"
-                            :class="activeTab === 'peluang' ? 'border-emerald-700 text-emerald-800 font-black bg-emerald-50/70' : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300 font-bold'"
-                            class="min-h-[44px] px-4 sm:px-5 py-2.5 sm:py-3 border-b-2 text-xs sm:text-sm rounded-t-xl transition flex items-center gap-2 cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                        <span>Peluang Wanted Ads</span>
+                            :class="activeTab === 'peluang' ? 'border-blue-600 text-blue-700 font-black bg-blue-50/70' : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300 font-bold'"
+                            class="min-h-[44px] px-4 sm:px-5 py-2.5 sm:py-3 border-b-2 text-xs sm:text-sm rounded-t-xl transition flex items-center gap-2 cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+                        <x-icon name="wanted" class="w-4 h-4 shrink-0" />
+                        <span>Peluang Wanted</span>
                         <span class="text-xs px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-800">{{ $wantedOpportunities->count() }}</span>
                     </button>
                 @else
@@ -826,8 +748,17 @@
                                     <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
                                         <span class="text-[11px] font-medium text-slate-600">{{ $ad->created_at->diffForHumans() }}</span>
                                         <div class="flex items-center gap-1.5">
+                                            @php
+                                                $adEditPayload = [
+                                                    'id' => $ad->id,
+                                                    'title' => $ad->title,
+                                                    'category_id' => $ad->category_id,
+                                                    'budget_max' => (int) $ad->budget_max,
+                                                    'description' => $ad->description,
+                                                ];
+                                            @endphp
                                             <button type="button"
-                                                    @click='openEditWantedModal(@json(["id" => $ad->id, "title" => $ad->title, "category_id" => $ad->category_id, "budget_max" => (int) $ad->budget_max, "description" => $ad->description]))'
+                                                    @click="openEditWantedModal({{ \Illuminate\Support\Js::from($adEditPayload) }})"
                                                     class="min-h-[40px] px-2.5 rounded-lg text-xs text-blue-700 font-bold hover:bg-blue-50 transition cursor-pointer">
                                                 Edit
                                             </button>
@@ -989,7 +920,7 @@
                                 <p class="text-xs font-bold text-amber-900">Anda belum memiliki barang dagangan aktif yang tersedia.</p>
                                 <p class="text-xs text-amber-800">Pasang iklan barang Anda di katalog terlebih dahulu agar dapat ditawarkan ke pembeli.</p>
                                 <a href="{{ route('katalog.pasang') }}" class="min-h-[44px] inline-flex items-center justify-center py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow-xs transition">
-                                    Pasang Iklan Sekarang
+                                    + Pasang Iklan Sekarang
                                 </a>
                             </div>
                         @endif

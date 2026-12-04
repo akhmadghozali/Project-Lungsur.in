@@ -41,8 +41,10 @@
                            class="w-full min-h-[44px] rounded-full bg-slate-100 pl-10 pr-10 py-2 text-base sm:text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 border border-transparent focus:border-blue-500 transition">
                     @if (!empty($search))
                         <a href="{{ route('admin.verifications.index') }}"
-                           class="absolute right-3.5 text-slate-500 hover:text-slate-800 text-xs font-bold"
-                           title="Hapus pencarian">✕</a>
+                           class="absolute right-3.5 text-slate-500 hover:text-slate-800 inline-flex items-center justify-center"
+                           title="Hapus pencarian" aria-label="Hapus pencarian">
+                            <x-icon name="x" class="w-4 h-4" />
+                        </a>
                     @endif
                 </div>
             </form>
@@ -81,32 +83,37 @@
         <nav aria-label="Menu Admin Mobile" class="lg:hidden bg-[#1c2541] px-3 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar border-b border-slate-800">
             <a href="{{ route('admin.dashboard') }}"
                class="min-h-[44px] shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-200 bg-white/10 hover:bg-white/15">
-                <span>📊 Dashboard</span>
+                <x-icon name="chart" class="w-4 h-4" />
+                <span>Dashboard</span>
             </a>
             <a href="{{ route('admin.verifications.index') }}"
                class="min-h-[44px] shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-xs">
-                <span>🛡 Verifikasi KTM</span>
+                <x-icon name="shield" class="w-4 h-4" />
+                <span>Verifikasi KTM</span>
                 @if ($stats['pending'] > 0)
                     <span class="rounded-full bg-red-500 px-1.5 py-0.5 text-[10px] font-extrabold text-white">{{ $stats['pending'] }}</span>
                 @endif
             </a>
             <a href="{{ route('admin.payments.boost') }}"
                class="min-h-[44px] shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-200 bg-white/10 hover:bg-white/15">
-                <span>⚡ Boost Iklan</span>
+                <x-icon name="bolt" class="w-4 h-4" />
+                <span>Boost Iklan</span>
                 @if ($pendingBoostCount > 0)
                     <span class="rounded-full bg-amber-500 px-1.5 py-0.5 text-[10px] font-extrabold text-slate-950">{{ $pendingBoostCount }}</span>
                 @endif
             </a>
             <a href="{{ route('admin.payments.auction') }}"
                class="min-h-[44px] shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-200 bg-white/10 hover:bg-white/15">
-                <span>🔨 Biaya Lelang</span>
+                <x-icon name="gavel" class="w-4 h-4" />
+                <span>Biaya Lelang</span>
                 @if ($pendingAuctionCount > 0)
                     <span class="rounded-full bg-emerald-500 px-1.5 py-0.5 text-[10px] font-extrabold text-white">{{ $pendingAuctionCount }}</span>
                 @endif
             </a>
             <a href="{{ route('admin.reports.index') }}"
                class="min-h-[44px] shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-200 bg-white/10 hover:bg-white/15">
-                <span>⚑ Laporan Iklan</span>
+                <x-icon name="flag" class="w-4 h-4" />
+                <span>Laporan Iklan</span>
             </a>
         </nav>
 
@@ -124,7 +131,10 @@
                     @if (!empty($search))
                         <div class="mt-3 inline-flex items-center gap-2 rounded-xl bg-blue-50 px-3.5 py-1.5 text-xs text-blue-800 border border-blue-200">
                             <span>Menampilkan hasil pencarian untuk: <strong>"{{ $search }}"</strong></span>
-                            <a href="{{ route('admin.verifications.index') }}" class="font-bold text-blue-700 hover:text-blue-900 ml-1">✕ Reset Pencarian</a>
+                            <a href="{{ route('admin.verifications.index') }}" class="inline-flex items-center gap-1 font-bold text-blue-700 hover:text-blue-900 ml-1">
+                                <x-icon name="x" class="w-3.5 h-3.5" />
+                                <span>Reset Pencarian</span>
+                            </a>
                         </div>
                     @endif
                 </div>
@@ -246,7 +256,11 @@
                                             <ul class="space-y-1.5 text-sm">
                                                 @foreach ($checks as $c)
                                                     <li class="flex items-center gap-2 {{ $c['ok'] ? 'text-emerald-800 font-semibold' : 'text-amber-800 font-semibold' }}">
-                                                        <span class="font-bold">{{ $c['ok'] ? '✓' : '!' }}</span>
+                                                        @if ($c['ok'])
+                                                            <x-icon name="check" class="w-4 h-4 shrink-0" />
+                                                        @else
+                                                            <span class="font-bold">!</span>
+                                                        @endif
                                                         {{ $c['ok'] ? $c['label_ok'] : $c['label_fail'] }}
                                                     </li>
                                                 @endforeach
@@ -265,14 +279,16 @@
                                 </p>
                                 <div class="flex gap-2 w-full sm:w-auto">
                                     <button type="button" @click="rejectOpen = true"
-                                            class="flex-1 sm:flex-initial min-h-[44px] rounded-xl bg-red-50 border border-red-200 px-5 py-2.5 text-sm font-bold text-red-700 hover:bg-red-100 cursor-pointer">
-                                        ✕ Tolak
+                                            class="flex-1 sm:flex-initial min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-red-50 border border-red-200 px-5 py-2.5 text-sm font-bold text-red-700 hover:bg-red-100 cursor-pointer">
+                                        <x-icon name="x" class="w-4 h-4" />
+                                        <span>Tolak</span>
                                     </button>
                                     <form method="POST" action="{{ route('admin.verifications.approve', $selected) }}" class="flex-1 sm:flex-initial">
                                         @csrf
                                         <button type="submit"
-                                                class="w-full min-h-[44px] rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-700 cursor-pointer">
-                                            ✓ Setujui &amp; Aktifkan Akun
+                                                class="w-full min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-700 cursor-pointer">
+                                            <x-icon name="check" class="w-4 h-4" />
+                                            <span>Setujui &amp; Aktifkan Akun</span>
                                         </button>
                                     </form>
                                 </div>

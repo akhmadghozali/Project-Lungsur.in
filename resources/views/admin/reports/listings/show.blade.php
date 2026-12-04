@@ -45,32 +45,37 @@
         <nav aria-label="Menu Admin Mobile" class="lg:hidden bg-[#1c2541] px-3 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar border-b border-slate-800">
             <a href="{{ route('admin.dashboard') }}"
                class="min-h-[44px] shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-200 bg-white/10 hover:bg-white/15">
-                <span>📊 Dashboard</span>
+                <x-icon name="chart" class="w-4 h-4" />
+                <span>Dashboard</span>
             </a>
             <a href="{{ route('admin.verifications.index') }}"
                class="min-h-[44px] shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-200 bg-white/10 hover:bg-white/15">
-                <span>🛡 Verifikasi KTM</span>
+                <x-icon name="shield" class="w-4 h-4" />
+                <span>Verifikasi KTM</span>
                 @if ($pendingVerifications > 0)
                     <span class="rounded-full bg-red-500 px-1.5 py-0.5 text-[10px] font-extrabold text-white">{{ $pendingVerifications }}</span>
                 @endif
             </a>
             <a href="{{ route('admin.payments.boost') }}"
                class="min-h-[44px] shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-200 bg-white/10 hover:bg-white/15">
-                <span>⚡ Boost Iklan</span>
+                <x-icon name="bolt" class="w-4 h-4" />
+                <span>Boost Iklan</span>
                 @if ($pendingBoostCount > 0)
                     <span class="rounded-full bg-amber-500 px-1.5 py-0.5 text-[10px] font-extrabold text-slate-950">{{ $pendingBoostCount }}</span>
                 @endif
             </a>
             <a href="{{ route('admin.payments.auction') }}"
                class="min-h-[44px] shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-200 bg-white/10 hover:bg-white/15">
-                <span>🔨 Biaya Lelang</span>
+                <x-icon name="gavel" class="w-4 h-4" />
+                <span>Biaya Lelang</span>
                 @if ($pendingAuctionCount > 0)
                     <span class="rounded-full bg-emerald-500 px-1.5 py-0.5 text-[10px] font-extrabold text-white">{{ $pendingAuctionCount }}</span>
                 @endif
             </a>
             <a href="{{ route('admin.reports.index') }}"
                class="min-h-[44px] shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-xs">
-                <span>⚑ Laporan Iklan</span>
+                <x-icon name="flag" class="w-4 h-4" />
+                <span>Laporan Iklan</span>
             </a>
         </nav>
 
@@ -298,7 +303,7 @@
                             form.action = "{{ route('admin.reports.ignore', $report) }}";
                             title.textContent = 'Abaikan Laporan?';
                             message.textContent = 'Apakah kamu yakin ingin mengabaikan laporan ini? Laporan akan ditandai sebagai sudah ditinjau.';
-                            icon.textContent = '✓';
+                            icon.textContent = 'OK';
                             icon.className = 'mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-blue-100 text-2xl font-bold text-blue-600';
                             confirmButton.textContent = 'Ya, Abaikan';
                             confirmButton.className = 'min-h-[44px] rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-blue-700 cursor-pointer';

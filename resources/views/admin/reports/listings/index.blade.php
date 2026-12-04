@@ -247,7 +247,9 @@
                                 <tr>
                                     <td colspan="6" class="px-5 py-12 text-center">
 
-                                        <div class="text-4xl">📭</div>
+                                        <div class="mx-auto w-12 h-12 rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center">
+                                            <x-icon name="inbox" class="w-6 h-6" />
+                                        </div>
 
                                         <div class="mt-2 font-semibold">
                                             Belum ada laporan

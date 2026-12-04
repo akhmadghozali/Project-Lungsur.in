@@ -15,7 +15,8 @@
         <div class="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-emerald-600/20 flex flex-col sm:flex-row sm:items-center justify-between gap-6 relative overflow-hidden">
             <div class="relative z-10 max-w-xl">
                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-xs font-bold mb-3">
-                    🔨 Langkah 1 dari 2 &bull; Biaya Buka Lelang Rp {{ number_format($openingFee, 0, ',', '.') }}
+                    <x-icon name="gavel" class="w-3.5 h-3.5" />
+                    <span>Langkah 1 dari 2 &bull; Biaya Buka Lelang Rp {{ number_format($openingFee, 0, ',', '.') }}</span>
                 </span>
                 <h1 class="text-2xl sm:text-3xl font-black tracking-tight mb-2">
                     Pilih Barang yang Ingin Kamu Lelang
@@ -35,8 +36,8 @@
 
         @if ($myListings->isEmpty())
             <div class="bg-white rounded-3xl border border-dashed border-slate-300 p-12 text-center space-y-4">
-                <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto text-2xl">
-                    📦
+                <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
+                    <x-icon name="package" class="w-7 h-7" />
                 </div>
                 <div class="space-y-1 max-w-md mx-auto">
                     <h2 class="text-lg font-black text-slate-900">Kamu Belum Mengunggah Barang</h2>
@@ -89,12 +90,13 @@
                                 {{-- Status Pill --}}
                                 <div class="absolute top-3 left-3">
                                     @if ($isActiveAuction)
-                                        <span class="px-2.5 py-1 rounded-full bg-teal-600 text-white text-[10px] font-black uppercase shadow-xs">
-                                            🔨 Sedang Dilelang
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-teal-600 text-white text-[10px] font-black uppercase shadow-xs">
+                                            <x-icon name="gavel" class="w-3 h-3" />
+                                            <span>Sedang Dilelang</span>
                                         </span>
                                     @elseif ($isPendingApproval)
                                         <span class="px-2.5 py-1 rounded-full bg-amber-500 text-white text-[10px] font-black uppercase shadow-xs">
-                                            ⏳ Menunggu Verifikasi Admin
+                                            Menunggu Verifikasi Admin
                                         </span>
                                     @elseif ($isClosedAuction)
                                         <span class="px-2.5 py-1 rounded-full bg-slate-700 text-white text-[10px] font-black uppercase shadow-xs">
@@ -142,7 +144,8 @@
                             @if ($isEligible)
                                 <a href="{{ route('auctions.payment.create', $item->id) }}"
                                    class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition flex items-center justify-center gap-1.5">
-                                    <span>🔨 {{ $isRejectedPayment ? 'Ajukan Ulang Lelang (Rp5.000)' : 'Pilih & Buka Lelang (Rp5.000)' }}</span>
+                                    <x-icon name="gavel" class="w-3.5 h-3.5 shrink-0" />
+                                    <span>{{ $isRejectedPayment ? 'Ajukan Ulang Lelang (Rp5.000)' : 'Pilih & Buka Lelang (Rp5.000)' }}</span>
                                     <span>&rarr;</span>
                                 </a>
                             @elseif ($isActiveAuction || $isClosedAuction)
