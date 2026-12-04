@@ -21,7 +21,7 @@
                     Pilih Barang yang Ingin Kamu Lelang
                 </h1>
                 <p class="text-emerald-50 text-xs sm:text-sm leading-relaxed">
-                    Pilih salah satu barang dagangan yang sudah kamu unggah di bawah ini untuk dijadikan sesi lelang selama <strong>{{ $durationDays }} hari penuh</strong>.
+                    Pilih salah satu barang dagangan yang sudah kamu unggah di bawah ini untuk dijadikan sesi lelang terbuka.
                 </p>
             </div>
 

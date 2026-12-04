@@ -124,21 +124,77 @@
                 {{-- Formulir Upload Bukti Transfer --}}
                 <form action="{{ route('boost.store', $listing->id) }}" method="POST" enctype="multipart/form-data" class="space-y-5" x-data="{
                     previewUrl: null,
+                    proofError: '',
+                    isProcessing: false,
+                    maxProofBytes: 2 * 1024 * 1024,
+                    allowedMimes: ['image/jpeg', 'image/png', 'image/webp'],
                     async handleProofChange(event) {
                         const rawFile = event.target.files[0];
-                        if (!rawFile) return;
-                        const optimized = typeof window.compressImageFile === 'function'
-                            ? await window.compressImageFile(rawFile, { maxWidth: 1200, maxHeight: 1200, maxBytes: 450 * 1024 })
-                            : rawFile;
-                        if (optimized !== rawFile) {
-                            const dt = new DataTransfer();
-                            dt.items.add(optimized);
-                            event.target.files = dt.files;
+                        this.proofError = '';
+
+                        if (!rawFile) {
+                            this.clearProof();
+                            return;
                         }
-                        if (this.previewUrl) URL.revokeObjectURL(this.previewUrl);
-                        this.previewUrl = URL.createObjectURL(optimized);
+
+                        if (!this.allowedMimes.includes(rawFile.type)) {
+                            this.proofError = 'Format file tidak didukung. Gunakan foto JPG, PNG, atau WEBP.';
+                            this.clearProof();
+                            return;
+                        }
+
+                        if (rawFile.size > this.maxProofBytes) {
+                            const sizeMb = (rawFile.size / (1024 * 1024)).toFixed(2);
+                            this.proofError = 'Ukuran bukti pembayaran (' + sizeMb + ' MB) melebihi batas maksimal 2 MB. Silakan pilih file yang lebih kecil atau kompres terlebih dahulu.';
+                            this.clearProof();
+                            return;
+                        }
+
+                        this.isProcessing = true;
+                        try {
+                            const optimized = typeof window.compressImageFile === 'function'
+                                ? await window.compressImageFile(rawFile, { maxWidth: 1200, maxHeight: 1200, maxBytes: 450 * 1024 })
+                                : rawFile;
+
+                            if (optimized.size > this.maxProofBytes) {
+                                this.proofError = 'Ukuran bukti pembayaran setelah diproses masih melebihi batas maksimal 2 MB.';
+                                this.clearProof();
+                                return;
+                            }
+
+                            if (optimized !== rawFile) {
+                                const dt = new DataTransfer();
+                                dt.items.add(optimized);
+                                event.target.files = dt.files;
+                            }
+                            if (this.previewUrl) URL.revokeObjectURL(this.previewUrl);
+                            this.previewUrl = URL.createObjectURL(optimized);
+                        } catch (err) {
+                            this.proofError = 'Gagal memproses gambar bukti pembayaran. Silakan coba gambar lain.';
+                            this.clearProof();
+                        } finally {
+                            this.isProcessing = false;
+                        }
+                    },
+                    clearProof() {
+                        if (this.previewUrl) {
+                            URL.revokeObjectURL(this.previewUrl);
+                            this.previewUrl = null;
+                        }
+                        if (this.$refs.fileInput) {
+                            this.$refs.fileInput.value = '';
+                        }
+                    },
+                    handleSubmit(event) {
+                        const file = this.$refs.fileInput?.files?.[0];
+                        if (!file || this.proofError) {
+                            event.preventDefault();
+                            if (!this.proofError) {
+                                this.proofError = 'Harap unggah foto bukti pembayaran maksimal 2 MB sebelum mengirim.';
+                            }
+                        }
                     }
-                }">
+                }" @submit="handleSubmit($event)">
                     @csrf
                     <input type="hidden" name="payment_channel" value="qris">
 
@@ -169,7 +225,7 @@
                             <template x-if="previewUrl">
                                 <div class="mb-4">
                                     <img :src="previewUrl" alt="Pratinjau Struk" class="max-h-48 mx-auto rounded-xl shadow-md border border-slate-200 object-contain">
-                                    <button type="button" @click="previewUrl = null; $refs.fileInput.value = ''" class="mt-2 text-xs font-bold text-rose-600 hover:text-rose-700 hover:underline">
+                                    <button type="button" @click="clearProof(); proofError = ''" class="mt-2 min-h-[44px] px-3 py-1.5 text-xs font-bold text-rose-700 hover:text-rose-800 hover:underline cursor-pointer">
                                         Ganti Foto
                                     </button>
                                 </div>
@@ -182,8 +238,8 @@
                                 <div class="text-xs text-slate-600 font-medium mb-1">
                                     Klik untuk memilih berkas struk pembayaran
                                 </div>
-                                <div class="text-[11px] text-slate-400 mb-3">
-                                    JPG, PNG, atau WEBP (Maksimal 2MB)
+                                <div class="text-[11px] text-slate-600 font-semibold mb-3">
+                                    JPG, PNG, atau WEBP (Batas maksimal 2 MB)
                                 </div>
                             </div>
 
@@ -196,6 +252,7 @@
                                    @change="handleProofChange($event)"
                                    class="text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amber-100 file:text-amber-800 hover:file:bg-amber-200 cursor-pointer">
                         </div>
+                        <div x-show="proofError" x-cloak role="alert" class="mt-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-800" x-text="proofError"></div>
                         @error('proof_image')
                             <p class="text-rose-600 text-xs mt-1 font-semibold">{{ $message }}</p>
                         @enderror

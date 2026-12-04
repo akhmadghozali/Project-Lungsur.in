@@ -283,7 +283,7 @@
                             </div>
                         @endif
 
-                        <form action="{{ route('login') }}" method="POST" class="space-y-4">
+                        <form action="{{ route('login') }}" method="POST" @submit="if (loginLoading) { $event.preventDefault(); return; } loginLoading = true;" class="space-y-4">
                             @csrf
                             <input type="hidden" name="mode" value="login">
 
@@ -294,10 +294,10 @@
                                 <input type="email" 
                                        name="email" 
                                        id="login_email" 
-                                       value="{{ old('mode') === 'login' ? old('email') : '' }}" 
+                                       value="{{ old('mode', 'login') === 'login' ? old('email') : '' }}" 
                                        required 
                                        autocomplete="email"
-                                       class="w-full min-h-[46px] px-4 py-3 rounded-2xl border border-slate-200 bg-white text-slate-900 font-medium text-base sm:text-sm focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition shadow-2xs">
+                                       class="w-full min-h-[46px] px-4 py-3 rounded-2xl border {{ old('mode', 'login') === 'login' && $errors->has('email') ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100' : 'border-slate-200 focus:border-blue-600 focus:ring-blue-100' }} bg-white text-slate-900 font-medium text-base sm:text-sm focus:outline-none focus:ring-4 transition shadow-2xs">
                             </div>
 
                             <div x-data="{ show: false }">
@@ -310,7 +310,7 @@
                                            id="login_password" 
                                            required 
                                            autocomplete="current-password"
-                                           class="w-full min-h-[46px] px-4 py-3 pr-12 rounded-2xl border border-slate-200 bg-white text-slate-900 font-medium text-base sm:text-sm focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition shadow-2xs">
+                                           class="w-full min-h-[46px] px-4 py-3 pr-12 rounded-2xl border {{ old('mode', 'login') === 'login' && $errors->has('password') ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100' : 'border-slate-200 focus:border-blue-600 focus:ring-blue-100' }} bg-white text-slate-900 font-medium text-base sm:text-sm focus:outline-none focus:ring-4 transition shadow-2xs">
                                     
                                     <button type="button" 
                                             @click="show = !show" 
@@ -348,8 +348,10 @@
 
                             <div class="pt-1">
                                 <button type="submit" 
-                                        class="w-full min-h-[48px] py-3.5 px-4 rounded-2xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold text-sm tracking-wide shadow-md shadow-blue-500/20 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 transition cursor-pointer">
-                                    Masuk
+                                        :disabled="loginLoading"
+                                        :class="{ 'opacity-60 cursor-wait': loginLoading }"
+                                        class="w-full min-h-[48px] py-3.5 px-4 rounded-2xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold text-sm tracking-wide shadow-md shadow-blue-500/20 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 transition cursor-pointer flex items-center justify-center gap-2">
+                                    <span x-text="loginLoading ? 'Memverifikasi Akun...' : 'Masuk'">Masuk</span>
                                 </button>
                             </div>
 
@@ -796,8 +798,9 @@
                             </div>
                         @endif
 
-                        <form action="{{ route('password.email') }}" method="POST" class="space-y-4">
+                        <form action="{{ route('password.email') }}" method="POST" @submit="if (forgotLoading) { $event.preventDefault(); return; } forgotLoading = true;" class="space-y-4">
                             @csrf
+                            <input type="hidden" name="mode" value="forgot_password">
                             
                             <div>
                                 <label for="forgot_email" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
@@ -809,13 +812,15 @@
                                        value="{{ old('email', $presetEmail ?? '') }}"
                                        required 
                                        autocomplete="email"
-                                       class="w-full min-h-[46px] px-4 py-3 rounded-2xl border border-slate-200 bg-white text-slate-900 placeholder-slate-500 font-medium text-base sm:text-sm focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition shadow-2xs">
+                                       class="w-full min-h-[46px] px-4 py-3 rounded-2xl border border-slate-200 bg-white text-slate-900 font-medium text-base sm:text-sm focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition shadow-2xs">
                             </div>
 
                             <div class="pt-2">
                                 <button type="submit" 
+                                        :disabled="forgotLoading"
+                                        :class="{ 'opacity-60 cursor-wait': forgotLoading }"
                                         class="w-full min-h-[48px] py-3.5 px-4 rounded-2xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold text-sm tracking-wide shadow-md shadow-blue-500/20 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 transition cursor-pointer">
-                                    Kirim Kode OTP Reset
+                                    <span x-text="forgotLoading ? 'Mengirim OTP...' : 'Kirim Kode OTP Reset'">Kirim Kode OTP Reset</span>
                                 </button>
                             </div>
                         </form>
@@ -858,8 +863,9 @@
                             </div>
                         @endif
 
-                        <form action="{{ route('password.update') }}" method="POST" class="space-y-4">
+                        <form action="{{ route('password.update') }}" method="POST" @submit="if (resetLoading) { $event.preventDefault(); return; } resetLoading = true;" class="space-y-4">
                             @csrf
+                            <input type="hidden" name="mode" value="reset_password">
                             
                             <div>
                                 <label for="reset_email" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
@@ -897,10 +903,9 @@
                                     <input id="reset_password_field" 
                                            name="password" 
                                            :type="show ? 'text' : 'password'" 
-                                           placeholder="Minimal 8 karakter" 
                                            required 
                                            autocomplete="new-password"
-                                           class="w-full min-h-[46px] px-4 py-3 pr-12 rounded-2xl border border-slate-200 bg-white text-slate-900 placeholder-slate-500 font-medium text-base sm:text-sm focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition shadow-2xs">
+                                           class="w-full min-h-[46px] px-4 py-3 pr-12 rounded-2xl border border-slate-200 bg-white text-slate-900 font-medium text-base sm:text-sm focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition shadow-2xs">
                                     <button type="button" 
                                             @click="show = !show" 
                                             :aria-label="show ? 'Sembunyikan kata sandi baru' : 'Tampilkan kata sandi baru'"
@@ -1169,6 +1174,9 @@
 
                 registerLoading: false,
                 registerError: '',
+                loginLoading: false,
+                forgotLoading: false,
+                resetLoading: false,
 
                 password: '',
                 passwordConfirmation: '',

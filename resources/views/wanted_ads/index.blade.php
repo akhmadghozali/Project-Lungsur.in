@@ -22,16 +22,25 @@
     <div class="space-y-6 sm:space-y-10" 
          x-data="{ 
              draftKey: 'lungsurin_draft_wanted_create_{{ auth()->id() ?? 'guest' }}',
-             hasServerOld: {{ $errors->any() ? 'true' : 'false' }},
+             hasServerOld: {{ $errors->any() && old('form_mode', 'create') === 'create' ? 'true' : 'false' }},
              draftRestored: false,
-             wantedTitle: @js(old('title', '')),
-             wantedCategoryId: @js((string) old('category_id', '')),
-             wantedBudgetMax: @js((string) old('budget_max', '')),
-             wantedAddresses: @js(old('addresses', '')),
-             wantedDescription: @js(old('description', '')),
+             wantedTitle: @js(old('form_mode', 'create') === 'create' ? old('title', '') : ''),
+             wantedCategoryId: @js((string) (old('form_mode', 'create') === 'create' ? old('category_id', '') : '')),
+             wantedBudgetMax: @js((string) (old('form_mode', 'create') === 'create' ? old('budget_max', '') : '')),
+             wantedAddresses: @js(old('form_mode', 'create') === 'create' ? old('addresses', '') : ''),
+             wantedDescription: @js(old('form_mode', 'create') === 'create' ? old('description', '') : ''),
 
-             createModalOpen: {{ $errors->any() && $isUserBuyer ? 'true' : 'false' }},
+             createModalOpen: {{ $errors->any() && $isUserBuyer && old('form_mode', 'create') === 'create' ? 'true' : 'false' }},
+             editModalOpen: {{ $errors->any() && $isUserBuyer && old('form_mode') === 'edit' ? 'true' : 'false' }},
+             editingAdId: @js(old('form_mode') === 'edit' ? old('editing_ad_id') : null),
+             editTitle: @js(old('form_mode') === 'edit' ? old('title', '') : ''),
+             editCategoryId: @js((string) (old('form_mode') === 'edit' ? old('category_id', '') : '')),
+             editBudgetMax: @js((string) (old('form_mode') === 'edit' ? old('budget_max', '') : '')),
+             editAddresses: @js(old('form_mode') === 'edit' ? old('addresses', '') : ''),
+             editDescription: @js(old('form_mode') === 'edit' ? old('description', '') : ''),
              offerModalOpen: false,
+             offerSubmitting: false,
+             offerNote: '',
              chatUnavailable: false,
              selectedAd: {
                  id: null,
@@ -104,20 +113,24 @@
              openOffer(ad) {
                  this.selectedAd = ad;
                  this.selectedListingId = this.myListings.length > 0 ? this.myListings[0].id : null;
+                 this.offerNote = '';
+                 this.offerSubmitting = false;
                  this.chatUnavailable = false;
                  this.offerModalOpen = true;
              },
 
-             getSelectedListing() {
-                 return this.myListings.find(l => l.id === this.selectedListingId) || null;
+             openEdit(ad) {
+                 this.editingAdId = ad.id;
+                 this.editTitle = ad.title || '';
+                 this.editCategoryId = String(ad.category_id || '');
+                 this.editBudgetMax = String(Math.round(Number(ad.budget_max || 0)));
+                 this.editAddresses = ad.addresses || '';
+                 this.editDescription = ad.description || '';
+                 this.editModalOpen = true;
              },
 
-             submitOffer() {
-                 if (!this.selectedListingId) {
-                     alert('Silakan pilih salah satu postingan barang dagangan Anda terlebih dahulu.');
-                     return;
-                 }
-                 window.location.href = `/chat?listing_id=${this.selectedListingId}`;
+             getSelectedListing() {
+                 return this.myListings.find(l => l.id === this.selectedListingId) || null;
              }
          }">
 
@@ -259,8 +272,7 @@
                                name="q" 
                                value="{{ $search ?? '' }}" 
                                aria-label="Cari barang yang sedang dicari mahasiswa"
-                               placeholder="Cari barang..." 
-                               class="w-full min-h-[44px] pl-10 pr-4 py-2.5 text-base sm:text-sm rounded-xl border border-slate-200 bg-slate-50/70 text-slate-900 placeholder-slate-500 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100">
+                               class="w-full min-h-[44px] pl-10 pr-4 py-2.5 text-base sm:text-sm rounded-xl border border-slate-200 bg-slate-50/70 text-slate-900 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100">
                     </div>
 
                     <div class="w-full md:w-56 shrink-0">
@@ -376,11 +388,23 @@
 
                             <div class="pt-1 flex items-center gap-2">
                                 @if (auth()->id() === (int) $ad->user_id || (auth()->check() && auth()->user()->role === 'admin'))
-                                    <form action="{{ route('wanted-ads.destroy', $ad->id) }}" method="POST" class="w-full" onsubmit="return confirm('Apakah Anda yakin ingin menghapus postingan kebutuhan ini?');">
+                                    <button type="button"
+                                            @click="openEdit({
+                                                id: {{ $ad->id }},
+                                                title: {{ \Illuminate\Support\Js::from($ad->title) }},
+                                                category_id: {{ (int) $ad->category_id }},
+                                                budget_max: {{ (float) $ad->budget_max }},
+                                                addresses: {{ \Illuminate\Support\Js::from($ad->addresses) }},
+                                                description: {{ \Illuminate\Support\Js::from($ad->description) }}
+                                            })"
+                                            class="flex-1 min-h-[44px] py-2.5 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 font-bold text-xs transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+                                        Edit
+                                    </button>
+                                    <form action="{{ route('wanted-ads.destroy', $ad->id) }}" method="POST" class="flex-1" onsubmit="return confirm('Apakah Anda yakin ingin menghapus postingan kebutuhan ini?');">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="w-full min-h-[44px] py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold text-xs transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600">
-                                            Hapus Postingan Ini
+                                            Hapus
                                         </button>
                                     </form>
                                 @elseif ($isUserSeller)
@@ -496,7 +520,7 @@
                                 Calon Pembeli: <span class="font-bold text-slate-900" x-text="selectedAd.buyer_name"></span> (<span x-text="selectedAd.buyer_campus"></span>)
                             </div>
                             <div>
-                                Lokasi Serah Terima: <span class="font-semibold text-slate-800" x-text="selectedAd.addresses"></span>
+                                Area / Lokasi Kos: <span class="font-semibold text-slate-800" x-text="selectedAd.addresses"></span>
                             </div>
                         </div>
                     </div>
@@ -522,74 +546,93 @@
                         </template>
 
                         <template x-if="myListings.length > 0">
-                            <div class="max-h-56 overflow-y-auto space-y-2 pr-1">
-                                <template x-for="item in myListings" :key="item.id">
-                                    <div @click="selectedListingId = item.id; chatUnavailable = false;"
-                                         :class="selectedListingId === item.id 
-                                            ? 'border-emerald-600 bg-emerald-50/50 ring-2 ring-emerald-500/20' 
-                                            : 'border-slate-200 hover:border-slate-300 bg-white'"
-                                         class="p-3 rounded-2xl border transition cursor-pointer flex items-center justify-between gap-3">
-                                        
-                                        <div class="flex items-center gap-3 min-w-0">
-                                            <input type="radio" 
-                                                   name="radio_listing_selector"
-                                                   :value="item.id" 
-                                                   :checked="selectedListingId === item.id"
-                                                   class="w-4 h-4 text-emerald-700 border-slate-300 focus:ring-emerald-600 shrink-0">
-                                            
-                                            <template x-if="item.photo_url">
-                                                <img :src="item.photo_url" :alt="item.title" class="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0">
-                                            </template>
-                                            <template x-if="!item.photo_url">
-                                                <div class="w-12 h-12 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center shrink-0">
-                                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
-                                                </div>
-                                            </template>
+                            <form :action="'/cari-barang/' + selectedAd.id + '/tawari'"
+                                  method="POST"
+                                  @submit="if (!selectedListingId || offerSubmitting) { $event.preventDefault(); return; } offerSubmitting = true;"
+                                  class="space-y-4">
+                                @csrf
+                                <input type="hidden" name="listing_id" :value="selectedListingId">
 
-                                            <div class="min-w-0">
-                                                <div class="text-xs font-bold text-slate-900 truncate" x-text="item.title"></div>
-                                                <div class="text-[11px] text-slate-600" x-text="item.category_name"></div>
-                                                <div class="text-xs font-black text-emerald-700">
-                                                    Rp <span x-text="item.formatted_price"></span>
+                                <div class="max-h-56 overflow-y-auto space-y-2 pr-1">
+                                    <template x-for="item in myListings" :key="item.id">
+                                        <div @click="selectedListingId = item.id; chatUnavailable = false;"
+                                             :class="selectedListingId === item.id 
+                                                ? 'border-emerald-600 bg-emerald-50/50 ring-2 ring-emerald-500/20' 
+                                                : 'border-slate-200 hover:border-slate-300 bg-white'"
+                                             class="p-3 rounded-2xl border transition cursor-pointer flex items-center justify-between gap-3">
+                                            
+                                            <div class="flex items-center gap-3 min-w-0">
+                                                <input type="radio" 
+                                                       name="radio_listing_selector"
+                                                       :value="item.id" 
+                                                       :checked="selectedListingId === item.id"
+                                                       class="w-4 h-4 text-emerald-700 border-slate-300 focus:ring-emerald-600 shrink-0">
+                                                
+                                                <template x-if="item.photo_url">
+                                                    <img :src="item.photo_url" :alt="item.title" class="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0">
+                                                </template>
+                                                <template x-if="!item.photo_url">
+                                                    <div class="w-12 h-12 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center shrink-0">
+                                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                                                    </div>
+                                                </template>
+
+                                                <div class="min-w-0">
+                                                    <div class="text-xs font-bold text-slate-900 truncate" x-text="item.title"></div>
+                                                    <div class="text-[11px] text-slate-600" x-text="item.category_name"></div>
+                                                    <div class="text-xs font-black text-emerald-700">
+                                                        Rp <span x-text="item.formatted_price"></span>
+                                                    </div>
                                                 </div>
                                             </div>
-                                        </div>
 
-                                        <div class="text-right shrink-0">
-                                            <template x-if="item.price <= selectedAd.budget_max">
-                                                <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-                                                    Sesuai Budget
-                                                </span>
-                                            </template>
-                                            <template x-if="item.price > selectedAd.budget_max">
-                                                <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">
-                                                    Di Atas Budget
-                                                </span>
-                                            </template>
+                                            <div class="text-right shrink-0">
+                                                <template x-if="item.price <= selectedAd.budget_max">
+                                                    <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                                                        Sesuai Budget
+                                                    </span>
+                                                </template>
+                                                <template x-if="item.price > selectedAd.budget_max">
+                                                    <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">
+                                                        Di Atas Budget
+                                                    </span>
+                                                </template>
+                                            </div>
                                         </div>
-                                    </div>
-                                </template>
-                            </div>
+                                    </template>
+                                </div>
+
+                                <div>
+                                    <label for="offer_note_wanted" class="block text-xs font-bold text-slate-700 mb-1.5">
+                                        Catatan Penawaran Tambahan (Opsional):
+                                    </label>
+                                    <textarea id="offer_note_wanted"
+                                              name="note"
+                                              rows="2"
+                                              maxlength="1000"
+                                              x-model="offerNote"
+                                              class="w-full p-3 text-base sm:text-sm rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"></textarea>
+                                </div>
+
+                                <div class="pt-3 border-t border-slate-100 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3">
+                                    <button type="button" 
+                                            @click="offerModalOpen = false" 
+                                            class="min-h-[44px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-700 border border-slate-200 sm:border-transparent hover:bg-slate-100 transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-600">
+                                        Batal
+                                    </button>
+
+                                    <button type="submit" 
+                                            :disabled="!selectedListingId || offerSubmitting"
+                                            :class="(!selectedListingId || offerSubmitting) ? 'opacity-50 cursor-not-allowed bg-slate-400' : 'bg-emerald-700 hover:bg-emerald-800 shadow-md shadow-emerald-700/25 cursor-pointer'"
+                                            class="min-h-[44px] inline-flex items-center justify-center gap-2 text-white font-bold text-xs sm:text-sm px-6 py-2.5 rounded-xl transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">
+                                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+                                        </svg>
+                                        <span x-text="offerSubmitting ? 'Mengirim...' : 'Kirim Tawaran ke Chat Pembeli'">Kirim Tawaran ke Chat Pembeli</span>
+                                    </button>
+                                </div>
+                            </form>
                         </template>
-                    </div>
-
-                    <div class="pt-3 border-t border-slate-100 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3">
-                        <button type="button" 
-                                @click="offerModalOpen = false" 
-                                class="min-h-[44px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-700 border border-slate-200 sm:border-transparent hover:bg-slate-100 transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-600">
-                            Batal
-                        </button>
-
-                        <button type="button" 
-                                @click="submitOffer()"
-                                :disabled="!selectedListingId || myListings.length === 0"
-                                :class="(!selectedListingId || myListings.length === 0) ? 'opacity-50 cursor-not-allowed bg-slate-400' : 'bg-emerald-700 hover:bg-emerald-800 shadow-md shadow-emerald-700/25 cursor-pointer'"
-                                class="min-h-[44px] inline-flex items-center justify-center gap-2 text-white font-bold text-xs sm:text-sm px-6 py-2.5 rounded-xl transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">
-                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
-                            </svg>
-                            <span>Kirim Tawaran ke Chat Pembeli</span>
-                        </button>
                     </div>
                 </div>
             </div>
@@ -629,6 +672,7 @@
 
                     <form action="{{ route('wanted-ads.store') }}" method="POST" @submit="try { localStorage.removeItem(draftKey); } catch (_) {}" class="space-y-4">
                         @csrf
+                        <input type="hidden" name="form_mode" value="create">
 
                         <div x-cloak x-show="draftRestored" class="px-3.5 py-2.5 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-between gap-2 text-xs text-blue-900">
                             <span class="font-semibold">Draf isian dipulihkan otomatis.</span>
@@ -697,7 +741,7 @@
 
                         <div>
                             <label for="addresses" class="block text-xs font-bold text-slate-700 mb-1.5">
-                                Area / Lokasi Kos Serah Terima <span class="text-rose-600">*</span>
+                                Area / Lokasi Kos Pertemuan <span class="text-rose-600">*</span>
                             </label>
                             <input type="text" 
                                    id="addresses" 
@@ -705,8 +749,7 @@
                                    x-model="wantedAddresses"
                                    required 
                                    maxlength="255" 
-                                   placeholder="Area kos atau titik COD" 
-                                   class="w-full min-h-[44px] text-base sm:text-sm px-3.5 py-2.5 rounded-xl border {{ $errors->has('addresses') ? 'border-rose-400 bg-rose-50/40' : 'border-slate-200 bg-slate-50/60' }} text-slate-900 placeholder-slate-500 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100">
+                                   class="w-full min-h-[44px] text-base sm:text-sm px-3.5 py-2.5 rounded-xl border {{ $errors->has('addresses') ? 'border-rose-400 bg-rose-50/40' : 'border-slate-200 bg-slate-50/60' }} text-slate-900 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100">
                             @error('addresses')
                                 <p class="text-rose-600 font-semibold text-[11px] mt-1">{{ $message }}</p>
                             @enderror
@@ -736,6 +779,157 @@
                             <button type="submit" 
                                     class="min-h-[44px] px-6 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-md shadow-blue-500/25 transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
                                 Publikasikan Kebutuhan
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div x-show="editModalOpen" 
+                 x-cloak 
+                 role="dialog"
+                 aria-modal="true"
+                 aria-labelledby="editWantedModalTitle"
+                 class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-xs p-0 sm:p-4"
+                 @keydown.escape.window="editModalOpen = false">
+                <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-xl w-full p-5 sm:p-8 shadow-2xl relative max-h-[88dvh] overflow-y-auto" 
+                     @click.outside="editModalOpen = false">
+                    
+                    <div class="w-10 h-1.5 bg-slate-200 rounded-full mx-auto mb-3 sm:hidden"></div>
+
+                    <button type="button" 
+                            @click="editModalOpen = false" 
+                            aria-label="Tutup modal edit kebutuhan"
+                            class="absolute right-4 top-4 w-11 h-11 flex items-center justify-center text-slate-500 hover:text-slate-800 rounded-full hover:bg-slate-100 transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+
+                    <div class="mb-4 sm:mb-5 pr-10">
+                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 mb-2 border border-blue-200/80">
+                            <span>Perbarui Wanted Ad</span>
+                        </div>
+                        <h3 id="editWantedModalTitle" class="text-lg sm:text-xl font-black text-slate-900 tracking-tight">Edit Iklan Kebutuhan Barang</h3>
+                        <p class="text-xs text-slate-600 mt-1">
+                            Sesuaikan nama barang, anggaran maksimal, atau rincian spesifikasi kebutuhanmu.
+                        </p>
+                    </div>
+
+                    <form :action="'/cari-barang/' + editingAdId" method="POST" class="space-y-4">
+                        @csrf
+                        @method('PUT')
+                        <input type="hidden" name="form_mode" value="edit">
+                        <input type="hidden" name="editing_ad_id" :value="editingAdId">
+
+                        <div>
+                            <label for="edit_title" class="block text-xs font-bold text-slate-700 mb-1.5">
+                                Nama Barang yang Dicari <span class="text-rose-600">*</span>
+                            </label>
+                            <input type="text" 
+                                   id="edit_title" 
+                                   name="title" 
+                                   x-model="editTitle"
+                                   required 
+                                   maxlength="200" 
+                                   class="w-full min-h-[44px] text-base sm:text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/60 text-slate-900 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100">
+                            @if (old('form_mode') === 'edit')
+                                @error('title')
+                                    <p class="text-rose-600 font-semibold text-[11px] mt-1">{{ $message }}</p>
+                                @enderror
+                            @endif
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div>
+                                <label for="edit_category_id" class="block text-xs font-bold text-slate-700 mb-1.5">
+                                    Kategori <span class="text-rose-600">*</span>
+                                </label>
+                                <select id="edit_category_id" 
+                                        name="category_id" 
+                                        x-model="editCategoryId"
+                                        required 
+                                        class="w-full min-h-[44px] text-base sm:text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/60 text-slate-900 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100">
+                                    <option value="">Pilih Kategori</option>
+                                    @foreach ($categories as $cat)
+                                        <option value="{{ $cat->id }}">
+                                            {{ $cat->name }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @if (old('form_mode') === 'edit')
+                                    @error('category_id')
+                                        <p class="text-rose-600 font-semibold text-[11px] mt-1">{{ $message }}</p>
+                                    @enderror
+                                @endif
+                            </div>
+
+                            <div>
+                                <label for="edit_budget_max" class="block text-xs font-bold text-slate-700 mb-1.5">
+                                    Budget Maksimal (Rp) <span class="text-rose-600">*</span>
+                                </label>
+                                <input type="number" 
+                                       id="edit_budget_max" 
+                                       name="budget_max" 
+                                       inputmode="numeric"
+                                       x-model="editBudgetMax"
+                                       required 
+                                       min="1000" 
+                                       step="1000" 
+                                       class="w-full min-h-[44px] text-base sm:text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/60 text-slate-900 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100">
+                                <span class="text-[11px] text-slate-600 mt-1 block">Wajib kelipatan bulat Rp 1.000</span>
+                                @if (old('form_mode') === 'edit')
+                                    @error('budget_max')
+                                        <p class="text-rose-600 font-semibold text-[11px] mt-1">{{ $message }}</p>
+                                    @enderror
+                                @endif
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="edit_addresses" class="block text-xs font-bold text-slate-700 mb-1.5">
+                                Area / Lokasi Kos Pertemuan <span class="text-rose-600">*</span>
+                            </label>
+                            <input type="text" 
+                                   id="edit_addresses" 
+                                   name="addresses" 
+                                   x-model="editAddresses"
+                                   required 
+                                   maxlength="255" 
+                                   class="w-full min-h-[44px] text-base sm:text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/60 text-slate-900 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100">
+                            @if (old('form_mode') === 'edit')
+                                @error('addresses')
+                                    <p class="text-rose-600 font-semibold text-[11px] mt-1">{{ $message }}</p>
+                                @enderror
+                            @endif
+                        </div>
+
+                        <div>
+                            <label for="edit_description" class="block text-xs font-bold text-slate-700 mb-1.5">
+                                Deskripsi Spesifikasi yang Diinginkan <span class="text-rose-600">*</span>
+                            </label>
+                            <textarea id="edit_description" 
+                                      name="description" 
+                                      rows="3" 
+                                      required 
+                                      x-model="editDescription"
+                                      class="w-full text-base sm:text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/60 text-slate-900 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"></textarea>
+                            @if (old('form_mode') === 'edit')
+                                @error('description')
+                                    <p class="text-rose-600 font-semibold text-[11px] mt-1">{{ $message }}</p>
+                                @enderror
+                            @endif
+                        </div>
+
+                        <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3 pt-3 border-t border-slate-100">
+                            <button type="button" 
+                                    @click="editModalOpen = false" 
+                                    class="min-h-[44px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-700 border border-slate-200 sm:border-transparent hover:bg-slate-100 transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-600">
+                                Batal
+                            </button>
+                            <button type="submit" 
+                                    class="min-h-[44px] px-6 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-md shadow-blue-500/25 transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+                                Simpan Perubahan
                             </button>
                         </div>
                     </form>

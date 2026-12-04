@@ -11,12 +11,63 @@ use App\Models\User;
 use App\Models\Report;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class ChatController extends Controller
 {
+    /**
+     * Memeriksa apakah obrolan untuk listing terkait dibatasi (misal lelang sudah ditutup bukan untuk pemenang atau iklan diarsipkan).
+     */
+    protected function getListingChatLockReason(?Listing $listing, User $user, ?Conversation $conversation = null): ?string
+    {
+        if (! $listing) {
+            return null;
+        }
+
+        $listing->loadMissing('auction');
+        $auction = $listing->auction;
+
+        if ($auction && $auction->status === 'closed') {
+            $winnerId = (int) ($auction->winner_id ?? 0);
+            $userId = (int) $user->id;
+            $sellerId = (int) $listing->user_id;
+
+            if ($winnerId <= 0 || ($userId !== $sellerId && $userId !== $winnerId)) {
+                return 'Sesi lelang untuk barang ini telah ditutup. Hanya pemenang lelang dan penjual yang dapat mengakses obrolan.';
+            }
+
+            if ($conversation && (int) $conversation->buyer_id !== $winnerId) {
+                return 'Sesi lelang telah ditutup. Percakapan ini dikunci karena hanya pemenang lelang yang dapat berkoordinasi dengan penjual.';
+            }
+
+            return null;
+        }
+
+        if ($listing->status === 'archived') {
+            $buyerId = (int) ($listing->buyer_id ?? 0);
+            $userId = (int) $user->id;
+
+            if ($conversation) {
+                if ($buyerId > 0 && (int) $conversation->buyer_id === $buyerId) {
+                    return null;
+                }
+
+                return 'Iklan ini telah diarsipkan oleh penjual sehingga obrolan tidak lagi tersedia.';
+            }
+
+            if ($buyerId > 0 && ($userId === $buyerId || $userId === (int) $listing->user_id)) {
+                return null;
+            }
+
+            return 'Iklan ini telah diarsipkan oleh penjual sehingga obrolan baru tidak dapat dimulai.';
+        }
+
+        return null;
+    }
     /**
      * Mendapatkan user yang sedang aktif (mendukung session auth & header X-User-Id di testing/local).
      */
@@ -50,7 +101,8 @@ class ChatController extends Controller
             }
 
             $conversations = Conversation::with([
-                'listing:id,title,price,status',
+                'listing.auction',
+                'listing:id,user_id,buyer_id,title,price,status',
                 'buyer:id,name,campus,status,ban_expires_at',
                 'seller:id,name,campus,status,ban_expires_at',
                 'latestMessage.sender:id,name',
@@ -70,6 +122,8 @@ class ChatController extends Controller
                     $otherParticipant->refreshBanStatus();
                 }
 
+                $chatLockReason = $this->getListingChatLockReason($conversation->listing, $user, $conversation);
+
                 $unreadCount = Message::where('conversation_id', $conversation->id)
                     ->where('sender_id', '!=', $user->id)
                     ->where('is_read', false)
@@ -82,6 +136,8 @@ class ChatController extends Controller
                         'title' => $conversation->listing->title,
                         'price' => (float) $conversation->listing->price,
                         'status' => $conversation->listing->status,
+                        'chat_locked' => $chatLockReason !== null,
+                        'chat_lock_reason' => $chatLockReason,
                     ] : null,
                     'interlocutor' => $otherParticipant ? [
                         'id' => $otherParticipant->id,
@@ -162,7 +218,26 @@ class ChatController extends Controller
             ], 422);
         }
 
-        $listing = Listing::with('user:id,name,campus,status,ban_expires_at')->findOrFail($request->listing_id);
+        $startRateKey = 'chat-start:' . $user->id;
+        if (RateLimiter::tooManyAttempts($startRateKey, 8)) {
+            $seconds = RateLimiter::availableIn($startRateKey);
+            return response()->json([
+                'status' => 'too_many_requests',
+                'message' => "Terlalu banyak percakapan baru dalam waktu singkat. Silakan tunggu {$seconds} detik.",
+            ], 429);
+        }
+
+        $listing = Listing::with(['user:id,name,campus,status,ban_expires_at', 'auction'])->findOrFail($request->listing_id);
+
+        $chatLockReason = $this->getListingChatLockReason($listing, $user);
+        if ($chatLockReason !== null) {
+            return response()->json([
+                'status' => 'forbidden',
+                'message' => $chatLockReason,
+            ], 403);
+        }
+
+        RateLimiter::hit($startRateKey, 60);
 
         if ((int) $listing->user_id === (int) $user->id) {
             return response()->json([
@@ -258,7 +333,8 @@ class ChatController extends Controller
         }
 
         $conversation = Conversation::with([
-            'listing:id,title,price,status',
+            'listing.auction',
+            'listing:id,user_id,buyer_id,title,price,status',
             'buyer:id,name,campus,status,ban_expires_at',
             'seller:id,name,campus,status,ban_expires_at',
         ])->find($id);
@@ -309,6 +385,8 @@ class ChatController extends Controller
             $otherParticipant->refreshBanStatus();
         }
 
+        $chatLockReason = $this->getListingChatLockReason($conversation->listing, $user, $conversation);
+
         return response()->json([
             'status' => 'success',
             'data' => [
@@ -318,6 +396,8 @@ class ChatController extends Controller
                     'title' => $conversation->listing->title,
                     'price' => (float) $conversation->listing->price,
                     'status' => $conversation->listing->status,
+                    'chat_locked' => $chatLockReason !== null,
+                    'chat_lock_reason' => $chatLockReason,
                 ] : null,
                 'interlocutor' => $otherParticipant ? [
                     'id' => $otherParticipant->id,
@@ -383,7 +463,7 @@ class ChatController extends Controller
             ], 422);
         }
 
-        $conversation = Conversation::find($id);
+        $conversation = Conversation::with('listing.auction')->find($id);
         if (!$conversation) {
             return response()->json([
                 'status' => 'error',
@@ -397,6 +477,41 @@ class ChatController extends Controller
                 'message' => 'Anda tidak memiliki hak akses untuk mengirim pesan di percakapan ini.',
             ], 403);
         }
+
+        $chatLockReason = $this->getListingChatLockReason($conversation->listing, $user, $conversation);
+        if ($chatLockReason !== null) {
+            return response()->json([
+                'status' => 'forbidden',
+                'message' => $chatLockReason,
+                'chat_locked' => true,
+            ], 403);
+        }
+
+        $burstKey = 'chat-burst:' . $user->id;
+        $minuteKey = 'chat-minute:' . $user->id;
+
+        if (RateLimiter::tooManyAttempts($burstKey, 6) || RateLimiter::tooManyAttempts($minuteKey, 20)) {
+            $seconds = max(RateLimiter::availableIn($burstKey), RateLimiter::availableIn($minuteKey), 1);
+            return response()->json([
+                'status' => 'too_many_requests',
+                'message' => "Anda mengirim pesan terlalu cepat (anti-spam aktif). Silakan tunggu {$seconds} detik.",
+            ], 429);
+        }
+
+        $normalizedText = mb_strtolower(trim((string) $request->message_text));
+        if ($normalizedText !== '' && ! $request->hasFile('image')) {
+            $lastSentKey = "chat-last-text:{$conversation->id}:{$user->id}";
+            if (Cache::get($lastSentKey) === md5($normalizedText)) {
+                return response()->json([
+                    'status' => 'too_many_requests',
+                    'message' => 'Pesan yang sama baru saja dikirim. Hindari mengirim pesan berulang.',
+                ], 429);
+            }
+            Cache::put($lastSentKey, md5($normalizedText), 5);
+        }
+
+        RateLimiter::hit($burstKey, 15);
+        RateLimiter::hit($minuteKey, 60);
 
         $otherParticipant = $conversation->getOtherParticipant($user->id);
 

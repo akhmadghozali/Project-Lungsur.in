@@ -27,7 +27,7 @@
                     </h1>
 
                     <p class="text-xs sm:text-base text-slate-700 leading-relaxed max-w-2xl mx-auto font-normal">
-                        Pasang iklan barang kos yang mau kamu lungsurkan, umumkan barang yang sedang dicari, atau ikuti lelang terbuka. Negosiasi di ruang chat dan COD langsung sesama mahasiswa Malang.
+                        Pasang iklan barang kos yang mau kamu lungsurkan, umumkan barang yang sedang dicari, atau ikuti lelang terbuka. Negosiasi dan sepakati langsung lewat ruang chat sesama mahasiswa Malang.
                     </p>
 
                     <form action="{{ Route::has('listings.index') ? route('listings.index') : url('/katalog') }}" method="GET" class="max-w-xl mx-auto w-full pt-1">
@@ -38,8 +38,8 @@
                                 </svg>
                                 <input type="text"
                                        name="q"
-                                       placeholder="Cari kasur, meja belajar, buku, elektronik..."
-                                       class="w-full min-h-[40px] text-base sm:text-sm text-slate-900 placeholder-slate-500 focus:outline-none bg-transparent">
+                                       aria-label="Cari barang"
+                                       class="w-full min-h-[40px] text-base sm:text-sm text-slate-900 focus:outline-none bg-transparent">
                             </div>
                             <button type="submit"
                                     class="min-h-[44px] shrink-0 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm px-5 sm:px-6 py-2.5 rounded-xl sm:rounded-full shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
@@ -74,7 +74,7 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
                                 </svg>
                             </span>
-                            <span>Nego Chat &amp; COD Langsung</span>
+                            <span>Nego &amp; Deal via Chat</span>
                         </div>
                     </div>
 
@@ -867,7 +867,7 @@
                 </h2>
 
                 <p class="text-xs sm:text-sm text-slate-600 max-w-xl mx-auto leading-relaxed">
-                    Ubah buku lama, pakaian, meja belajar, atau monitor lamamu jadi uang saku tambahan. Mahasiswa adik tingkat siap menampung barang lungsuranmu melalui COD langsung.
+                    Ubah buku lama, pakaian, meja belajar, atau monitor lamamu jadi uang saku tambahan. Mahasiswa adik tingkat siap menampung barang lungsuranmu lewat kesepakatan di chat.
                 </p>
 
                 <div class="pt-2">

@@ -145,6 +145,9 @@ class AuctionController extends Controller
                     'name' => $auction->winner->name,
                     'campus' => $auction->winner->campus,
                 ] : null,
+                'winner_id' => $auction->winner_id,
+                'current_user_id' => auth()->id(),
+                'is_closed' => $auction->status !== 'active' || $auction->isExpired(),
                 'total_bids' => $auction->bids->count(),
                 'bid_history' => $auction->bids->map(function ($bid) {
                     return [
@@ -156,8 +159,9 @@ class AuctionController extends Controller
                             'campus' => $bid->user->campus,
                         ],
                         'created_at' => $bid->created_at->toISOString(),
+                        'formatted_time' => $bid->created_at?->timezone('Asia/Jakarta')->format('d M Y, H:i'),
                     ];
-                }),
+                })->values(),
             ],
         ]);
     }
@@ -370,9 +374,13 @@ class AuctionController extends Controller
                 $auction->end_time = now();
                 $isClosed = true;
 
-                // Update status listing jika ada
+                // Update status listing agar langsung diarsipkan setelah dimenangkan lewat Buy-Out
                 if ($auction->listing) {
-                    $auction->listing->update(['status' => 'booked']);
+                    $auction->listing->update([
+                        'status' => 'archived',
+                        'buyer_id' => $user->id,
+                        'is_boosted' => false,
+                    ]);
                 }
             }
 
@@ -502,6 +510,17 @@ class AuctionController extends Controller
      */
     public function webIndex(Request $request): View
     {
+        // Finalisasi lelang aktif yang waktunya sudah melewati end_time agar barang langsung terarsip
+        $overdueAuctionIds = Auction::query()
+            ->where('status', 'active')
+            ->whereNotNull('end_time')
+            ->where('end_time', '<=', now())
+            ->pluck('id');
+
+        foreach ($overdueAuctionIds as $overdueId) {
+            $this->finalizeExpiredAuction((int) $overdueId);
+        }
+
         // Desktop: 20 lelang per halaman. HP: 10 lelang per halaman.
         $perPage = (int) $request->query('per_page', 20);
 
@@ -509,14 +528,19 @@ class AuctionController extends Controller
             $perPage = 20;
         }
 
-        // Query dasar untuk daftar lelang.
+        // Query dasar untuk daftar lelang aktif (lelang yang ditutup/diarsipkan tidak lagi tampil).
         $baseQuery = Auction::with([
             'listing.category',
             'listing.images',
             'listing.user',
             'highestBid.user',
         ])
-            ->whereIn('auctions.status', ['active', 'closed'])
+            ->where('auctions.status', 'active')
+            ->whereNotNull('auctions.end_time')
+            ->where('auctions.end_time', '>', now())
+            ->whereHas('listing', function ($listingQuery) {
+                $listingQuery->whereNotIn('status', ['archived', 'sold']);
+            })
             ->whereHas('listing.user', function ($userQuery) {
                 $userQuery->where(function ($statusQuery) {
                     $statusQuery->where('status', 'active')
@@ -748,21 +772,23 @@ class AuctionController extends Controller
     }
 
     /**
-     * Mengubah status barang menjadi booked jika lelang
-     * berakhir dan memiliki pemenang.
+     * Mengarsipkan barang iklan saat lelang selesai/ditutup
+     * dan mencatat buyer_id jika terdapat pemenang.
      */
     private function markListingBookedIfWinner(
         Auction $auction,
         ?AuctionBid $highestBid
     ): void {
-        if (!$highestBid) {
+        $listing = $auction->listing;
+
+        if (! $listing) {
             return;
         }
 
-        $listing = $auction->listing;
-
-        if ($listing) {
-            $listing->update(['status' => 'booked']);
-        }
+        $listing->update([
+            'status' => 'archived',
+            'is_boosted' => false,
+            'buyer_id' => $highestBid?->user_id,
+        ]);
     }
 }

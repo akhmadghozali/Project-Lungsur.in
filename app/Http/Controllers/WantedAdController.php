@@ -10,6 +10,8 @@ use App\Models\WantedAd;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\View\View;
 
 class WantedAdController extends Controller
@@ -78,13 +80,58 @@ class WantedAdController extends Controller
             );
         }
 
-        $validated = $request->validate([
+        $validated = $this->validateWantedAd($request);
+
+        WantedAd::create([
+            'user_id' => Auth::id(),
+            'category_id' => $validated['category_id'],
+            'title' => $validated['title'],
+            'description' => $validated['description'],
+            'budget_max' => $validated['budget_max'],
+            'addresses' => $validated['addresses'],
+            'status' => 'active',
+        ]);
+
+        return redirect()->route('wanted-ads.index')
+            ->with('success', 'Permintaan kebutuhan "' . $validated['title'] . '" berhasil dipublikasikan ke papan Wanted Ads!');
+    }
+
+    /**
+     * Memperbarui postingan kebutuhan barang milik sendiri.
+     */
+    public function update(Request $request, WantedAd $wantedAd): RedirectResponse
+    {
+        if (Auth::id() !== (int) $wantedAd->user_id && Auth::user()->role !== 'admin') {
+            abort(403, 'Anda tidak memiliki hak untuk memperbarui postingan ini.');
+        }
+
+        $validated = $this->validateWantedAd($request);
+
+        $wantedAd->update([
+            'category_id' => $validated['category_id'],
+            'title' => $validated['title'],
+            'description' => $validated['description'],
+            'budget_max' => $validated['budget_max'],
+            'addresses' => $validated['addresses'],
+        ]);
+
+        return back()
+            ->with('success', 'Permintaan kebutuhan "' . $validated['title'] . '" berhasil diperbarui.');
+    }
+
+    /**
+     * Validasi input pembuatan dan pembaruan Wanted Ad.
+     */
+    private function validateWantedAd(Request $request): array
+    {
+        return $request->validate([
             'title' => ['required', 'string', 'max:200'],
             'category_id' => ['required', 'integer', 'exists:categories,id'],
             'budget_max' => [
                 'required',
                 'numeric',
                 'min:1000',
+                'max:100000000',
                 function (string $attribute, mixed $value, \Closure $fail): void {
                     if ((int) $value % 1000 !== 0) {
                         $fail('Batas anggaran harus dalam kelipatan bulat Rp1.000 (contoh: Rp50.000, Rp100.000).');
@@ -101,23 +148,10 @@ class WantedAdController extends Controller
             'budget_max.required' => 'Budget maksimal wajib diisi.',
             'budget_max.numeric' => 'Budget harus berupa angka.',
             'budget_max.min' => 'Budget minimal adalah Rp1.000.',
-            'addresses.required' => 'Area / lokasi kos tempat serah terima wajib diisi.',
+            'addresses.required' => 'Area / lokasi kos wajib diisi.',
             'description.required' => 'Deskripsi kriteria atau spesifikasi barang wajib diisi.',
             'description.min' => 'Deskripsi minimal 10 karakter agar penjual mudah memahami.',
         ]);
-
-        WantedAd::create([
-            'user_id' => Auth::id(),
-            'category_id' => $validated['category_id'],
-            'title' => $validated['title'],
-            'description' => $validated['description'],
-            'budget_max' => $validated['budget_max'],
-            'addresses' => $validated['addresses'],
-            'status' => 'active',
-        ]);
-
-        return redirect()->route('wanted-ads.index')
-            ->with('success', 'Permintaan kebutuhan "' . $validated['title'] . '" berhasil dipublikasikan ke papan Wanted Ads! 🎉');
     }
 
     /**
@@ -147,8 +181,18 @@ class WantedAdController extends Controller
             return back()->with('error', 'Hanya akun dalam Mode Penjual yang dapat menawarkan barang dagangan.');
         }
 
+        if ($wantedAd->status !== 'active') {
+            return back()->with('error', 'Permintaan kebutuhan ini sudah tidak aktif.');
+        }
+
         if ((int) $wantedAd->user_id === (int) $user->id) {
             return back()->with('error', 'Anda tidak dapat menawarkan barang pada postingan kebutuhan Anda sendiri.');
+        }
+
+        $rateKey = 'wanted-offer:' . $user->id;
+        if (RateLimiter::tooManyAttempts($rateKey, 5)) {
+            $seconds = RateLimiter::availableIn($rateKey);
+            return back()->with('error', "Terlalu banyak pengiriman penawaran dalam waktu singkat. Coba lagi dalam {$seconds} detik.");
         }
 
         $validated = $request->validate([
@@ -165,6 +209,11 @@ class WantedAdController extends Controller
             ->where('status', 'available')
             ->findOrFail($validated['listing_id']);
 
+        $dedupeKey = "wanted_offer_sent_{$wantedAd->id}_{$user->id}_{$listing->id}";
+        if (Cache::has($dedupeKey)) {
+            return back()->with('error', "Anda sudah menawarkan barang '{$listing->title}' untuk kebutuhan ini. Silakan lanjutkan komunikasi lewat Ruang Obrolan.");
+        }
+
         // Sambungkan ke percakapan chat internal (Conversation) antara pembeli wanted ad dan penjual
         $conversation = Conversation::firstOrCreate([
             'listing_id' => $listing->id,
@@ -174,13 +223,29 @@ class WantedAdController extends Controller
             'last_message_at' => now(),
         ]);
 
+        $alreadyOfferedInChat = $conversation->messages()
+            ->where('sender_id', $user->id)
+            ->where('message_text', 'like', '%di papan Wanted Ads%')
+            ->where(function ($query) use ($wantedAd) {
+                $query->where('message_text', 'like', "%[ID#{$wantedAd->id}]%")
+                    ->orWhere('message_text', 'like', "%{$wantedAd->title}%");
+            })
+            ->exists();
+
+        if ($alreadyOfferedInChat) {
+            Cache::put($dedupeKey, true, now()->addDays(30));
+            return back()->with('error', "Anda sudah menawarkan barang '{$listing->title}' untuk kebutuhan ini. Lanjutkan diskusi melalui Ruang Obrolan.");
+        }
+
+        RateLimiter::hit($rateKey, 60);
+
         // Susun pesan pembuka penawaran barang otomatis
         $buyerName = $wantedAd->user->name ?? 'Kak';
-        $messageText = "Halo kak {$buyerName}! Saya melihat kebutuhan Anda di papan Wanted Ads untuk '{$wantedAd->title}'.\n"
+        $messageText = "Halo kak {$buyerName}! Saya melihat kebutuhan Anda di papan Wanted Ads [ID#{$wantedAd->id}] untuk '{$wantedAd->title}'.\n"
                      . "Saya menawarkan produk dagangan saya yang cocok:\n"
-                     . "📦 {$listing->title}\n"
-                     . "💰 Harga: Rp " . number_format($listing->price, 0, ',', '.') . "\n"
-                     . "🔗 Tautan Produk: " . route('listings.show', $listing->id);
+                     . "Produk: {$listing->title}\n"
+                     . "Harga: Rp " . number_format($listing->price, 0, ',', '.') . "\n"
+                     . "Tautan Produk: " . route('listings.show', $listing->id);
 
         if (!empty($validated['note'])) {
             $messageText .= "\n\nCatatan Tambahan: " . trim($validated['note']);
@@ -194,10 +259,11 @@ class WantedAdController extends Controller
         ]);
 
         $conversation->update(['last_message_at' => now()]);
+        Cache::put($dedupeKey, true, now()->addDays(30));
 
-        return redirect()->route('dashboard', ['tab' => 'peluang'])->with(
+        return back()->with(
             'success',
-            "Tawaran postingan '{$listing->title}' berhasil disambungkan ke ruang obrolan dengan ({$buyerName})!"
+            "Tawaran produk '{$listing->title}' berhasil dikirim ke ruang obrolan {$buyerName}."
         );
     }
 }

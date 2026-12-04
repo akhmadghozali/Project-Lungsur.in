@@ -129,6 +129,7 @@ Route::middleware(['auth', 'verified_student', 'active_mode:seller'])->group(fun
 Route::middleware(['auth', 'verified_student', 'active_mode:buyer'])->group(function () {
     // Wanted Ads (Cari Kebutuhan)
     Route::post('/cari-barang', [WantedAdController::class, 'store'])->name('wanted-ads.store');
+    Route::put('/cari-barang/{wantedAd}', [WantedAdController::class, 'update'])->name('wanted-ads.update');
     Route::delete('/cari-barang/{wantedAd}', [WantedAdController::class, 'destroy'])->name('wanted-ads.destroy');
 
     // Bidding Lelang
@@ -149,6 +150,10 @@ Route::get('/lelang', [AuctionController::class, 'webIndex'])
 Route::get('/lelang/{id}', [AuctionController::class, 'webShow'])
     ->whereNumber('id')
     ->name('auctions.show');
+
+Route::get('/lelang/{id}/status', [AuctionController::class, 'show'])
+    ->whereNumber('id')
+    ->name('auctions.status');
 
 // Menutup lelang ketika countdown habis
 Route::post('/lelang/{id}/expire', [AuctionController::class, 'expire'])

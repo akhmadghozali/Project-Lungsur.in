@@ -34,8 +34,7 @@
                     <input type="text" 
                            x-model="searchQuery" 
                            aria-label="Cari obrolan atau iklan"
-                           class="w-full min-h-[44px] pl-10 pr-4 py-2 text-base sm:text-xs bg-slate-50 border border-slate-200/90 rounded-xl text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition placeholder:text-slate-500" 
-                           placeholder="Cari obrolan atau iklan..."/>
+                           class="w-full min-h-[44px] pl-10 pr-4 py-2 text-base sm:text-xs bg-slate-50 border border-slate-200/90 rounded-xl text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition"/>
                 </div>
             </div>
 
@@ -130,7 +129,7 @@
                             Ruang Obrolan &amp; Negosiasi
                         </h2>
                         <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                            Pilih salah satu percakapan di kolom kiri untuk menawar harga, menanyakan kondisi barang, dan mengatur janji temu COD langsung sesama mahasiswa Malang.
+                            Pilih salah satu percakapan di kolom kiri untuk menawar harga, menanyakan kondisi barang, dan menyepakati transaksi sesama mahasiswa Malang.
                         </p>
                     </div>
 
@@ -139,7 +138,7 @@
                             <svg class="w-3.5 h-3.5 text-blue-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
                             </svg>
-                            <span>Tips: Cek fisik barang secara teliti sebelum menyelesaikan deal COD.</span>
+                            <span>Tips: Pastikan detail kondisi barang sudah jelas sebelum menyepakati harga.</span>
                         </span>
                     </div>
 
@@ -261,7 +260,8 @@
                                 x-text="{
                                     available: 'Tersedia',
                                     sold: 'Terjual',
-                                    lelang: 'Lelang'
+                                    lelang: 'Lelang',
+                                    archived: 'Diarsipkan'
                                 }[currentListing?.status] || currentListing?.status">
                             </span>
                         </div>
@@ -277,6 +277,12 @@
                     <template x-if="currentListing?.status === 'sold'">
                         <span class="text-xs font-bold text-red-500">
                             Iklan sudah terjual
+                        </span>
+                    </template>
+
+                    <template x-if="currentListing?.status === 'archived'">
+                        <span class="text-xs font-bold text-slate-600">
+                            Iklan diarsipkan
                         </span>
                     </template>
                 </div>
@@ -395,8 +401,26 @@
                     </div>
                 </div>
 
+                <!-- Pemberitahuan Obrolan Dikunci (Lelang Tutup / Iklan Diarsipkan) -->
+                <div x-show="currentListing?.chat_locked && !activeRoom?.is_blocked"
+                     x-cloak
+                     class="mx-3.5 sm:mx-6 mb-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                    <div class="flex items-start gap-3">
+                        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-200 text-slate-700">
+                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-900">Obrolan Dinonaktifkan</h3>
+                            <p class="mt-1 text-xs leading-relaxed text-slate-600"
+                               x-text="currentListing?.chat_lock_reason || 'Sesi lelang telah ditutup atau iklan telah diarsipkan.'"></p>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Quick Reply Bar -->
-                <div x-show="!activeRoom?.is_blocked" class="px-3.5 sm:px-6 py-1.5 flex items-center gap-2 overflow-x-auto no-scrollbar border-t border-slate-100 flex-shrink-0">
+                <div x-show="!activeRoom?.is_blocked && !currentListing?.chat_locked" class="px-3.5 sm:px-6 py-1.5 flex items-center gap-2 overflow-x-auto no-scrollbar border-t border-slate-100 flex-shrink-0">
                     <span class="text-[11px] font-bold text-slate-600 shrink-0">Pesan Cepat:</span>
                     <button type="button" 
                             @click="sendQuickReply('Halo kak, apakah barang ini masih ada?')" 
@@ -404,9 +428,9 @@
                         Barang masih ada?
                     </button>
                     <button type="button" 
-                            @click="sendQuickReply('Bisa COD di kampus mana ya kak?')" 
+                            @click="sendQuickReply('Untuk lokasi kos / area kampusnya di mana ya kak?')" 
                             class="min-h-[36px] px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-full transition flex-shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-                        Bisa COD di mana?
+                        Lokasi area mana?
                     </button>
                     <button type="button" 
                             @click="sendQuickReply('Halo, boleh nego tipis nggak kak?')" 
@@ -421,7 +445,7 @@
                 </div>
 
                 <!-- Chat Input Form -->
-                <div x-show="!activeRoom?.is_blocked" class="p-3 sm:p-4 bg-white border-t border-slate-100 flex-shrink-0">
+                <div x-show="!activeRoom?.is_blocked && !currentListing?.chat_locked" class="p-3 sm:p-4 bg-white border-t border-slate-100 flex-shrink-0">
                     <div x-show="imagePreview" class="mb-2">
                         <div class="relative inline-block">
                             <img :src="imagePreview"
@@ -459,8 +483,7 @@
                                    x-model="newMessage"
                                    :disabled="isSending"
                                    aria-label="Tulis pesan obrolan"
-                                   class="w-full min-h-[44px] px-4 py-2.5 text-base sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/25 transition placeholder:text-slate-400"
-                                   placeholder="Tulis pesan untuk berdiskusi atau COD..."/>
+                                   class="w-full min-h-[44px] px-4 py-2.5 text-base sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/25 transition"/>
                         </div>
 
                         <button type="submit"
@@ -581,7 +604,6 @@
                             x-model="reportDetails"
                             rows="4"
                             maxlength="1000"
-                            placeholder="Jelaskan alasan kamu melaporkan akun ini..."
                             class="w-full resize-none rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-700 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20">
                     </textarea>
 
@@ -932,7 +954,7 @@ function chatApp(initialListing = null, currentUser = null) {
         },
 
         async sendMessage() {
-            if ((!this.newMessage.trim() && !this.selectedImage) || !this.activeRoom || this.isSending || this.activeRoom.is_blocked) return;
+            if ((!this.newMessage.trim() && !this.selectedImage) || !this.activeRoom || this.isSending || this.activeRoom.is_blocked || this.currentListing?.chat_locked) return;
 
             const text = this.newMessage.trim();
             const image = this.selectedImage;
@@ -1003,6 +1025,11 @@ function chatApp(initialListing = null, currentUser = null) {
 
                     if (idx !== -1) {
                         this.messages.splice(idx, 1);
+                    }
+
+                    if (json.chat_locked && this.currentListing) {
+                        this.currentListing.chat_locked = true;
+                        this.currentListing.chat_lock_reason = json.message || 'Obrolan telah dikunci.';
                     }
 
                     this.errorMessage = json.message || 'Gagal mengirim pesan.';

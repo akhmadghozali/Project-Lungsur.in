@@ -845,7 +845,7 @@
                         @if ($listing->user && $listing->user->is_verified)
                             <span class="ld-badge ld-badge-verified">KTM Terverifikasi</span>
                         @endif
-                        <span class="ld-badge">Nego &amp; COD Kampus</span>
+                        <span class="ld-badge">Nego via Chat</span>
                     </div>
 
                     <h1 class="ld-product-title">{{ $itemTitle }}</h1>
@@ -901,7 +901,7 @@
 
                             <div class="ld-seller-contact">
                                 <span class="ld-contact-masked">Kontak Chat: Hanya untuk akun login</span>
-                                <span class="ld-contact-masked">Titik COD: {{ $locationText }}</span>
+                                <span class="ld-contact-masked">Area Kampus: {{ $locationText }}</span>
                             </div>
                         </div>
 
@@ -935,7 +935,7 @@
                             </div>
 
                             <div class="ld-seller-contact mt-2">
-                                <div>Titik COD: {{ $locationText }}</div>
+                                <div>Area Kampus: {{ $locationText }}</div>
                             </div>
                         </div>
 
@@ -972,14 +972,14 @@
                     </p>
 
                     <div class="ld-benefits">
-                        <div class="ld-benefit">COD Area Kampus &amp; Kos</div>
+                        <div class="ld-benefit">Komunitas Kampus Malang</div>
                         <div class="ld-benefit">Tanpa Biaya Perantara</div>
                     </div>
                 </section>
 
                 <div class="ld-tips-card">
                     <strong class="text-slate-900">Tips Transaksi Aman:</strong>
-                    Utamakan COD di area ramai kampus seperti Gazebo UB, Kantin Polinema, atau gerbang kampus utama. Cek fungsi barang sebelum membayar.
+                    Diskusikan kondisi barang dengan jelas di ruang chat dan pastikan kesepakatan sesuai sebelum melanjutkan transaksi di luar platform.
                 </div>
 
                 @auth
@@ -1041,8 +1041,7 @@
                                     </label>
 
                                     <textarea id="reportDetails" name="details" rows="4" maxlength="1000"
-                                              placeholder="Jelaskan alasan kamu melaporkan barang ini..."
-                                              class="w-full resize-none rounded-xl border border-slate-300 px-3.5 py-3 text-base sm:text-sm text-slate-800 placeholder-slate-500 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"></textarea>
+                                              class="w-full resize-none rounded-xl border border-slate-300 px-3.5 py-3 text-base sm:text-sm text-slate-800 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"></textarea>
 
                                     <p class="mt-2 text-xs text-slate-600">
                                         Laporan akan ditinjau oleh tim moderator Lungsur.in.

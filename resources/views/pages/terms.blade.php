@@ -60,8 +60,8 @@
                             </a>
                         </li>
                         <li>
-                            <a href="#transaksi-cod" class="min-h-[44px] px-3 py-2 rounded-xl flex items-center justify-between text-slate-700 hover:text-blue-700 hover:bg-white transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-                                <span>5. Kesepakatan Transaksi & COD</span>
+                            <a href="#transaksi-deal" class="min-h-[44px] px-3 py-2 rounded-xl flex items-center justify-between text-slate-700 hover:text-blue-700 hover:bg-white transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+                                <span>5. Kesepakatan &amp; Ruang Obrolan</span>
                                 <span class="text-xs text-slate-600">05</span>
                             </a>
                         </li>
@@ -85,7 +85,7 @@
                         Batas Tanggung Jawab Transaksi
                     </h3>
                     <p class="text-xs text-amber-900 leading-relaxed">
-                        Lungsur.in tidak menyediakan layanan rekening bersama (escrow) maupun pengiriman kurir. Seluruh pembayaran barang diselesaikan langsung antara pembeli dan penjual saat serah terima tatap muka (Cash on Delivery).
+                        Lungsur.in adalah platform iklan dan lelang antar mahasiswa, bukan penyedia rekening bersama (escrow) maupun pengiriman barang. Seluruh proses pembayaran dan penyerahan barang diselesaikan langsung oleh pembeli dan penjual di luar aplikasi.
                     </p>
                 </div>
             </aside>
@@ -209,22 +209,22 @@
                     </ul>
                 </section>
 
-                <section id="transaksi-cod" class="scroll-mt-24 space-y-3 border-t border-slate-200 pt-8">
+                <section id="transaksi-deal" class="scroll-mt-24 space-y-3 border-t border-slate-200 pt-8">
                     <h2 class="text-lg sm:text-xl font-black text-slate-900">
-                        5. Kesepakatan Transaksi, Ruang Obrolan, dan COD
+                        5. Kesepakatan &amp; Ruang Obrolan
                     </h2>
                     <p class="text-sm text-slate-700 leading-relaxed">
-                        Seluruh komunikasi tawar-menawar dan penentuan jadwal serah terima barang dilakukan melalui fitur ruang obrolan internal (In-App Chat) Lungsur.in:
+                        Seluruh komunikasi tawar-menawar dan kesepakatan antar pengguna dilakukan melalui fitur ruang obrolan internal (In-App Chat) Lungsur.in:
                     </p>
                     <ul class="list-disc list-inside space-y-2.5 text-sm text-slate-700 leading-relaxed pl-1">
                         <li>
                             <strong class="text-slate-900">Perlindungan Privasi Kontak:</strong> Pengguna disarankan bernegosiasi di dalam ruang obrolan aplikasi tanpa membagikan nomor telepon pribadi secara terbuka di deskripsi iklan publik.
                         </li>
                         <li>
-                            <strong class="text-slate-900">Prosedur Cash on Delivery (COD):</strong> Pembeli dan penjual wajib memeriksa kondisi fisik barang secara langsung saat bertemu sebelum menyerahkan pembayaran. Disarankan memilih lokasi pertemuan yang aman dan ramai di lingkungan kampus atau area publik Kota Malang pada jam wajar.
+                            <strong class="text-slate-900">Kewajiban Kesepakatan Pribadi:</strong> Pembeli dan penjual bertanggung jawab penuh atas metode pembayaran maupun pengiriman yang mereka sepakati secara langsung di luar platform.
                         </li>
                         <li>
-                            <strong class="text-slate-900">Penyelesaian Sengketa Fisik:</strong> Karena pembayaran harga barang dilakukan di luar sistem, Lungsur.in tidak menanggung ganti rugi finansial atas kerusakan barang pasca-COD, namun akan menindak tegas akun yang terbukti melakukan penipuan berdasarkan laporan pengguna.
+                            <strong class="text-slate-900">Penyelesaian Sengketa:</strong> Karena pembayaran dan penyerahan barang dilakukan di luar sistem, Lungsur.in tidak menanggung ganti rugi finansial atas transaksi di luar aplikasi, namun akan menindak tegas akun yang terbukti melakukan penipuan berdasarkan laporan pengguna.
                         </li>
                     </ul>
                 </section>

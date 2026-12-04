@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AuctionBid;
+use App\Models\Category;
 use App\Models\Listing;
 use App\Models\Message;
 use App\Models\User;
@@ -21,8 +22,8 @@ class DashboardController extends Controller
         $user = Auth::user();
         $mode = $user->getActiveMode();
 
-        // 1. Data Statistik Riil dari Database
-        $myListingsCount = $user->listings()->count();
+        // 1. Data Statistik Riil dari Database (hanya barang aktif / belum diarsipkan)
+        $myListingsCount = $user->listings()->where('status', '!=', 'archived')->count();
         $activeListingsCount = $user->listings()->where('status', 'available')->count();
         $soldListingsCount = $user->listings()->where('status', 'sold')->count();
 
@@ -38,19 +39,41 @@ class DashboardController extends Controller
             })
             ->count();
 
-        // 2. Data Khusus MODE PENJUAL
+        // 2. Data Khusus MODE PENJUAL (pisahkan iklan aktif vs arsip)
         $myListings = $user->listings()
+            ->where('status', '!=', 'archived')
             ->with(['category', 'images', 'latestBoostPayment', 'auction.latestPayment'])
             ->latest()
             ->paginate(8)
             ->withQueryString();
 
+        $archivedListings = $user->listings()
+            ->where('status', 'archived')
+            ->with(['category', 'images', 'auction.highestBid.user'])
+            ->latest('updated_at')
+            ->get();
+        $archivedListingsCount = $archivedListings->count();
+
         $myAuctions = $user->listings()
-            ->whereHas('auction')
+            ->where('status', '!=', 'archived')
+            ->whereHas('auction', function ($q) {
+                $q->whereIn('status', ['active', 'pending_approval', 'pending_payment']);
+            })
             ->with(['auction.highestBid.user', 'auction.bids', 'images', 'category'])
             ->latest()
             ->get();
         $myAuctionsCount = $myAuctions->count();
+
+        $archivedAuctions = $user->listings()
+            ->whereHas('auction', function ($q) {
+                $q->where('status', 'closed');
+            })
+            ->with(['auction.highestBid.user', 'auction.winner', 'auction.bids', 'images', 'category'])
+            ->latest('updated_at')
+            ->get();
+        $archivedAuctionsCount = $archivedAuctions->count();
+
+        $categories = Category::orderBy('name')->get();
 
         $wantedOpportunities = \App\Models\WantedAd::active()
             ->where('user_id', '!=', $user->id)
@@ -111,6 +134,11 @@ class DashboardController extends Controller
             'myBidsCount',
             'unreadMessagesCount',
             'myListings',
+            'archivedListings',
+            'archivedListingsCount',
+            'archivedAuctions',
+            'archivedAuctionsCount',
+            'categories',
             'myBids',
             'buyers',
             'myActiveListings',
@@ -191,9 +219,16 @@ class DashboardController extends Controller
 
     $targetUrl = strtok(url()->previous(), '#') . '#listing-' . $listing->id;
 
+    $listing->loadMissing('auction');
+
     if ($listing->status === 'lelang' && $listing->auction && $listing->auction->status === 'active') {
         return redirect()->to($targetUrl)
             ->with('warning', "Iklan '{$listing->title}' sedang dalam sesi lelang aktif sehingga statusnya tidak dapat diubah langsung.");
+    }
+
+    if ($listing->auction && $listing->auction->status === 'closed' && $request->input('status') === 'available') {
+        return redirect()->to($targetUrl)
+            ->with('warning', "Iklan '{$listing->title}' berasal dari sesi lelang yang telah selesai dan diarsipkan sehingga tidak dapat diaktifkan kembali.");
     }
 
     try {

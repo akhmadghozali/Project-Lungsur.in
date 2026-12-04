@@ -78,8 +78,7 @@
                                name="q" 
                                value="{{ $search }}"
                                aria-label="Cari iklan barang kos, buku, atau elektronik"
-                               placeholder="Cari barang kos, buku, elektronik..." 
-                               class="w-full text-base sm:text-sm text-slate-900 placeholder-slate-500 focus:outline-none bg-transparent">
+                               class="w-full text-base sm:text-sm text-slate-900 focus:outline-none bg-transparent">
                     </div>
                     <button type="submit" 
                             class="shrink-0 min-h-[44px] sm:min-h-[38px] bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm px-5 py-2 rounded-xl sm:rounded-full shadow-xs transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
@@ -368,18 +367,24 @@
                         </button>
                         
                         <div x-show="priceOpen" x-transition class="space-y-2.5 pt-1">
-                            <input type="number" 
-                                   name="min" 
-                                   value="{{ $minPrice }}" 
-                                   aria-label="Harga Minimum dalam Rupiah"
-                                   placeholder="Harga Min (Rp)" 
-                                   class="w-full min-h-[44px] lg:min-h-[38px] text-base sm:text-xs rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-slate-800 placeholder-slate-500 focus:bg-white focus:outline-none focus:border-blue-600">
-                            <input type="number" 
-                                   name="max" 
-                                   value="{{ $maxPrice }}" 
-                                   aria-label="Harga Maksimum dalam Rupiah"
-                                   placeholder="Harga Maks (Rp)" 
-                                   class="w-full min-h-[44px] lg:min-h-[38px] text-base sm:text-xs rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-slate-800 placeholder-slate-500 focus:bg-white focus:outline-none focus:border-blue-600">
+                            <div>
+                                <label for="catalog_min_price" class="block text-[11px] font-bold text-slate-600 mb-1">Harga Min (Rp)</label>
+                                <input id="catalog_min_price"
+                                       type="number" 
+                                       name="min" 
+                                       value="{{ $minPrice }}" 
+                                       aria-label="Harga Minimum dalam Rupiah"
+                                       class="w-full min-h-[44px] lg:min-h-[38px] text-base sm:text-xs rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-slate-800 focus:bg-white focus:outline-none focus:border-blue-600">
+                            </div>
+                            <div>
+                                <label for="catalog_max_price" class="block text-[11px] font-bold text-slate-600 mb-1">Harga Maks (Rp)</label>
+                                <input id="catalog_max_price"
+                                       type="number" 
+                                       name="max" 
+                                       value="{{ $maxPrice }}" 
+                                       aria-label="Harga Maksimum dalam Rupiah"
+                                       class="w-full min-h-[44px] lg:min-h-[38px] text-base sm:text-xs rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-slate-800 focus:bg-white focus:outline-none focus:border-blue-600">
+                            </div>
                             <button type="submit" 
                                     class="w-full min-h-[44px] lg:min-h-[38px] py-2.5 lg:py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl transition shadow-xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
                                 Terapkan Filter Harga
@@ -525,7 +530,7 @@
                 Barang Kos Menumpuk? Lungsurkan Aja!
             </h2>
             <p class="text-xs sm:text-sm text-slate-300 max-w-md leading-relaxed">
-                Pasang iklan gratis sekarang. Negosiasi dan COD dilakukan langsung sesama mahasiswa Malang tanpa potongan admin aplikasi.
+                Pasang iklan gratis sekarang. Negosiasi dan kesepakatan dilakukan langsung lewat chat sesama mahasiswa Malang tanpa potongan admin aplikasi.
             </p>
             <div class="pt-2">
                 @if (auth()->check() && !auth()->user()->isSeller())

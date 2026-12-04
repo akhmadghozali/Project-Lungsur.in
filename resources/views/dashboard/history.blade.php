@@ -30,7 +30,7 @@
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
                     </div>
                     <h2 class="text-base sm:text-xl font-bold text-slate-900">
-                        Barang yang Dibeli (Deal COD)
+                        Barang yang Dibeli
                     </h2>
                 </div>
                 <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
@@ -115,7 +115,7 @@
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
                     </div>
                     <p class="font-bold text-slate-900 text-sm">Belum ada riwayat pembelian</p>
-                    <p class="text-xs text-slate-600 max-w-sm mx-auto">Ketika kamu bertransaksi COD dengan penjual dan penjual menandai barang terjual ke kamu, riwayat transaksi akan muncul di sini.</p>
+                    <p class="text-xs text-slate-600 max-w-sm mx-auto">Ketika kamu mencapai kesepakatan dengan penjual dan penjual menandai barang terjual ke kamu, riwayat transaksi akan muncul di sini.</p>
                 </div>
             @endforelse
         </section>

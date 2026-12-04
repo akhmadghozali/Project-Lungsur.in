@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AuctionBid;
+use App\Models\Category;
 use App\Models\User;
 use App\Models\WantedAd;
 use Illuminate\Http\Request;
@@ -16,21 +17,43 @@ class DaganganController extends Controller
         $user = Auth::user();
         $mode = $user->getActiveMode();
 
-        // Hitung jumlah dari sumber yang sama persis dengan DashboardController
-        $myListingsCount = $user->listings()->count();
+        // Hitung jumlah dari sumber yang sama persis dengan DashboardController (hanya aktif, non-arsip)
+        $myListingsCount = $user->listings()->where('status', '!=', 'archived')->count();
 
         $myListings = $user->listings()
+            ->where('status', '!=', 'archived')
             ->with(['category', 'images', 'latestBoostPayment', 'auction.latestPayment'])
             ->latest()
             ->paginate(8)
             ->withQueryString();
 
+        $archivedListings = $user->listings()
+            ->where('status', 'archived')
+            ->with(['category', 'images', 'auction.highestBid.user'])
+            ->latest('updated_at')
+            ->get();
+        $archivedListingsCount = $archivedListings->count();
+
         $myAuctions = $user->listings()
-            ->whereHas('auction')
+            ->where('status', '!=', 'archived')
+            ->whereHas('auction', function ($q) {
+                $q->whereIn('status', ['active', 'pending_approval', 'pending_payment']);
+            })
             ->with(['auction.highestBid.user', 'auction.bids', 'images', 'category'])
             ->latest()
             ->get();
         $myAuctionsCount = $myAuctions->count();
+
+        $archivedAuctions = $user->listings()
+            ->whereHas('auction', function ($q) {
+                $q->where('status', 'closed');
+            })
+            ->with(['auction.highestBid.user', 'auction.winner', 'auction.bids', 'images', 'category'])
+            ->latest('updated_at')
+            ->get();
+        $archivedAuctionsCount = $archivedAuctions->count();
+
+        $categories = Category::orderBy('name')->get();
 
         $wantedOpportunities = WantedAd::active()
             ->where('user_id', '!=', $user->id)
@@ -88,8 +111,13 @@ class DaganganController extends Controller
             'activeTab',
             'myListingsCount',
             'myListings',
+            'archivedListings',
+            'archivedListingsCount',
             'myAuctionsCount',
             'myAuctions',
+            'archivedAuctions',
+            'archivedAuctionsCount',
+            'categories',
             'wantedOpportunities',
             'myActiveListings',
             'buyers',

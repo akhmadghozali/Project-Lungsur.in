@@ -1,144 +1,192 @@
 @props(['amount' => 5000, 'accent' => 'amber'])
 
 @php
-    $centerFill = $accent === 'emerald' ? '#047857' : '#d97706';
-    $qrisUid = 'qris-svg-' . uniqid();
+    $accentBorder = $accent === 'emerald' ? 'border-emerald-200/80' : 'border-amber-200/80';
+    $accentBtn = $accent === 'emerald'
+        ? 'bg-emerald-700 hover:bg-emerald-800 focus-visible:outline-emerald-700'
+        : 'bg-amber-600 hover:bg-amber-700 focus-visible:outline-amber-600';
+    $qrisUid = 'qris-box-' . uniqid();
+    $qrisImageUrl = asset('images/qris-static.jpg');
 @endphp
 
-<div class="bg-gradient-to-b from-slate-50 to-white border border-slate-200 rounded-3xl p-5 sm:p-6 text-center shadow-xs"
-     x-data="{
-         downloading: false,
-         downloadQrisPng() {
-             const svgEl = this.$refs.qrisSvg;
-             if (!svgEl) return;
-             this.downloading = true;
+@once
+    <script>
+        window.qrisBoxComponent = window.qrisBoxComponent || function (config) {
+            return {
+                amount: Number(config.amount || 5000),
+                imageUrl: config.imageUrl,
+                downloading: false,
+                downloadMessage: '',
+                downloadFailed: false,
 
-             const serializer = new XMLSerializer();
-             let svgString = serializer.serializeToString(svgEl);
-             if (!svgString.match(/^<svg[^>]+xmlns=/)) {
-                 svgString = svgString.replace(/^<svg/, '<svg xmlns=\"http://www.w3.org/2000/svg\"');
-             }
+                formatRupiah(value) {
+                    return 'Rp ' + Number(value || 0).toLocaleString('id-ID');
+                },
 
-             const canvas = document.createElement('canvas');
-             canvas.width = 600;
-             canvas.height = 720;
-             const ctx = canvas.getContext('2d');
+                triggerAnchorDownload(href, filename) {
+                    const link = document.createElement('a');
+                    link.href = href;
+                    link.download = filename;
+                    link.rel = 'noopener';
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+                },
 
-             ctx.fillStyle = '#ffffff';
-             ctx.fillRect(0, 0, canvas.width, canvas.height);
+                async downloadQrisImage() {
+                    if (this.downloading) return;
+                    this.downloading = true;
+                    this.downloadMessage = '';
+                    this.downloadFailed = false;
 
-             ctx.fillStyle = '#0f172a';
-             ctx.font = 'bold 28px sans-serif';
-             ctx.textAlign = 'center';
-             ctx.fillText('QRIS STATIS LUNGSUR.IN', 300, 56);
+                    const filename = 'QRIS-Lungsurin-' + this.amount + '.png';
 
-             ctx.fillStyle = '#475569';
-             ctx.font = 'bold 18px sans-serif';
-             ctx.fillText('NMID: ID1024098271', 300, 88);
+                    try {
+                        const img = await new Promise((resolve, reject) => {
+                            const loader = new Image();
+                            loader.crossOrigin = 'anonymous';
+                            loader.onload = () => resolve(loader);
+                            loader.onerror = () => reject(new Error('Gagal memuat gambar QRIS.'));
+                            loader.src = this.imageUrl;
+                        });
 
-             const img = new Image();
-             const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
-             const url = URL.createObjectURL(svgBlob);
+                        const canvas = document.createElement('canvas');
+                        canvas.width = 720;
+                        canvas.height = 900;
+                        const ctx = canvas.getContext('2d');
 
-             img.onload = () => {
-                 ctx.drawImage(img, 90, 115, 420, 420);
-                 URL.revokeObjectURL(url);
+                        if (!ctx) {
+                            throw new Error('Canvas tidak didukung browser.');
+                        }
 
-                 ctx.fillStyle = '#0f172a';
-                 ctx.font = 'bold 26px monospace';
-                 ctx.fillText('Nominal: Rp {{ number_format($amount, 0, ',', '.') }}', 300, 595);
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-                 ctx.fillStyle = '#475569';
-                 ctx.font = '16px sans-serif';
-                 ctx.fillText('Scan dari Galeri aplikasi M-Banking / e-Wallet', 300, 635);
+                        ctx.fillStyle = '#0f172a';
+                        ctx.fillRect(0, 0, canvas.width, 132);
 
-                 const pngUrl = canvas.toDataURL('image/png');
-                 const link = document.createElement('a');
-                 link.download = 'QRIS-Lungsurin-Rp{{ $amount }}.png';
-                 link.href = pngUrl;
-                 document.body.appendChild(link);
-                 link.click();
-                 document.body.removeChild(link);
-                 this.downloading = false;
-             };
-             img.onerror = () => {
-                 URL.revokeObjectURL(url);
-                 this.downloading = false;
-             };
-             img.src = url;
-         }
-     }">
-    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900 text-white text-[10px] font-black tracking-widest uppercase mb-4 shadow-xs">
-        <span>QRIS STATIS RESMI</span>
+                        ctx.fillStyle = '#ffffff';
+                        ctx.textAlign = 'center';
+                        ctx.font = '800 32px system-ui, -apple-system, sans-serif';
+                        ctx.fillText('QRIS Pembayaran Lungsur.in', canvas.width / 2, 62);
+
+                        ctx.fillStyle = '#cbd5e1';
+                        ctx.font = '600 20px system-ui, -apple-system, sans-serif';
+                        ctx.fillText('Nominal Transfer: ' + this.formatRupiah(this.amount), canvas.width / 2, 102);
+
+                        const qrSize = 540;
+                        const qrX = (canvas.width - qrSize) / 2;
+                        const qrY = 176;
+
+                        ctx.strokeStyle = '#e2e8f0';
+                        ctx.lineWidth = 4;
+                        ctx.strokeRect(qrX - 16, qrY - 16, qrSize + 32, qrSize + 32);
+
+                        ctx.drawImage(img, qrX, qrY, qrSize, qrSize);
+
+                        ctx.fillStyle = '#334155';
+                        ctx.font = '700 22px system-ui, -apple-system, sans-serif';
+                        ctx.fillText('Lungsur.in Marketplace Mahasiswa Malang', canvas.width / 2, 790);
+
+                        ctx.fillStyle = '#64748b';
+                        ctx.font = '500 18px system-ui, -apple-system, sans-serif';
+                        ctx.fillText('Scan via QRIS Mobile Banking atau e-Wallet, lalu unggah bukti bayar.', canvas.width / 2, 830);
+
+                        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+                        if (blob) {
+                            const blobUrl = URL.createObjectURL(blob);
+                            this.triggerAnchorDownload(blobUrl, filename);
+                            setTimeout(() => URL.revokeObjectURL(blobUrl), 2500);
+                            this.downloadMessage = 'Gambar QRIS berhasil diunduh ke perangkat.';
+                        } else {
+                            this.triggerAnchorDownload(this.imageUrl, 'QRIS-Lungsurin-' + this.amount + '.jpg');
+                            this.downloadMessage = 'Gambar QRIS siap disimpan.';
+                        }
+                    } catch (err) {
+                        try {
+                            const res = await fetch(this.imageUrl);
+                            const blob = await res.blob();
+                            const fallbackUrl = URL.createObjectURL(blob);
+                            this.triggerAnchorDownload(fallbackUrl, 'QRIS-Lungsurin-' + this.amount + '.jpg');
+                            setTimeout(() => URL.revokeObjectURL(fallbackUrl), 2500);
+                            this.downloadMessage = 'Gambar QRIS berhasil diunduh.';
+                        } catch (fallbackErr) {
+                            this.downloadFailed = true;
+                            this.downloadMessage = 'Unduhan otomatis diblokir browser. Gunakan tombol "Buka Gambar" untuk menyimpan QRIS.';
+                        }
+                    } finally {
+                        this.downloading = false;
+                    }
+                }
+            };
+        };
+    </script>
+@endonce
+
+<div id="{{ $qrisUid }}"
+     class="bg-gradient-to-b from-slate-50 to-white border {{ $accentBorder }} rounded-3xl p-5 sm:p-6 text-center shadow-xs"
+     x-data="qrisBoxComponent({ amount: {{ (int) $amount }}, imageUrl: @js($qrisImageUrl) })">
+
+    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 text-white text-[11px] font-bold tracking-wide uppercase mb-4">
+        <span>QRIS Resmi Lungsur.in</span>
+        <span>&bull;</span>
+        <span>Semua e-Wallet &amp; Bank</span>
     </div>
 
-    <div class="w-56 mx-auto bg-white p-4 rounded-2xl border-2 border-slate-200 shadow-sm flex flex-col items-center">
-        <div class="w-full flex items-center justify-between border-b border-slate-100 pb-2 mb-3">
-            <span class="text-xs font-black tracking-tight text-slate-900">QRIS</span>
-            <span class="text-[10px] font-bold text-slate-600 uppercase tracking-wider">NMID: ID1024098271</span>
+    <div class="bg-white border-2 border-slate-200 rounded-2xl p-3.5 sm:p-4 max-w-[270px] mx-auto shadow-sm">
+        <div class="text-[11px] font-black text-slate-900 tracking-tight mb-2">
+            Lungsur.in Payment
         </div>
 
-        <div class="p-2 bg-white rounded-xl">
-            <svg x-ref="qrisSvg" id="{{ $qrisUid }}" class="w-36 h-36 text-slate-900" viewBox="0 0 100 100" fill="currentColor">
-                <rect x="0" y="0" width="100" height="100" fill="#ffffff"/>
-                <rect x="5" y="5" width="30" height="30" rx="3" fill="#0f172a"/>
-                <rect x="10" y="10" width="20" height="20" rx="1" fill="#ffffff"/>
-                <rect x="15" y="15" width="10" height="10" rx="1" fill="#0f172a"/>
-
-                <rect x="65" y="5" width="30" height="30" rx="3" fill="#0f172a"/>
-                <rect x="70" y="10" width="20" height="20" rx="1" fill="#ffffff"/>
-                <rect x="75" y="15" width="10" height="10" rx="1" fill="#0f172a"/>
-
-                <rect x="5" y="65" width="30" height="30" rx="3" fill="#0f172a"/>
-                <rect x="10" y="70" width="20" height="20" rx="1" fill="#ffffff"/>
-                <rect x="15" y="75" width="10" height="10" rx="1" fill="#0f172a"/>
-
-                <rect x="42" y="8" width="5" height="5" fill="#0f172a"/>
-                <rect x="52" y="8" width="5" height="5" fill="#0f172a"/>
-                <rect x="42" y="18" width="5" height="5" fill="#0f172a"/>
-                <rect x="47" y="25" width="5" height="5" fill="#0f172a"/>
-                <rect x="10" y="45" width="5" height="5" fill="#0f172a"/>
-                <rect x="22" y="45" width="5" height="5" fill="#0f172a"/>
-                <rect x="45" y="45" width="10" height="10" rx="2" fill="{{ $centerFill }}"/>
-                <rect x="60" y="45" width="5" height="5" fill="#0f172a"/>
-                <rect x="75" y="45" width="8" height="8" fill="#0f172a"/>
-                <rect x="88" y="45" width="5" height="5" fill="#0f172a"/>
-                <rect x="42" y="65" width="5" height="5" fill="#0f172a"/>
-                <rect x="52" y="65" width="5" height="5" fill="#0f172a"/>
-                <rect x="65" y="65" width="5" height="5" fill="#0f172a"/>
-                <rect x="78" y="65" width="5" height="5" fill="#0f172a"/>
-                <rect x="42" y="78" width="8" height="8" fill="#0f172a"/>
-                <rect x="58" y="78" width="5" height="5" fill="#0f172a"/>
-                <rect x="70" y="78" width="10" height="10" fill="#0f172a"/>
-                <rect x="88" y="78" width="5" height="5" fill="#0f172a"/>
-            </svg>
+        <div class="aspect-square w-full bg-white rounded-xl overflow-hidden border border-slate-100 flex items-center justify-center p-1">
+            <img x-ref="qrisImage"
+                 src="{{ $qrisImageUrl }}"
+                 alt="Kode QRIS Statis Resmi Lungsur.in untuk pembayaran Rp {{ number_format($amount, 0, ',', '.') }}"
+                 class="w-full h-full object-contain">
         </div>
 
-        <div class="mt-2 text-center">
-            <span class="text-[11px] text-slate-600 font-semibold block">Nominal Transfer Tepat:</span>
-            <span class="text-sm font-black text-slate-900 tracking-tight font-mono">Rp {{ number_format($amount, 0, ',', '.') }}</span>
+        <div class="mt-2.5 text-[11px] font-semibold text-slate-600">
+            NMID: ID1026000018881 &bull; Lungsur.in Malang
         </div>
     </div>
 
-    <div class="mt-4 flex flex-col items-center gap-2">
+    <div class="mt-4 space-y-1">
+        <div class="text-xs font-semibold text-slate-600">Nominal Pembayaran</div>
+        <div class="text-2xl font-black text-slate-900 tabular-nums">
+            Rp {{ number_format($amount, 0, ',', '.') }}
+        </div>
+    </div>
+
+    <div class="mt-4 flex flex-col sm:flex-row items-center justify-center gap-2.5">
         <button type="button"
-                @click="downloadQrisPng()"
-                class="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 text-xs font-bold shadow-2xs transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-            <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                @click="downloadQrisImage()"
+                :disabled="downloading"
+                class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-white text-xs font-bold shadow-xs transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 {{ $accentBtn }}"
+                :class="{ 'opacity-60 cursor-wait': downloading }">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/>
             </svg>
-            <span x-text="downloading ? 'Menyiapkan Gambar QRIS...' : 'Simpan Gambar QRIS ke Galeri HP'"></span>
+            <span x-text="downloading ? 'Menyiapkan Gambar...' : 'Unduh Gambar QRIS'">Unduh Gambar QRIS</span>
         </button>
-        <p class="text-[11px] text-slate-600 max-w-xs">
-            Buka dari HP? Simpan gambar QRIS di atas lalu pilih gambar dari galeri saat scan di M-Banking atau e-Wallet.
-        </p>
+
+        <a href="{{ $qrisImageUrl }}"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-xs font-bold shadow-xs transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+            </svg>
+            <span>Buka Gambar</span>
+        </a>
     </div>
 
-    <div class="mt-4 flex flex-wrap items-center justify-center gap-2 text-[11px] text-slate-700 font-semibold">
-        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-800">✓ GoPay</span>
-        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-800">✓ OVO</span>
-        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-800">✓ DANA</span>
-        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-800">✓ ShopeePay</span>
-        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-800">✓ Mobile Banking (BCA / Mandiri / BRI dll)</span>
-    </div>
+    <p x-show="downloadMessage"
+       x-cloak
+       x-text="downloadMessage"
+       :class="downloadFailed ? 'text-rose-700' : 'text-emerald-700'"
+       class="mt-2.5 text-xs font-semibold"></p>
+
+    <p class="mt-3 text-xs text-slate-600 leading-relaxed max-w-sm mx-auto">
+        Unduh gambar QRIS lalu pindai dari galeri aplikasi GoPay, OVO, DANA, ShopeePay, atau Mobile Banking. Setelah bayar, unggah bukti transfer di bawah ini.
+    </p>
 </div>

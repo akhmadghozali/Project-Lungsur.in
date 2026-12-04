@@ -476,8 +476,7 @@
                                                   rows="3"
                                                   required
                                                   maxlength="1000"
-                                                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100"
-                                                  placeholder="Masukkan alasan pemblokiran..."></textarea>
+                                                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100"></textarea>
                                     </div>
 
                                     <div>
@@ -525,8 +524,7 @@
                                                   rows="3"
                                                   required
                                                   maxlength="1000"
-                                                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100"
-                                                  placeholder="Masukkan alasan pemblokiran..."></textarea>
+                                                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100"></textarea>
                                     </div>
 
                                     <button type="submit"

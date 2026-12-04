@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\PendingAccountCleanupService;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -46,11 +47,24 @@ class EnsureAccountIsVerified
 
         // Blokir jika akun berstatus pending verifikasi berkas KTM
         if ($user->verification_status === 'pending') {
+            $isExpired = PendingAccountCleanupService::isExpiredPending($user);
+            $email = $user->email;
+
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect()->route('login')->with('warning', 'Akun Anda sedang dalam proses verifikasi berkas KTM oleh administrator. Mohon tunggu maksimal 1x24 jam.');
+            if ($isExpired) {
+                PendingAccountCleanupService::purgeExpiredUser($user);
+
+                return redirect()->route('register')
+                    ->withInput(['mode' => 'register', 'email' => $email])
+                    ->with('error', 'Pengajuan akun Anda melewati batas waktu verifikasi 1x24 jam dan telah dihapus otomatis. Perintah daftar ulang telah dikirimkan ke email Anda.');
+            }
+
+            return redirect()->route('login')
+                ->withInput(['mode' => 'login', 'email' => $email])
+                ->with('warning', 'Akun Anda sedang dalam proses verifikasi berkas KTM oleh administrator. Mohon tunggu maksimal 1x24 jam.');
         }
 
         // Blokir jika verifikasi KTM ditolak

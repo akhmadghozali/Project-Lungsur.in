@@ -38,8 +38,7 @@
                            name="q"
                            value="{{ $search ?? '' }}"
                            aria-label="Cari nama, NIM, atau email mahasiswa"
-                           placeholder="Cari nama, NIM, atau email mahasiswa..."
-                           class="w-full min-h-[44px] rounded-full bg-slate-100 pl-10 pr-10 py-2 text-base sm:text-sm text-slate-900 placeholder-slate-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 border border-transparent focus:border-blue-500 transition">
+                           class="w-full min-h-[44px] rounded-full bg-slate-100 pl-10 pr-10 py-2 text-base sm:text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 border border-transparent focus:border-blue-500 transition">
                     @if (!empty($search))
                         <a href="{{ route('admin.verifications.index') }}"
                            class="absolute right-3.5 text-slate-500 hover:text-slate-800 text-xs font-bold"
@@ -383,8 +382,7 @@
                 <label for="rejection_reason" class="mb-1 block text-sm font-bold text-slate-800">Alasan penolakan</label>
                 <textarea id="rejection_reason" name="rejection_reason" rows="3" required maxlength="255"
                           x-model="reason"
-                          class="mb-4 w-full rounded-xl border border-slate-300 p-3 text-base sm:text-sm text-slate-900"
-                          placeholder="Tulis alasan atau pilih salah satu di atas"></textarea>
+                          class="mb-4 w-full rounded-xl border border-slate-300 p-3 text-base sm:text-sm text-slate-900"></textarea>
 
                 <div class="flex justify-end gap-2">
                     <button type="button" @click="rejectOpen = false"

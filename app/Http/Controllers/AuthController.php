@@ -6,11 +6,13 @@ use App\Models\User;
 use App\Models\CampusDomain;
 use App\Mail\OtpVerificationMail;
 use App\Mail\PasswordResetOtpMail;
+use App\Services\PendingAccountCleanupService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -50,7 +52,7 @@ class AuthController extends Controller
     }
 
     /**
-     * Proses autentikasi masuk (Login) dengan verifikasi status akun.
+     * Proses autentikasi masuk (Login) dengan anti-spam & verifikasi status akun.
      */
     public function login(Request $request)
     {
@@ -59,24 +61,89 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ], [
             'email.required' => 'Alamat email wajib diisi.',
-            'email.email' => 'Format email tidak valid.',
+            'email.email' => 'Format alamat email tidak valid.',
             'password.required' => 'Kata sandi wajib diisi.',
         ]);
+
+        $email = strtolower(trim($credentials['email']));
+        $credentials['email'] = $email;
+
+        $throttleKey = 'login:' . Str::transliterate($email . '|' . $request->ip());
+        $ipThrottleKey = 'login-ip:' . $request->ip();
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 5) || RateLimiter::tooManyAttempts($ipThrottleKey, 15)) {
+            $seconds = max(
+                RateLimiter::availableIn($throttleKey),
+                RateLimiter::availableIn($ipThrottleKey),
+                1
+            );
+            $limitMsg = "Terlalu banyak percobaan masuk. Demi keamanan akun, tunggu {$seconds} detik sebelum mencoba kembali.";
+
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'status' => 'too_many_attempts',
+                    'message' => $limitMsg,
+                    'retry_after' => $seconds,
+                ], 429);
+            }
+
+            return redirect()->route('login')
+                ->withInput(['mode' => 'login', 'email' => $email])
+                ->withErrors(['email' => $limitMsg]);
+        }
+
+        // Cek apakah akun masih pending > 24 jam sebelum mencoba login
+        $existingUser = User::where('email', $email)->first();
+
+        if ($existingUser && PendingAccountCleanupService::isExpiredPending($existingUser)) {
+            PendingAccountCleanupService::purgeExpiredUser($existingUser);
+            $expiredMsg = "Masa verifikasi KTM akun {$email} telah melewati 1x24 jam dan akun dihapus otomatis. Perintah daftar ulang telah dikirim ke email Anda.";
+
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'status' => 'pending_expired',
+                    'message' => $expiredMsg,
+                    'redirect' => route('register'),
+                ], 403);
+            }
+
+            return redirect()->route('register')
+                ->withInput(['mode' => 'register', 'email' => $email])
+                ->with('error', $expiredMsg);
+        }
 
         $remember = $request->boolean('remember');
 
         if (!Auth::attempt($credentials, $remember)) {
+            RateLimiter::hit($throttleKey, 60);
+            RateLimiter::hit($ipThrottleKey, 60);
+
+            if (! $existingUser) {
+                $failField = 'email';
+                $failMsg = 'Alamat email tersebut belum terdaftar di Lungsur.in. Silakan periksa kembali atau buat akun baru.';
+            } else {
+                $remaining = max(0, 5 - RateLimiter::attempts($throttleKey));
+                $failField = 'password';
+                $failMsg = $remaining > 0
+                    ? "Kata sandi yang Anda masukkan salah. Sisa percobaan sebelum pembatasan: {$remaining} kali."
+                    : 'Kata sandi salah dan batas percobaan tercapai. Silakan tunggu 60 detik sebelum mencoba lagi.';
+            }
+
             if ($request->wantsJson()) {
                 return response()->json([
                     'status' => 'error',
-                    'message' => 'Email atau kata sandi yang Anda masukkan tidak sesuai.',
+                    'message' => $failMsg,
+                    'errors' => [$failField => [$failMsg]],
                 ], 401);
             }
 
-            throw ValidationException::withMessages([
-                'email' => 'Email atau kata sandi yang Anda masukkan tidak sesuai.',
-            ]);
+            return redirect()->route('login')
+                ->withInput(['mode' => 'login', 'email' => $email])
+                ->withErrors([$failField => $failMsg]);
         }
+
+        RateLimiter::clear($throttleKey);
+        RateLimiter::clear($ipThrottleKey);
 
         $user = Auth::user();
 
@@ -109,7 +176,9 @@ class AuthController extends Controller
                 ], 403);
             }
 
-            return back()->with('error', $errorMsg);
+            return redirect()->route('login')
+                ->withInput(['mode' => 'login', 'email' => $email])
+                ->with('error', $errorMsg);
         }
 
         // 2. Cek apakah pendaftar email umum masih menunggu verifikasi KTM oleh admin
@@ -127,7 +196,9 @@ class AuthController extends Controller
                 ], 403);
             }
 
-            return back()->with('warning', $pendingMsg);
+            return redirect()->route('login')
+                ->withInput(['mode' => 'login', 'email' => $email])
+                ->with('warning', $pendingMsg);
         }
 
         // 3. Cek apakah verifikasi KTM ditolak oleh admin
@@ -147,7 +218,9 @@ class AuthController extends Controller
                 ], 403);
             }
 
-            return back()->with('error', $rejectedMsg);
+            return redirect()->route('login')
+                ->withInput(['mode' => 'login', 'email' => $email])
+                ->with('error', $rejectedMsg);
         }
 
         // Akun aktif
@@ -847,7 +920,7 @@ class AuthController extends Controller
 
         if (!$user) {
             return back()->with('error', 'Alamat email tidak terdaftar di sistem Lungsur.in.')
-                ->withInput();
+                ->withInput(['mode' => 'forgot_password', 'email' => $email]);
         }
 
         $cacheKey = 'pwd_reset_otp_' . md5($email);
@@ -920,7 +993,7 @@ class AuthController extends Controller
 
         if (!$user) {
             return back()->with('error', 'Akun dengan email ini tidak ditemukan.')
-                ->withInput();
+                ->withInput(['mode' => 'reset_password', 'email' => $email]);
         }
 
         $cacheKey = 'pwd_reset_otp_' . md5($email);
@@ -943,7 +1016,7 @@ class AuthController extends Controller
             $sisa = 5 - $cached['attempts'];
             return back()->with('error', "Kode OTP yang Anda masukkan salah. Sisa kesempatan mencoba: {$sisa} kali.")
                 ->with('reset_email', $email)
-                ->withInput();
+                ->withInput(['mode' => 'reset_password', 'email' => $email]);
         }
 
         // OTP Valid! Perbarui password dan remember token

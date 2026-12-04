@@ -218,8 +218,8 @@ class IklanController extends Controller
             );
         }
 
-        // Mengambil data iklan beserta relasi kategori, gambar, dan user penjualnya
-        $listing = Listing::with(['category', 'images', 'user'])->findOrFail($id);
+        // Mengambil data iklan beserta relasi kategori, gambar, user penjual, dan lelangnya
+        $listing = Listing::with(['category', 'images', 'user', 'auction'])->findOrFail($id);
 
         // Memeriksa status akun penjual
         if ($listing->user) {
@@ -234,6 +234,23 @@ class IklanController extends Controller
                 if (!$isTransactionBuyer) {
                     abort(404);
                 }
+            }
+        }
+
+        // Iklan yang diarsipkan, sudah terjual, atau lelangnya sudah ditutup tidak aktif lagi untuk umum
+        $isClosedAuction = $listing->auction && $listing->auction->status === 'closed';
+        $isArchivedOrDone = in_array($listing->status, ['archived', 'sold', 'booked'], true) || $isClosedAuction;
+
+        if ($isArchivedOrDone) {
+            $userId = (int) Auth::id();
+            $isOwner = $userId === (int) $listing->user_id;
+            $isAdmin = Auth::user()->role === 'admin';
+            $isBuyer = $listing->buyer_id && $userId === (int) $listing->buyer_id;
+            $isAuctionWinner = $listing->auction && $listing->auction->winner_id && $userId === (int) $listing->auction->winner_id;
+
+            if (! $isOwner && ! $isAdmin && ! $isBuyer && ! $isAuctionWinner) {
+                return redirect()->route('listings.index')
+                    ->with('info', 'Iklan ini telah ditutup atau diarsipkan sehingga tidak lagi aktif di katalog.');
             }
         }
 

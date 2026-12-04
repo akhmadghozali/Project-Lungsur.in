@@ -334,8 +334,7 @@
                               id="rejection_note" 
                               rows="3" 
                               required 
-                              placeholder="Contoh: Bukti pembayaran QRIS buram/tidak terbaca, nominal kurang dari Rp 5.000, atau transaksi belum tercatat..." 
-                              class="w-full rounded-xl border border-slate-300 p-3 text-base sm:text-xs text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-rose-500 bg-white"></textarea>
+                              class="w-full rounded-xl border border-slate-300 p-3 text-base sm:text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500 bg-white"></textarea>
                 </div>
 
                 <div class="flex items-center justify-end gap-2 pt-2">

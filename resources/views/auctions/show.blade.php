@@ -59,14 +59,40 @@
         $quickPreset1 = $minimumBid;
         $quickPreset2 = $bidCap > 0 ? min($minimumBid + $inc, (int) $bidCap) : ($minimumBid + $inc);
         $quickPreset3 = $bidCap > 0 ? (int) $bidCap : ($minimumBid + ($inc * 2));
+
+        $galleryUrls = $listing
+            ? $listing->images
+                ->sortByDesc('is_primary')
+                ->values()
+                ->map(function ($img) {
+                    $u = $img->image_url;
+                    return \Illuminate\Support\Str::startsWith($u, ['http://', 'https://'])
+                        ? $u
+                        : asset('storage/' . ltrim($u, '/'));
+                })
+                ->values()
+                ->all()
+            : [];
+        $conditionLabel = $listing?->condition_checklist['kondisi'] ?? null;
     @endphp
 
     <div
         id="auction-detail"
         class="space-y-5 sm:space-y-6 pb-20 sm:pb-0"
         data-auction-active="{{ $canBid ? 'true' : 'false' }}"
+        data-auction-status="{{ $auction->status }}"
         data-remaining-seconds="{{ $remaining }}"
         data-expire-url="{{ route('auctions.expire', $auction->id) }}"
+        data-status-url="{{ route('auctions.status', $auction->id) }}"
+        data-chat-url="{{ route('chat.index', ['listing_id' => $auction->listing_id]) }}"
+        data-bid-increment="{{ $inc }}"
+        data-bid-cap="{{ (int) $bidCap }}"
+        data-current-user-id="{{ auth()->id() ?? '' }}"
+        data-is-owner="{{ $isOwner ? 'true' : 'false' }}"
+        data-is-admin="{{ $isAdmin ? 'true' : 'false' }}"
+        data-is-verified="{{ $isVerified ? 'true' : 'false' }}"
+        data-is-seller="{{ $isSeller ? 'true' : 'false' }}"
+        data-switch-mode-url="{{ route('user.switch_mode') }}"
     >
         <a
             href="{{ route('auctions.index') }}"
@@ -97,19 +123,35 @@
 
         <div class="grid grid-cols-1 items-start gap-5 sm:gap-6 lg:grid-cols-5">
 
-            <section class="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-xs lg:col-span-3">
-                <div class="relative h-60 overflow-hidden bg-slate-100 sm:h-72 lg:h-80">
-                    @if ($listing?->photo_url)
+            <section class="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-xs lg:col-span-3"
+                     x-data="{
+                         photos: {{ \Illuminate\Support\Js::from($galleryUrls) }},
+                         activeIdx: 0,
+                         zoomOpen: false,
+                         prev() {
+                             if (this.photos.length <= 1) return;
+                             this.activeIdx = (this.activeIdx - 1 + this.photos.length) % this.photos.length;
+                         },
+                         next() {
+                             if (this.photos.length <= 1) return;
+                             this.activeIdx = (this.activeIdx + 1) % this.photos.length;
+                         }
+                     }"
+                     @keydown.escape.window="zoomOpen = false">
+                <div class="relative h-64 overflow-hidden bg-slate-100 sm:h-80 lg:h-96">
+                    <template x-if="photos.length > 0">
                         <img
-                            src="{{ $listing->photo_url }}"
-                            alt="{{ $listing->title }}"
-                            class="h-full w-full object-cover"
+                            :src="photos[activeIdx]"
+                            alt="{{ $listing?->title ?? 'Foto barang lelang' }}"
+                            @click="zoomOpen = true"
+                            class="h-full w-full object-contain bg-slate-100 cursor-zoom-in transition duration-200"
                         >
-                    @else
+                    </template>
+                    <template x-if="photos.length === 0">
                         <div class="flex h-full w-full items-center justify-center text-sm font-medium text-slate-500">
                             Belum ada foto barang
                         </div>
-                    @endif
+                    </template>
 
                     <span
                         id="auction-status-badge"
@@ -117,6 +159,75 @@
                     >
                         {{ $isPendingVerification ? 'Menunggu Verifikasi Admin' : ($isClosed ? 'Lelang Ditutup' : ($isNotStarted ? 'Belum Dimulai' : 'Sedang Berlangsung')) }}
                     </span>
+
+                    <template x-if="photos.length > 0">
+                        <div class="absolute right-4 top-4 flex items-center gap-2">
+                            <span x-show="photos.length > 1"
+                                  class="rounded-full bg-slate-900/80 px-2.5 py-1 text-[11px] font-bold text-white tabular-nums"
+                                  x-text="(activeIdx + 1) + ' / ' + photos.length"></span>
+                            <button type="button"
+                                    @click="zoomOpen = true"
+                                    aria-label="Perbesar foto barang"
+                                    class="w-11 h-11 rounded-full bg-white/95 border border-slate-200 text-slate-700 hover:text-blue-600 shadow-xs flex items-center justify-center transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16zm0-11v6m-3-3h6"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </template>
+
+                    <template x-if="photos.length > 1">
+                        <div>
+                            <button type="button"
+                                    @click="prev()"
+                                    aria-label="Foto sebelumnya"
+                                    class="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/90 hover:bg-white border border-slate-200 text-slate-800 shadow-sm flex items-center justify-center transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7"/>
+                                </svg>
+                            </button>
+                            <button type="button"
+                                    @click="next()"
+                                    aria-label="Foto berikutnya"
+                                    class="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/90 hover:bg-white border border-slate-200 text-slate-800 shadow-sm flex items-center justify-center transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </template>
+                </div>
+
+                <template x-if="photos.length > 1">
+                    <div class="flex items-center gap-2.5 overflow-x-auto px-4 py-3 bg-slate-50/70 border-t border-slate-100">
+                        <template x-for="(photoUrl, idx) in photos" :key="idx">
+                            <button type="button"
+                                    @click="activeIdx = idx"
+                                    :aria-label="'Lihat foto ke-' + (idx + 1)"
+                                    :class="activeIdx === idx ? 'ring-2 ring-blue-600 border-blue-600 opacity-100' : 'border-slate-200 opacity-75 hover:opacity-100'"
+                                    class="h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 bg-white transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+                                <img :src="photoUrl" alt="Thumbnail foto barang" class="h-full w-full object-cover">
+                            </button>
+                        </template>
+                    </div>
+                </template>
+
+                <div x-show="zoomOpen"
+                     x-cloak
+                     role="dialog"
+                     aria-modal="true"
+                     aria-label="Pratinjau foto barang"
+                     @click.self="zoomOpen = false"
+                     class="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/90 p-4 backdrop-blur-xs">
+                    <button type="button"
+                            @click="zoomOpen = false"
+                            aria-label="Tutup pratinjau foto"
+                            class="absolute right-4 top-4 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                    <img :src="photos[activeIdx]" alt="{{ $listing?->title ?? 'Foto diperbesar' }}" class="max-h-[86dvh] max-w-full rounded-2xl object-contain shadow-2xl">
                 </div>
 
                 <div class="space-y-4 p-5 sm:p-7">
@@ -124,6 +235,12 @@
                         <span class="rounded-lg bg-blue-50 border border-blue-100 px-2.5 py-1 text-xs font-bold text-blue-700">
                             {{ $listing?->category?->name ?? 'Perlengkapan Kos' }}
                         </span>
+
+                        @if ($conditionLabel)
+                            <span class="rounded-lg bg-emerald-50 border border-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-800">
+                                Kondisi: {{ $conditionLabel }}
+                            </span>
+                        @endif
 
                         <span class="text-xs font-medium text-slate-600">
                             Dipublikasikan {{ $auction->created_at?->format('d M Y') }}
@@ -167,7 +284,7 @@
                     @if ($listing?->addresses)
                         <div class="border-t border-slate-100 pt-4">
                             <p class="text-xs font-semibold text-slate-600">
-                                Titik COD / Area Kampus
+                                Area Kampus / Lokasi Barang
                             </p>
 
                             <p class="mt-1 text-sm font-bold text-slate-900">
@@ -280,7 +397,7 @@
 
                                 @if ($canContactSeller)
                                     <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-center text-xs font-semibold text-emerald-800">
-                                        Selamat! Kamu adalah pemenang lelang ini. Silakan hubungi penjual untuk berkoordinasi COD.
+                                        Selamat! Kamu adalah pemenang lelang ini. Hubungi penjual melalui Ruang Obrolan untuk koordinasi transaksi.
                                     </div>
                                     <a
                                         href="{{ route('chat.index', ['listing_id' => $auction->listing_id]) }}"
@@ -365,35 +482,53 @@
                     </div>
 
                     <p class="mt-3 text-center text-[11px] leading-relaxed text-slate-600">
-                        Pembayaran barang hasil lelang dilakukan langsung antara pemenang dan penjual saat serah terima (COD).
+                        Setelah lelang ditutup, hanya pemenang lelang yang dapat menghubungi penjual melalui Ruang Obrolan.
                     </p>
                 </section>
 
                 <section class="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-xs sm:p-6">
                     <div class="flex items-center justify-between gap-3">
-                        <h2 class="text-base font-black text-slate-900">
-                            Riwayat Penawaran
-                        </h2>
+                        <div>
+                            <h2 class="text-base font-black text-slate-900">
+                                Leaderboard Penawaran
+                            </h2>
+                            <p class="text-[11px] font-medium text-slate-600 mt-0.5">
+                                Diperbarui otomatis setiap beberapa detik
+                            </p>
+                        </div>
 
-                        <span class="rounded-lg bg-blue-50 border border-blue-100 px-2.5 py-1 text-xs font-bold text-blue-700">
-                            {{ $auction->bids->count() }}
+                        <span id="bid-history-count" class="rounded-lg bg-blue-50 border border-blue-100 px-2.5 py-1 text-xs font-bold text-blue-700 tabular-nums">
+                            {{ $auction->bids->count() }} penawaran
                         </span>
                     </div>
 
-                    <div id="bid-history" class="mt-4 space-y-3">
-                        @forelse ($auction->bids as $bid)
-                            <div class="bid-history-item flex items-center justify-between gap-3 border-b border-slate-100 pb-3 last:border-0 last:pb-0">
-                                <div class="min-w-0">
-                                    <p class="truncate text-sm font-bold text-slate-900">
-                                        {{ $bid->user?->name ?? 'Mahasiswa' }}
-                                    </p>
+                    <div id="bid-history" class="mt-4 space-y-2.5">
+                        @forelse ($auction->bids as $rankIndex => $bid)
+                            @php $isLeaderRow = $rankIndex === 0; @endphp
+                            <div class="bid-history-item flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 border {{ $isLeaderRow ? 'border-emerald-200 bg-emerald-50/70' : 'border-slate-100 bg-slate-50/40' }}">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <span class="w-7 h-7 rounded-lg text-xs font-black flex items-center justify-center shrink-0 {{ $isLeaderRow ? 'bg-emerald-700 text-white' : 'bg-slate-200 text-slate-700' }}">
+                                        #{{ $rankIndex + 1 }}
+                                    </span>
+                                    <div class="min-w-0">
+                                        <div class="flex items-center gap-1.5">
+                                            <p class="truncate text-sm font-bold text-slate-900">
+                                                {{ $bid->user?->name ?? 'Mahasiswa' }}
+                                            </p>
+                                            @if ($isLeaderRow)
+                                                <span class="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-extrabold text-emerald-800 shrink-0">
+                                                    {{ $isClosed ? 'Pemenang' : 'Memimpin' }}
+                                                </span>
+                                            @endif
+                                        </div>
 
-                                    <p class="mt-0.5 text-[11px] font-medium text-slate-600">
-                                        {{ $bid->created_at?->format('d M Y, H:i') }}
-                                    </p>
+                                        <p class="mt-0.5 text-[11px] font-medium text-slate-600">
+                                            {{ $bid->created_at?->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB
+                                        </p>
+                                    </div>
                                 </div>
 
-                                <p class="shrink-0 text-sm font-black text-blue-700">
+                                <p class="shrink-0 text-sm font-black {{ $isLeaderRow ? 'text-emerald-800' : 'text-blue-700' }} tabular-nums">
                                     Rp {{ number_format($bid->bid_amount, 0, ',', '.') }}
                                 </p>
                             </div>
@@ -608,7 +743,19 @@
 
             let timerStartedAt = performance.now();
             let timerInterval = null;
+            let leaderboardInterval = null;
             let expirationRequestSent = false;
+
+            const currentUserId = root.dataset.currentUserId ? Number(root.dataset.currentUserId) : null;
+            const statusUrl = root.dataset.statusUrl;
+            const chatUrl = root.dataset.chatUrl;
+            const bidIncrement = Math.max(1000, Number(root.dataset.bidIncrement || 10000));
+            const bidCap = Math.max(0, Number(root.dataset.bidCap || 0));
+            const isOwner = root.dataset.isOwner === 'true';
+            const isAdmin = root.dataset.isAdmin === 'true';
+            const isVerified = root.dataset.isVerified === 'true';
+            const isSeller = root.dataset.isSeller === 'true';
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
 
             const modal = document.getElementById('bid-modal');
             const openButton = document.getElementById('open-bid-modal');
@@ -618,6 +765,90 @@
             const submitButton = document.getElementById('submit-bid-button');
             const errorBox = document.getElementById('bid-form-error');
             const feedback = document.getElementById('bid-feedback');
+
+            const formatRupiah = (amount) => 'Rp ' + Number(amount || 0).toLocaleString('id-ID');
+
+            const renderLeaderboard = (bids, isClosedState) => {
+                const history = document.getElementById('bid-history');
+                if (!history) return;
+
+                const total = Array.isArray(bids) ? bids.length : 0;
+                const countEl = document.getElementById('bid-count');
+                const headerCountEl = document.getElementById('bid-history-count');
+                if (countEl) countEl.textContent = total + ' penawaran';
+                if (headerCountEl) headerCountEl.textContent = total + ' penawaran';
+
+                history.innerHTML = '';
+
+                if (total === 0) {
+                    const empty = document.createElement('p');
+                    empty.id = 'no-bids-message';
+                    empty.className = 'rounded-xl bg-slate-50 border border-slate-100 px-3 py-5 text-center text-xs sm:text-sm font-medium text-slate-600';
+                    empty.textContent = 'Belum ada penawaran. Jadilah penawar pertama!';
+                    history.appendChild(empty);
+                    return;
+                }
+
+                bids.forEach((bid, index) => {
+                    const isLeader = index === 0;
+                    const row = document.createElement('div');
+                    row.className = 'bid-history-item flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 border ' + (isLeader ? 'border-emerald-200 bg-emerald-50/70' : 'border-slate-100 bg-slate-50/40');
+
+                    const leftWrap = document.createElement('div');
+                    leftWrap.className = 'flex items-center gap-2.5 min-w-0';
+
+                    const rankBadge = document.createElement('span');
+                    rankBadge.className = 'w-7 h-7 rounded-lg text-xs font-black flex items-center justify-center shrink-0 ' + (isLeader ? 'bg-emerald-700 text-white' : 'bg-slate-200 text-slate-700');
+                    rankBadge.textContent = '#' + (index + 1);
+
+                    const info = document.createElement('div');
+                    info.className = 'min-w-0';
+
+                    const nameRow = document.createElement('div');
+                    nameRow.className = 'flex items-center gap-1.5';
+
+                    const nameEl = document.createElement('p');
+                    nameEl.className = 'truncate text-sm font-bold text-slate-900';
+                    nameEl.textContent = bid.bidder?.name || 'Mahasiswa';
+                    nameRow.appendChild(nameEl);
+
+                    if (isLeader) {
+                        const tag = document.createElement('span');
+                        tag.className = 'rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-extrabold text-emerald-800 shrink-0';
+                        tag.textContent = isClosedState ? 'Pemenang' : 'Memimpin';
+                        nameRow.appendChild(tag);
+                    }
+
+                    const dateEl = document.createElement('p');
+                    dateEl.className = 'mt-0.5 text-[11px] font-medium text-slate-600';
+                    dateEl.textContent = bid.formatted_time ? (bid.formatted_time + ' WIB') : 'Baru saja';
+
+                    info.append(nameRow, dateEl);
+                    leftWrap.append(rankBadge, info);
+
+                    const amountEl = document.createElement('p');
+                    amountEl.className = 'shrink-0 text-sm font-black tabular-nums ' + (isLeader ? 'text-emerald-800' : 'text-blue-700');
+                    amountEl.textContent = formatRupiah(bid.bid_amount);
+
+                    row.append(leftWrap, amountEl);
+                    history.appendChild(row);
+                });
+            };
+
+            const updateQuickBids = (minNextBid) => {
+                const p1 = Number(minNextBid || 0);
+                const p2 = bidCap > 0 ? Math.min(p1 + bidIncrement, bidCap) : (p1 + bidIncrement);
+                const p3 = bidCap > 0 ? bidCap : (p1 + bidIncrement * 2);
+                const presets = [p1, p2, p3];
+                const buttons = document.querySelectorAll('.js-quick-bid');
+                buttons.forEach((btn, idx) => {
+                    if (presets[idx] !== undefined) {
+                        btn.dataset.quickBid = String(presets[idx]);
+                        const labelEl = btn.querySelector('.js-quick-bid-label');
+                        if (labelEl) labelEl.textContent = formatRupiah(presets[idx]);
+                    }
+                });
+            };
 
             const closeModal = () => {
                 if (!modal) return;
@@ -660,7 +891,7 @@
                     : 'rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-800';
             };
 
-            const closeAuctionUI = () => {
+            const closeAuctionUI = (winnerId = null) => {
                 root.dataset.auctionActive = 'false';
 
                 const badge = document.getElementById('auction-status-badge');
@@ -681,21 +912,114 @@
                     node.textContent = '00';
                 });
 
+                const isWinner = Boolean(currentUserId && winnerId && Number(winnerId) === currentUserId);
                 const actionArea = document.getElementById('bid-action-area');
 
                 if (actionArea) {
-                    actionArea.innerHTML =
-                        '<div class="rounded-xl bg-slate-100 border border-slate-200 px-4 py-3 text-center text-sm font-bold text-slate-700">Lelang Ditutup</div>';
+                    if (isWinner && chatUrl) {
+                        actionArea.innerHTML =
+                            '<div class="space-y-3">' +
+                            '<div class="rounded-xl bg-slate-100 border border-slate-200 px-4 py-3 text-center text-sm font-bold text-slate-700">Lelang Ditutup</div>' +
+                            '<div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-center text-xs font-semibold text-emerald-800">Selamat! Kamu adalah pemenang lelang ini. Hubungi penjual melalui Ruang Obrolan untuk koordinasi transaksi.</div>' +
+                            '<a href="' + chatUrl + '" class="min-h-[48px] flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3.5 text-sm font-bold text-white transition hover:bg-blue-700 shadow-md shadow-blue-500/20">Hubungi Penjual &rarr;</a>' +
+                            '</div>';
+                    } else {
+                        actionArea.innerHTML =
+                            '<div class="rounded-xl bg-slate-100 border border-slate-200 px-4 py-3 text-center text-sm font-bold text-slate-700">Lelang Ditutup</div>';
+                    }
                 }
 
                 const mobileStickyAction = document.getElementById('mobile-sticky-action');
                 if (mobileStickyAction) {
-                    mobileStickyAction.innerHTML =
-                        '<span class="shrink-0 px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-bold text-xs">Lelang Ditutup</span>';
+                    if (isWinner && chatUrl) {
+                        mobileStickyAction.innerHTML =
+                            '<a href="' + chatUrl + '" class="shrink-0 min-h-[44px] px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs inline-flex items-center justify-center shadow-sm transition">Hubungi Penjual</a>';
+                    } else {
+                        mobileStickyAction.innerHTML =
+                            '<span class="shrink-0 px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-bold text-xs">Lelang Ditutup</span>';
+                    }
                 }
 
                 closeModal();
             };
+
+            const syncAuctionState = async () => {
+                if (!statusUrl) return;
+                try {
+                    const response = await fetch(statusUrl, {
+                        headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                    });
+                    if (!response.ok) return;
+                    const payload = await response.json();
+                    if (payload.status !== 'success' || !payload.data) return;
+                    const data = payload.data;
+
+                    const formattedCurrent = formatRupiah(data.current_price);
+                    const curEl = document.getElementById('current-price');
+                    if (curEl) curEl.textContent = formattedCurrent;
+                    const mobEl = document.getElementById('mobile-sticky-price');
+                    if (mobEl) mobEl.textContent = formattedCurrent;
+
+                    const minLabel = document.getElementById('minimum-bid-label');
+                    if (minLabel) minLabel.textContent = formatRupiah(data.min_next_bid);
+                    if (input && Number(input.min || 0) !== Number(data.min_next_bid)) {
+                        input.min = data.min_next_bid;
+                        if (Number(input.value || 0) < Number(data.min_next_bid)) {
+                            input.value = data.min_next_bid;
+                        }
+                    }
+                    updateQuickBids(data.min_next_bid);
+
+                    const isClosedNow = Boolean(data.is_closed || data.status !== 'active');
+                    renderLeaderboard(data.bid_history || [], isClosedNow);
+
+                    if (data.time_remaining_seconds !== undefined && !isClosedNow) {
+                        remainingSeconds = Math.max(0, Number(data.time_remaining_seconds));
+                        timerStartedAt = performance.now();
+                    }
+
+                    if (isClosedNow) {
+                        if (timerInterval) window.clearInterval(timerInterval);
+                        if (leaderboardInterval) window.clearInterval(leaderboardInterval);
+                        closeAuctionUI(data.winner_id || data.winner?.id || null);
+                        return;
+                    }
+
+                    const leaderId = data.leader?.id ? Number(data.leader.id) : null;
+                    if (currentUserId && !isOwner && !isAdmin && isVerified && !isSeller && root.dataset.auctionActive === 'true') {
+                        const actionArea = document.getElementById('bid-action-area');
+                        const mobileStickyAction = document.getElementById('mobile-sticky-action');
+                        if (leaderId === currentUserId) {
+                            if (actionArea && !actionArea.textContent.includes('penawar tertinggi')) {
+                                actionArea.innerHTML =
+                                    '<div class="rounded-xl bg-blue-50 border border-blue-200 px-4 py-3 text-center text-sm font-semibold text-blue-800">Kamu sedang menjadi penawar tertinggi. Tunggu penawaran peserta lain.</div>';
+                            }
+                            if (mobileStickyAction) {
+                                mobileStickyAction.innerHTML =
+                                    '<span class="shrink-0 px-3 py-2 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 font-bold text-xs">Penawar Tertinggi</span>';
+                            }
+                        } else if (actionArea && !document.getElementById('open-bid-modal')) {
+                            actionArea.innerHTML =
+                                '<button id="open-bid-modal" type="button" class="w-full min-h-[48px] rounded-xl bg-blue-600 px-4 py-3.5 text-sm font-bold text-white shadow-md shadow-blue-500/20 transition hover:bg-blue-700 cursor-pointer">Tawar Sekarang</button>';
+                            document.getElementById('open-bid-modal')?.addEventListener('click', openModal);
+                            if (mobileStickyAction) {
+                                mobileStickyAction.innerHTML =
+                                    '<button type="button" id="open-bid-modal-mobile" class="shrink-0 min-h-[44px] px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs inline-flex items-center justify-center shadow-sm transition cursor-pointer">Tawar Sekarang</button>';
+                                document.getElementById('open-bid-modal-mobile')?.addEventListener('click', openModal);
+                            }
+                        }
+                    }
+                } catch (_) {}
+            };
+
+            if (root.dataset.auctionActive === 'true') {
+                leaderboardInterval = window.setInterval(() => {
+                    if (!document.hidden) syncAuctionState();
+                }, 3000);
+                document.addEventListener('visibilitychange', () => {
+                    if (!document.hidden) syncAuctionState();
+                });
+            }
 
             const notifyServerExpired = async () => {
                 if (expirationRequestSent) return;
@@ -760,7 +1084,7 @@
 
                 if (remaining <= 0) {
                     closeAuctionUI();
-                    notifyServerExpired();
+                    notifyServerExpired().then(() => syncAuctionState());
 
                     if (timerInterval) {
                         window.clearInterval(timerInterval);
@@ -873,50 +1197,12 @@
                             }
                         }
 
-                        const history = document.getElementById('bid-history');
-
-                        document.getElementById('no-bids-message')?.remove();
-
-                        const item = document.createElement('div');
-                        item.className =
-                            'bid-history-item flex items-center justify-between gap-3 border-b border-slate-100 pb-3';
-
-                        const left = document.createElement('div');
-                        left.className = 'min-w-0';
-
-                        const name = document.createElement('p');
-                        name.className =
-                            'truncate text-sm font-bold text-slate-900';
-                        name.textContent = result.bidder?.name || 'Mahasiswa';
-
-                        const date = document.createElement('p');
-                        date.className = 'mt-0.5 text-[11px] font-medium text-slate-600';
-                        date.textContent = 'Baru saja';
-
-                        left.append(name, date);
-
-                        const amount = document.createElement('p');
-                        amount.className =
-                            'shrink-0 text-sm font-black text-blue-700';
-                        amount.textContent =
-                            'Rp ' + Number(result.bid_amount)
-                                .toLocaleString('id-ID');
-
-                        item.append(left, amount);
-                        history.prepend(item);
-
-                        const total = history.querySelectorAll(
-                            '.bid-history-item'
-                        ).length;
-
-                        document.getElementById('bid-count').textContent =
-                            total + ' penawaran';
-
                         showFeedback(payload.message, true);
                         closeModal();
+                        await syncAuctionState();
 
                         if (result.is_closed) {
-                            closeAuctionUI();
+                            closeAuctionUI(result.winner_id || currentUserId);
                         } else {
                             const actionArea =
                                 document.getElementById('bid-action-area');

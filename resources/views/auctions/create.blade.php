@@ -15,6 +15,9 @@
             hasServerOld: {{ $errors->any() ? 'true' : 'false' }},
             draftRestored: false,
             isCompressing: false,
+            proofError: '',
+            maxProofBytes: 2 * 1024 * 1024,
+            allowedMimes: ['image/jpeg', 'image/png', 'image/webp'],
             startingPrice: @js((string) $initialStartPrice),
             bidIncrement: @js((string) $initialBidIncrement),
             bidCap: @js((string) $initialBidCap),
@@ -60,14 +63,50 @@
                 this.draftRestored = false;
             },
 
+            clearProof() {
+                if (this.previewUrl) {
+                    URL.revokeObjectURL(this.previewUrl);
+                    this.previewUrl = null;
+                }
+                if (this.$refs.fileInput) {
+                    this.$refs.fileInput.value = '';
+                }
+            },
+
             async handleProofChange(event) {
                 const rawFile = event.target.files[0];
-                if (!rawFile) return;
+                this.proofError = '';
+
+                if (!rawFile) {
+                    this.clearProof();
+                    return;
+                }
+
+                if (!this.allowedMimes.includes(rawFile.type)) {
+                    this.proofError = 'Format file tidak didukung. Gunakan foto JPG, PNG, atau WEBP.';
+                    this.clearProof();
+                    return;
+                }
+
+                if (rawFile.size > this.maxProofBytes) {
+                    const sizeMb = (rawFile.size / (1024 * 1024)).toFixed(2);
+                    this.proofError = 'Ukuran bukti pembayaran (' + sizeMb + ' MB) melebihi batas maksimal 2 MB. Silakan pilih file yang lebih kecil atau kompres terlebih dahulu.';
+                    this.clearProof();
+                    return;
+                }
+
                 this.isCompressing = true;
                 try {
                     const optimized = typeof window.compressImageFile === 'function'
                         ? await window.compressImageFile(rawFile, { maxWidth: 1200, maxHeight: 1200, maxBytes: 450 * 1024 })
                         : rawFile;
+
+                    if (optimized.size > this.maxProofBytes) {
+                        this.proofError = 'Ukuran bukti pembayaran setelah diproses masih melebihi batas maksimal 2 MB.';
+                        this.clearProof();
+                        return;
+                    }
+
                     if (optimized !== rawFile) {
                         const dt = new DataTransfer();
                         dt.items.add(optimized);
@@ -75,9 +114,24 @@
                     }
                     if (this.previewUrl) URL.revokeObjectURL(this.previewUrl);
                     this.previewUrl = URL.createObjectURL(optimized);
+                } catch (err) {
+                    this.proofError = 'Gagal memproses gambar bukti pembayaran. Silakan coba gambar lain.';
+                    this.clearProof();
                 } finally {
                     this.isCompressing = false;
                 }
+            },
+
+            handleAuctionSubmit(event) {
+                const file = this.$refs.fileInput?.files?.[0];
+                if (!file || this.proofError) {
+                    event.preventDefault();
+                    if (!this.proofError) {
+                        this.proofError = 'Harap unggah foto bukti pembayaran maksimal 2 MB sebelum mengajukan lelang.';
+                    }
+                    return;
+                }
+                try { localStorage.removeItem(this.draftKey); } catch (_) {}
             }
          }">
 
@@ -96,7 +150,7 @@
         <div class="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-emerald-600/20 mb-8 relative overflow-hidden">
             <div class="relative z-10 max-w-xl">
                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-xs font-bold mb-3">
-                    🔨 Fitur Lelang Komunitas Mahasiswa &bull; Durasi {{ $durationDays }} Hari
+                    Fitur Lelang Komunitas Mahasiswa
                 </span>
                 <h1 class="text-2xl sm:text-3xl font-black tracking-tight mb-2">
                     Buka Sesi Lelang Barangmu!
@@ -158,25 +212,19 @@
                     <div class="flex justify-between items-start mb-4">
                         <div>
                             <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider">Biaya Pembukaan Sesi</span>
-                            <h3 class="text-xl font-black mt-1">Buka Lelang {{ $durationDays }} Hari</h3>
+                            <h3 class="text-xl font-black mt-1">Buka Sesi Lelang</h3>
                         </div>
                         <span class="px-2.5 py-1 rounded-full bg-emerald-400 text-slate-950 text-xs font-black">
-                            Fix {{ $durationDays }} Hari
+                            Sekali Bayar
                         </span>
                     </div>
 
                     <div class="mb-6">
                         <span class="text-3xl font-black text-white">Rp {{ number_format($openingFee, 0, ',', '.') }}</span>
-                        <span class="text-slate-400 text-xs">/ 1 sesi lelang ({{ $durationDays }} hari)</span>
+                        <span class="text-slate-400 text-xs">/ 1 sesi lelang</span>
                     </div>
 
                     <ul class="space-y-2.5 text-xs text-slate-300">
-                        <li class="flex items-center gap-2">
-                            <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
-                            </svg>
-                            <span>Durasi tetap sistem <strong>{{ $durationDays }} hari penuh</strong></span>
-                        </li>
                         <li class="flex items-center gap-2">
                             <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
@@ -202,7 +250,7 @@
             {{-- Kolom Kanan: Form Aturan Lelang & Pembayaran QRIS --}}
             <div class="lg:col-span-7">
                 <div class="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-sm">
-                    <form action="{{ route('auctions.payment.store', $listing->id) }}" method="POST" enctype="multipart/form-data" @submit="try { localStorage.removeItem(draftKey); } catch (_) {}" class="space-y-6">
+                    <form action="{{ route('auctions.payment.store', $listing->id) }}" method="POST" enctype="multipart/form-data" @submit="handleAuctionSubmit($event)" class="space-y-6">
                         @csrf
                         <input type="hidden" name="payment_channel" value="qris">
 
@@ -268,7 +316,7 @@
                                 </div>
                             </div>
 
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
                                 {{-- Harga Buy-Out (Wajib Diisi) --}}
                                 <div>
                                     <label for="bid_cap" class="block text-xs font-bold text-slate-700 mb-1.5">
@@ -281,24 +329,11 @@
                                            min="2000"
                                            step="1000"
                                            required
-                                           placeholder="Batas harga beli langsung"
                                            class="w-full min-h-[44px] rounded-xl border border-slate-200 px-3.5 py-2.5 text-base sm:text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                                    <p class="text-[11px] text-slate-500 mt-1">Wajib diisi &gt; harga awal (kelipatan Rp 1.000).</p>
+                                    <p class="text-[11px] text-slate-600 mt-1">Wajib diisi lebih tinggi dari harga awal (kelipatan Rp 1.000).</p>
                                     @error('bid_cap')
                                         <p class="text-rose-600 text-xs mt-1 font-semibold">{{ $message }}</p>
                                     @enderror
-                                </div>
-
-                                {{-- Durasi Lelang (Ditentukan Sistem Fix 7 Hari) --}}
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1.5">
-                                        Durasi Sesi Lelang
-                                    </label>
-                                    <div class="w-full rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 text-xs font-black text-emerald-800 flex items-center justify-between">
-                                        <span>⏱ {{ $durationDays }} Hari Penuh</span>
-                                        <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Fix Sistem</span>
-                                    </div>
-                                    <p class="text-[11px] text-slate-400 mt-1">Ditentukan sistem sejak disetujui Admin.</p>
                                 </div>
                             </div>
                         </div>
@@ -340,7 +375,7 @@
                                     <template x-if="previewUrl">
                                         <div class="mb-4">
                                             <img :src="previewUrl" alt="Pratinjau Struk" class="max-h-48 mx-auto rounded-xl shadow-md border border-slate-200 object-contain">
-                                            <button type="button" @click="previewUrl = null; $refs.fileInput.value = ''" class="mt-2 text-xs font-bold text-rose-600 hover:text-rose-700 hover:underline">
+                                            <button type="button" @click="clearProof(); proofError = ''" class="mt-2 min-h-[44px] px-3 py-1.5 text-xs font-bold text-rose-700 hover:text-rose-800 hover:underline cursor-pointer">
                                                 Ganti Foto
                                             </button>
                                         </div>
@@ -353,8 +388,8 @@
                                         <div class="text-xs text-slate-600 font-medium mb-1">
                                             Klik untuk memilih berkas struk pembayaran QRIS
                                         </div>
-                                        <div class="text-[11px] text-slate-400 mb-3">
-                                            JPG, PNG, atau WEBP (Maksimal 2MB)
+                                        <div class="text-[11px] text-slate-600 font-semibold mb-3">
+                                            JPG, PNG, atau WEBP (Batas maksimal 2 MB)
                                         </div>
                                     </div>
 
@@ -367,6 +402,7 @@
                                            @change="handleProofChange($event)"
                                            class="text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-100 file:text-emerald-800 hover:file:bg-emerald-200 cursor-pointer">
                                 </div>
+                                <div x-show="proofError" x-cloak role="alert" class="mt-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-800" x-text="proofError"></div>
                                 @error('proof_image')
                                     <p class="text-rose-600 text-xs mt-1 font-semibold">{{ $message }}</p>
                                 @enderror
