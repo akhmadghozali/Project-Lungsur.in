@@ -101,7 +101,7 @@
 
             <div class="flex items-center gap-1.5 sm:gap-2.5 lg:gap-3 shrink-0">
                 <form action="{{ Route::has('listings.index') ? route('listings.index') : url('/katalog') }}" method="GET"
-                      class="hidden md:flex relative w-28 sm:w-36 lg:w-44 xl:w-48 2xl:w-60 focus-within:w-44 sm:focus-within:w-52 lg:focus-within:w-60 xl:focus-within:w-64 2xl:focus-within:w-72 transition-all duration-300">
+                      class="hidden md:flex relative w-28 sm:w-36 lg:w-40 xl:w-36 2xl:w-52 focus-within:w-40 sm:focus-within:w-48 lg:focus-within:w-52 xl:focus-within:w-48 2xl:focus-within:w-64 transition-all duration-300 shrink-0">
                     <input type="text"
                            name="q"
                            value="{{ request('q') }}"
