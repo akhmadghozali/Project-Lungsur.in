@@ -25,8 +25,9 @@ jobs:
             echo "=========================================="
             cd /var/www/lungsur
 
-            # 1. Mode maintenance sementara (opsional)
-            php artisan down || true
+            # 1. Mode maintenance sementara (render halaman 503 kustom sebelum dependency/asset dibangun ulang)
+            php artisan down --render="errors::503" --retry=15 --refresh=15 || true
+            trap 'php artisan up || true' EXIT
 
             # 2. Ambil perubahan terbaru dari branch dev
             git reset --hard
