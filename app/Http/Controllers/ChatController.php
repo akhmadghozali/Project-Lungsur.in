@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Events\MessageSent;
+use App\Notifications\LungsurinNotification;
 use App\Models\Conversation;
 use App\Models\Listing;
 use App\Models\Message;
@@ -431,6 +432,27 @@ class ChatController extends Controller
             broadcast(new MessageSent($message))->toOthers();
         } catch (\Throwable $e) {
             report($e);
+        }
+
+        if ($otherParticipant) {
+            try {
+                $recipientRole = (int) $otherParticipant->id === (int) $conversation->seller_id
+                    ? 'penjual'
+                    : 'pelanggan';
+                $preview = $request->filled('message_text')
+                    ? \Illuminate\Support\Str::limit($request->message_text, 60)
+                    : 'Mengirimkan gambar';
+
+                $otherParticipant->notify(new LungsurinNotification(
+                    title: 'Pesan Baru dari ' . $user->name,
+                    message: $preview,
+                    type: 'chat',
+                    role: $recipientRole,
+                    url: route('chat.index', ['conversation_id' => $conversation->id])
+                ));
+            } catch (\Throwable $e) {
+                report($e);
+            }
         }
 
         return response()->json([
