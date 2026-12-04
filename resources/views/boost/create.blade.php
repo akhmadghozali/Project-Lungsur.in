@@ -122,7 +122,23 @@
                 </div>
 
                 {{-- Formulir Upload Bukti Transfer --}}
-                <form action="{{ route('boost.store', $listing->id) }}" method="POST" enctype="multipart/form-data" class="space-y-5" x-data="{ previewUrl: null }">
+                <form action="{{ route('boost.store', $listing->id) }}" method="POST" enctype="multipart/form-data" class="space-y-5" x-data="{
+                    previewUrl: null,
+                    async handleProofChange(event) {
+                        const rawFile = event.target.files[0];
+                        if (!rawFile) return;
+                        const optimized = typeof window.compressImageFile === 'function'
+                            ? await window.compressImageFile(rawFile, { maxWidth: 1200, maxHeight: 1200, maxBytes: 450 * 1024 })
+                            : rawFile;
+                        if (optimized !== rawFile) {
+                            const dt = new DataTransfer();
+                            dt.items.add(optimized);
+                            event.target.files = dt.files;
+                        }
+                        if (this.previewUrl) URL.revokeObjectURL(this.previewUrl);
+                        this.previewUrl = URL.createObjectURL(optimized);
+                    }
+                }">
                     @csrf
                     <input type="hidden" name="payment_channel" value="qris">
 
@@ -177,7 +193,7 @@
                                    x-ref="fileInput"
                                    accept="image/png,image/jpeg,image/webp" 
                                    required
-                                   @change="const file = $event.target.files[0]; if(file) { previewUrl = URL.createObjectURL(file); }"
+                                   @change="handleProofChange($event)"
                                    class="text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amber-100 file:text-amber-800 hover:file:bg-amber-200 cursor-pointer">
                         </div>
                         @error('proof_image')

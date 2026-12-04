@@ -163,6 +163,7 @@ class AuthController extends Controller
             'email' => ['required', 'string', 'email:filter', 'max:150', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'campus' => ['required', 'string', 'max:150'],
+            'custom_campus' => ['nullable', 'required_if:campus,Lainnya', 'string', 'max:150'],
             'ktm_file' => ['nullable', 'image', 'mimes:jpeg,jpg,png', 'max:2048'],
         ], [
             'name.required' => 'Nama lengkap wajib diisi.',
@@ -172,9 +173,14 @@ class AuthController extends Controller
             'password.min' => 'Kata sandi minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
             'campus.required' => 'Asal kampus wajib dipilih/diisi.',
+            'custom_campus.required_if' => 'Nama kampus wajib diisi jika memilih Kampus Lainnya.',
             'ktm_file.image' => 'Berkas KTM harus berupa gambar (JPG/PNG).',
             'ktm_file.max' => 'Ukuran berkas KTM maksimal 2 MB.',
         ]);
+
+        if ($validated['campus'] === 'Lainnya') {
+            $validated['campus'] = trim((string) $validated['custom_campus']);
+        }
 
         // Cek domain email
         $emailParts = explode('@', $validated['email']);
@@ -712,15 +718,21 @@ class AuthController extends Controller
 
         $validated = $request->validate([
             'campus' => ['required', 'string', 'max:150'],
+            'custom_campus' => ['nullable', 'required_if:campus,Lainnya', 'string', 'max:150'],
             'nim' => ['required', 'string', 'max:30'],
             'ktm_file' => ['required', 'image', 'mimes:jpeg,jpg,png', 'max:2048'],
         ], [
             'campus.required' => 'Asal perguruan tinggi / kampus wajib dipilih.',
+            'custom_campus.required_if' => 'Nama kampus wajib diisi jika memilih Kampus Lainnya.',
             'nim.required' => 'Nomor Induk Mahasiswa (NIM) wajib diisi.',
             'ktm_file.required' => 'Foto Kartu Tanda Mahasiswa (KTM) wajib dilampirkan.',
             'ktm_file.image' => 'Berkas KTM harus berupa gambar (JPG atau PNG).',
             'ktm_file.max' => 'Ukuran berkas KTM maksimal 2 MB.',
         ]);
+
+        if ($validated['campus'] === 'Lainnya') {
+            $validated['campus'] = trim((string) $validated['custom_campus']);
+        }
 
         $ktmPath = $request->file('ktm_file')->store('ktm', 'local');
 

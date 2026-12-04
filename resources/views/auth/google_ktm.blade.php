@@ -80,16 +80,30 @@
                 </label>
                 <select name="campus" 
                         id="campus" 
+                        x-model="selectedCampus"
                         required 
                         class="w-full min-h-[46px] px-4 py-2.5 rounded-2xl border border-slate-200 bg-white text-slate-900 font-medium text-base sm:text-sm focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition shadow-2xs">
-                    <option value="" disabled selected>Pilih Kampus</option>
+                    <option value="" disabled>Pilih Kampus</option>
                     @foreach ($campusList as $c)
-                        <option value="{{ $c->campus_name }}" {{ old('campus', $user->campus) === $c->campus_name ? 'selected' : '' }}>
+                        <option value="{{ $c->campus_name }}">
                             {{ $c->campus_name }}
                         </option>
                     @endforeach
-                    <option value="Lainnya" {{ old('campus', $user->campus) === 'Lainnya' ? 'selected' : '' }}>Lainnya</option>
+                    <option value="Lainnya">Kampus Lainnya</option>
                 </select>
+            </div>
+
+            <div x-show="selectedCampus === 'Lainnya'" x-cloak x-transition>
+                <label for="custom_campus" class="block text-xs font-bold text-slate-700 mb-1.5">
+                    Nama Kampus Anda <span class="text-red-600">*</span>
+                </label>
+                <input type="text"
+                       name="custom_campus"
+                       id="custom_campus"
+                       x-model="customCampus"
+                       :required="selectedCampus === 'Lainnya'"
+                       maxlength="150"
+                       class="w-full min-h-[46px] px-4 py-2.5 rounded-2xl border border-slate-200 bg-white text-slate-900 font-medium text-base sm:text-sm focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition shadow-2xs">
             </div>
 
             <div>
@@ -101,7 +115,6 @@
                        id="nim" 
                        inputmode="numeric"
                        value="{{ old('nim', $user->nim) }}" 
-                       placeholder="Contoh: 244107060059" 
                        required 
                        class="w-full min-h-[46px] px-4 py-2.5 rounded-2xl border border-slate-200 bg-white text-slate-900 placeholder-slate-500 font-medium text-base sm:text-sm focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition shadow-2xs">
             </div>
@@ -182,6 +195,8 @@
     <script>
         document.addEventListener('alpine:init', () => {
             Alpine.data('googleKtmForm', () => ({
+                selectedCampus: @js(old('campus', $user->campus ?? '')),
+                customCampus: @js(old('custom_campus', '')),
                 dragOver: false,
                 ktmPreview: null,
                 ktmFileName: '',
@@ -201,7 +216,7 @@
                     }
                 },
 
-                processFile(file) {
+                async processFile(file) {
                     if (!file) return;
 
                     if (!['image/jpeg', 'image/png', 'image/jpg'].includes(file.type)) {
@@ -214,14 +229,24 @@
                         return;
                     }
 
-                    this.ktmFileName = file.name;
-                    this.ktmFileSize = (file.size / 1024).toFixed(0) + ' KB';
+                    const optimized = typeof window.compressImageFile === 'function'
+                        ? await window.compressImageFile(file, { maxWidth: 1200, maxHeight: 1200, maxBytes: 450 * 1024 })
+                        : file;
+
+                    if (optimized !== file && this.$refs.ktmInput) {
+                        const dt = new DataTransfer();
+                        dt.items.add(optimized);
+                        this.$refs.ktmInput.files = dt.files;
+                    }
+
+                    this.ktmFileName = optimized.name;
+                    this.ktmFileSize = (optimized.size / 1024).toFixed(0) + ' KB';
 
                     const reader = new FileReader();
                     reader.onload = (e) => {
                         this.ktmPreview = e.target.result;
                     };
-                    reader.readAsDataURL(file);
+                    reader.readAsDataURL(optimized);
                 },
 
                 removeKtmFile() {

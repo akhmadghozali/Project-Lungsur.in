@@ -61,7 +61,6 @@
                             name="title"
                             maxlength="200"
                             required
-                            placeholder="Contoh: Rice Cooker Philips 2L Bekas Mulus"
                             x-model="title"
                             class="w-full min-h-[46px] px-4 py-2.5 text-base sm:text-sm rounded-xl border border-slate-200 bg-slate-50/60 text-slate-900 placeholder-slate-500 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition"
                         >
@@ -91,7 +90,6 @@
                                     min="1000"
                                     step="1000"
                                     required
-                                    placeholder="50000"
                                     x-model="price"
                                     @input="validatePrice()"
                                     @blur="validatePrice()"
@@ -192,7 +190,7 @@
                                 name="addresses"
                                 maxlength="255"
                                 required
-                                placeholder="Contoh: Polinema, Sumbersari, Malang"
+                                placeholder="Area kos atau dekat kampus"
                                 x-model="addresses"
                                 class="w-full min-h-[46px] px-4 py-2.5 text-base sm:text-sm rounded-xl border border-slate-200 bg-slate-50/60 text-slate-900 placeholder-slate-500 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition"
                             >
@@ -374,7 +372,6 @@
                             rows="5"
                             required
                             maxlength="2000"
-                            placeholder="Jelaskan kondisi barang secara detail: merek, tahun beli, alasan jual, kelengkapan, dll."
                             x-model="description"
                             class="w-full px-4 py-3 text-base sm:text-sm rounded-xl border border-slate-200 bg-slate-50/60 text-slate-900 placeholder-slate-500 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition resize-none leading-relaxed"
                         ></textarea>
@@ -658,6 +655,7 @@
                 deletedImageIds: [],
                 newPhotos: [],
                 uploadError: '',
+                isCompressing: false,
                 activePreviewIndex: 0,
 
                 get activeExistingPhotos() {
@@ -679,7 +677,7 @@
                     return photos;
                 },
 
-                handleFileChange(event) {
+                async handleFileChange(event) {
                     const newFiles = Array.from(event.target.files);
                     if (!newFiles.length) return;
 
@@ -707,17 +705,24 @@
                         }
                     }
 
-                    newFiles.forEach(file => {
-                        this.newPhotos.push({
-                            id: Math.random().toString(36).substring(2, 9),
-                            file: file,
-                            url: URL.createObjectURL(file),
-                            name: file.name
-                        });
-                    });
-
-                    this.syncNewFiles();
-                    event.target.value = '';
+                    this.isCompressing = true;
+                    try {
+                        for (const rawFile of newFiles) {
+                            const optimized = typeof window.compressImageFile === 'function'
+                                ? await window.compressImageFile(rawFile, { maxWidth: 1280, maxHeight: 1280, maxBytes: 170 * 1024 })
+                                : rawFile;
+                            this.newPhotos.push({
+                                id: Math.random().toString(36).substring(2, 9),
+                                file: optimized,
+                                url: URL.createObjectURL(optimized),
+                                name: optimized.name
+                            });
+                        }
+                        this.syncNewFiles();
+                    } finally {
+                        this.isCompressing = false;
+                        event.target.value = '';
+                    }
                 },
 
                 removeExistingPhoto(id) {

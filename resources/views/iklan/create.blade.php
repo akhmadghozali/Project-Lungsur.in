@@ -28,18 +28,76 @@
 
         <div
             x-data="{
-                title: '{{ old('title', '') }}',
-                price: '{{ old('price', '') }}',
-                condition: '{{ old('condition', '') }}',
-                category_id: '{{ old('category_id', '') }}',
-                addresses: '{{ old('addresses', auth()->user()->addresses ?? '') }}',
-                description: '{{ old('description', '') }}',
+                draftKey: 'lungsurin_draft_iklan_create_{{ auth()->id() ?? 'guest' }}',
+                hasServerOld: {{ $errors->any() ? 'true' : 'false' }},
+                draftRestored: false,
+                isCompressing: false,
+
+                title: @js(old('title', '')),
+                price: @js((string) old('price', '')),
+                condition: @js(old('condition', '')),
+                category_id: @js((string) old('category_id', '')),
+                addresses: @js(old('addresses', auth()->user()->addresses ?? '')),
+                description: @js(old('description', '')),
 
                 photos: [],
                 uploadError: '',
                 activePreviewIndex: 0,
 
-                handleFileChange(event) {
+                init() {
+                    if (!this.hasServerOld) {
+                        try {
+                            const raw = localStorage.getItem(this.draftKey);
+                            if (raw) {
+                                const saved = JSON.parse(raw);
+                                let restoredAny = false;
+                                ['title', 'price', 'condition', 'category_id', 'addresses', 'description'].forEach((k) => {
+                                    if (saved[k] !== undefined && saved[k] !== null && String(saved[k]).trim() !== '') {
+                                        this[k] = String(saved[k]);
+                                        if (k !== 'addresses') restoredAny = true;
+                                    }
+                                });
+                                if (restoredAny) {
+                                    this.draftRestored = true;
+                                    this.validatePrice();
+                                }
+                            }
+                        } catch (_) {}
+                    } else {
+                        this.saveDraft();
+                    }
+
+                    ['title', 'price', 'condition', 'category_id', 'addresses', 'description'].forEach((k) => {
+                        this.$watch(k, () => this.saveDraft());
+                    });
+                },
+
+                saveDraft() {
+                    try {
+                        localStorage.setItem(this.draftKey, JSON.stringify({
+                            title: this.title,
+                            price: this.price,
+                            condition: this.condition,
+                            category_id: this.category_id,
+                            addresses: this.addresses,
+                            description: this.description,
+                        }));
+                    } catch (_) {}
+                },
+
+                clearDraft() {
+                    try { localStorage.removeItem(this.draftKey); } catch (_) {}
+                    this.title = '';
+                    this.price = '';
+                    this.condition = '';
+                    this.category_id = '';
+                    this.addresses = @js(auth()->user()->addresses ?? '');
+                    this.description = '';
+                    this.priceError = '';
+                    this.draftRestored = false;
+                },
+
+                async handleFileChange(event) {
                     const newFiles = Array.from(event.target.files);
                     if (!newFiles.length) return;
 
@@ -67,17 +125,24 @@
                         }
                     }
 
-                    newFiles.forEach(file => {
-                        this.photos.push({
-                            id: Math.random().toString(36).substring(2, 9),
-                            file: file,
-                            url: URL.createObjectURL(file),
-                            name: file.name
-                        });
-                    });
-
-                    this.syncFiles();
-                    event.target.value = '';
+                    this.isCompressing = true;
+                    try {
+                        for (const rawFile of newFiles) {
+                            const optimized = typeof window.compressImageFile === 'function'
+                                ? await window.compressImageFile(rawFile, { maxWidth: 1280, maxHeight: 1280, maxBytes: 170 * 1024 })
+                                : rawFile;
+                            this.photos.push({
+                                id: Math.random().toString(36).substring(2, 9),
+                                file: optimized,
+                                url: URL.createObjectURL(optimized),
+                                name: optimized.name
+                            });
+                        }
+                        this.syncFiles();
+                    } finally {
+                        this.isCompressing = false;
+                        event.target.value = '';
+                    }
                 },
 
                 removePhoto(index) {
@@ -137,6 +202,7 @@
                 showModal: false,
 
                 openPreview() {
+                    if (this.isCompressing) return;
                     if (!this.isPriceValid) {
                         this.validatePrice();
                         this.$nextTick(() => this.$refs.hargaInput?.focus());
@@ -152,6 +218,7 @@
                 },
 
                 submitForm() {
+                    try { localStorage.removeItem(this.draftKey); } catch (_) {}
                     this.closePreview();
                     this.$nextTick(() => this.$refs.iklanForm.submit());
                 },
@@ -185,6 +252,13 @@
             >
                 @csrf
 
+                <div x-cloak x-show="draftRestored" class="px-4 sm:px-7 py-3 bg-blue-50/80 border-b border-blue-200 flex flex-wrap items-center justify-between gap-2 text-xs text-blue-900">
+                    <span class="font-semibold">Draf isian sebelumnya dipulihkan otomatis. Silakan pilih ulang foto jika halaman sempat dimuat ulang.</span>
+                    <button type="button" @click="clearDraft()" class="min-h-[36px] px-3 py-1 rounded-lg bg-white border border-blue-200 text-blue-700 hover:bg-blue-100 font-bold cursor-pointer">
+                        Hapus Draf
+                    </button>
+                </div>
+
                 <div class="px-4 sm:px-7 py-5 space-y-5">
                     <h2 class="text-sm font-black text-slate-800 uppercase tracking-widest flex items-center gap-2">
                         <span class="w-5 h-5 rounded-md bg-blue-100 text-blue-700 flex items-center justify-center text-[10px] font-extrabold shrink-0">1</span>
@@ -202,7 +276,6 @@
                             name="title"
                             maxlength="200"
                             required
-                            placeholder="Contoh: Rice Cooker Philips 2L Bekas Mulus"
                             x-model="title"
                             class="w-full min-h-[46px] px-4 py-2.5 text-base sm:text-sm rounded-xl border border-slate-200 bg-slate-50/60 text-slate-900 placeholder-slate-500 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition"
                         >
@@ -232,7 +305,6 @@
                                     min="1000"
                                     step="1000"
                                     required
-                                    placeholder="50000"
                                     x-model="price"
                                     @input="validatePrice()"
                                     @blur="validatePrice()"
@@ -333,7 +405,7 @@
                                 name="addresses"
                                 maxlength="255"
                                 required
-                                placeholder="Contoh: Polinema, Sumbersari, Malang"
+                                placeholder="Area kos atau dekat kampus"
                                 x-model="addresses"
                                 class="w-full min-h-[46px] px-4 py-2.5 text-base sm:text-sm rounded-xl border border-slate-200 bg-slate-50/60 text-slate-900 placeholder-slate-500 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition"
                             >
@@ -443,6 +515,11 @@
                             </div>
                         </div>
 
+                        <div x-cloak x-show="isCompressing" class="mt-2.5 text-xs text-blue-700 font-semibold flex items-center gap-1.5">
+                            <svg class="w-4 h-4 animate-spin shrink-0" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+                            <span>Mengoptimalkan ukuran foto agar unggahan lancar...</span>
+                        </div>
+
                         <div x-cloak x-show="uploadError" class="mt-2.5 text-xs text-rose-600 font-semibold flex items-center gap-1">
                             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                             <span x-text="uploadError"></span>
@@ -487,7 +564,6 @@
                             rows="5"
                             required
                             maxlength="2000"
-                            placeholder="Jelaskan kondisi barang secara detail: merek, tahun beli, alasan jual, kelengkapan, dll. Semakin lengkap semakin cepat laku!"
                             x-model="description"
                             class="w-full px-4 py-3 text-base sm:text-sm rounded-xl border border-slate-200 bg-slate-50/60 text-slate-900 placeholder-slate-500 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition resize-none leading-relaxed"
                         ></textarea>
