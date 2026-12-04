@@ -52,23 +52,19 @@
                 $spotlightRemaining = $spotlight->timeRemainingSeconds();
             @endphp
 
-            <section class="space-y-3.5 sm:space-y-4">
+            <section class="space-y-3">
                 <div class="flex items-center justify-between gap-3">
                     <h2 class="flex items-center gap-2 text-lg sm:text-xl font-black tracking-tight text-slate-900">
                         <x-icon name="gavel" class="w-5 h-5 text-blue-600 shrink-0" />
-                        <span>Spotlight Lelang Unggulan</span>
+                        <span>Spotlight Lelang</span>
                     </h2>
-
-                    <span class="shrink-0 rounded-lg bg-blue-50 border border-blue-200 px-3 py-1 text-xs font-bold text-blue-700">
-                        Lelang Pilihan
-                    </span>
                 </div>
 
-                <article class="grid overflow-hidden rounded-2xl border border-blue-200/80 bg-white shadow-sm sm:grid-cols-[210px_1fr] lg:grid-cols-[260px_1fr]">
+                <article class="max-w-4xl grid overflow-hidden rounded-2xl border border-blue-200/80 bg-white shadow-sm sm:grid-cols-[260px_1fr] md:grid-cols-[320px_1fr]">
 
                     <a
                         href="{{ route('auctions.show', $spotlight->id) }}"
-                        class="group relative block h-44 sm:h-full sm:min-h-[190px] overflow-hidden bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                        class="group relative block aspect-[4/3] sm:aspect-auto sm:h-full sm:min-h-[220px] overflow-hidden bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                     >
                         @if ($spotlightListing?->photo_url)
                             <img
@@ -82,18 +78,9 @@
                                 Belum ada foto
                             </div>
                         @endif
-
-                        <span class="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1 text-[11px] font-bold text-white shadow">
-                            <x-icon name="gavel" class="w-3 h-3" />
-                            <span>SPOTLIGHT</span>
-                        </span>
-
-                        <span class="absolute bottom-2.5 left-2.5 rounded-lg bg-white/95 border border-slate-200 px-2.5 py-1 text-[11px] font-bold text-slate-800 shadow-2xs">
-                            {{ (int) ($spotlight->unique_bidders_count ?? 0) }} penawar
-                        </span>
                     </a>
 
-                    <div class="flex flex-col justify-between p-4 sm:p-5 gap-3">
+                    <div class="flex flex-col justify-center p-4 sm:p-5 gap-3.5">
                         <div>
                             <div class="mb-1.5 flex flex-wrap items-center gap-2">
                                 <span class="rounded-md bg-blue-50 border border-blue-100 px-2 py-0.5 text-[11px] font-bold text-blue-700">
@@ -101,7 +88,11 @@
                                 </span>
 
                                 <span class="text-[11px] font-bold text-emerald-700">
-                                    ● Sedang Berlangsung
+                                    Sedang Berlangsung
+                                </span>
+
+                                <span class="text-[11px] font-semibold text-slate-500">
+                                    &bull; {{ (int) ($spotlight->unique_bidders_count ?? 0) }} penawar
                                 </span>
                             </div>
 
@@ -111,7 +102,7 @@
                                 </a>
                             </h3>
 
-                            <p class="mt-1 line-clamp-1 text-xs text-slate-600">
+                            <p class="mt-1 line-clamp-2 text-xs text-slate-600 leading-relaxed">
                                 {{ $spotlightListing?->description ?? 'Lihat detail barang dan ajukan penawaran selama lelang masih berlangsung.' }}
                             </p>
                         </div>

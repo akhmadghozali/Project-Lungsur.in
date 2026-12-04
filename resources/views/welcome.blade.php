@@ -396,7 +396,7 @@
 
                             <div>
                                 <h2 class="text-lg sm:text-xl font-black tracking-tight text-slate-900">
-                                    Spotlight Lelang Unggulan
+                                    Spotlight Lelang
                                 </h2>
                                 <p class="mt-0.5 text-xs text-slate-600">
                                     Barang lelang yang sedang ramai diminati mahasiswa.
@@ -430,17 +430,6 @@
                                     Belum ada foto
                                 </div>
                             @endif
-
-                            <span class="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-bold text-white shadow-xs">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-                                </svg>
-                                <span>LELANG AKTIF</span>
-                            </span>
-
-                            <span class="absolute bottom-3 left-3 rounded-lg bg-white/95 px-3 py-1.5 text-xs font-bold text-slate-800 shadow-2xs">
-                                {{ (int) ($spotlight->unique_bidders_count ?? 0) }} penawar berbeda
-                            </span>
                         </a>
 
                         <div class="flex flex-col justify-center p-5 sm:p-7">

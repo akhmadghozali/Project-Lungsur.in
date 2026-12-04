@@ -109,7 +109,12 @@ class Auction extends Model
             return (float) $this->starting_price;
         }
 
-        return (float) ($this->highestBid->bid_amount + $this->bid_increment);
+        $next = (float) ($this->highestBid->bid_amount + $this->bid_increment);
+        if ($this->bid_cap > 0) {
+            return min($next, (float) $this->bid_cap);
+        }
+
+        return $next;
     }
 
     /**

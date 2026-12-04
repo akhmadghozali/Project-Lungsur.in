@@ -319,7 +319,9 @@ class AuctionController extends Controller
             }
 
             // G. Algoritma Kelipatan Tawaran (Bid Increment Modulo)
-            $increment = (int) round($auction->bid_increment);
+            // Pengecualian: nominal pas Menang Instan (Buy-Out / bid_cap) selalu diizinkan meski bukan kelipatan penuh.
+            $increment = max(1, (int) round($auction->bid_increment));
+            $isBuyOut = $auction->bid_cap > 0 && abs($bidAmount - (float) $auction->bid_cap) < 0.01;
 
             if (!$highestBid) {
                 // Belum ada penawaran sama sekali: tawaran awal harus >= starting_price
@@ -330,29 +332,33 @@ class AuctionController extends Controller
                     ], 422);
                 }
 
-                $diff = (int) round($bidAmount - $auction->starting_price);
-                if ($diff % $increment !== 0) {
-                    return response()->json([
-                        'status' => 'error',
-                        'message' => 'Tawaran harus sesuai kelipatan bid increment (Rp ' . number_format($auction->bid_increment, 0, ',', '.') . ') dari harga awal.',
-                    ], 422);
+                if (!$isBuyOut) {
+                    $diff = (int) round($bidAmount - $auction->starting_price);
+                    if ($diff % $increment !== 0) {
+                        return response()->json([
+                            'status' => 'error',
+                            'message' => 'Tawaran harus sesuai kelipatan bid increment (Rp ' . number_format($auction->bid_increment, 0, ',', '.') . ') dari harga awal.',
+                        ], 422);
+                    }
                 }
             } else {
                 // Sudah ada penawaran sebelumnya: tawaran baru harus > current_highest_bid
                 if ($bidAmount <= $highestBid->bid_amount) {
-                    $minRequired = $highestBid->bid_amount + $auction->bid_increment;
+                    $minRequired = $auction->minNextBid();
                     return response()->json([
                         'status' => 'error',
                         'message' => 'Tawaran Anda harus lebih tinggi dari penawaran tertinggi saat ini (Rp ' . number_format($highestBid->bid_amount, 0, ',', '.') . '). Minimal tawaran berikutnya: Rp ' . number_format($minRequired, 0, ',', '.') . '.',
                     ], 422);
                 }
 
-                $diff = (int) round($bidAmount - $highestBid->bid_amount);
-                if ($diff % $increment !== 0) {
-                    return response()->json([
-                        'status' => 'error',
-                        'message' => 'Tawaran harus merupakan kelipatan tepat dari bid increment (Rp ' . number_format($auction->bid_increment, 0, ',', '.') . ') di atas penawaran tertinggi saat ini.',
-                    ], 422);
+                if (!$isBuyOut) {
+                    $diff = (int) round($bidAmount - $highestBid->bid_amount);
+                    if ($diff % $increment !== 0) {
+                        return response()->json([
+                            'status' => 'error',
+                            'message' => 'Tawaran harus merupakan kelipatan tepat dari bid increment (Rp ' . number_format($auction->bid_increment, 0, ',', '.') . ') di atas penawaran tertinggi saat ini.',
+                        ], 422);
+                    }
                 }
             }
 
