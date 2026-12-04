@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 540" width="1280" height="540" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sunsetSky" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#3b4c8b"/>
+      <stop offset="45%" stop-color="#7c87d1"/>
+      <stop offset="82%" stop-color="#f2b8c6"/>
+      <stop offset="100%" stop-color="#fde4cf"/>
+    </linearGradient>
+    <linearGradient id="roomBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#372d59"/>
+      <stop offset="50%" stop-color="#4e3d6e"/>
+      <stop offset="100%" stop-color="#2c2447"/>
+    </linearGradient>
+    <linearGradient id="sunBeam" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fde68a" stop-opacity="0.45"/>
+      <stop offset="60%" stop-color="#fbcfe8" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="deskTop" x1="0" y1="0" x2="1" y2="0.6">
+      <stop offset="0%" stop-color="#e0e7ff"/>
+      <stop offset="55%" stop-color="#c7d2fe"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Dinding kamar -->
+  <rect width="1280" height="540" fill="url(#roomBg)"/>
+
+  <!-- Jendela besar 4 panel menghadap kosan Malang saat senja -->
+  <rect x="430" y="0" width="600" height="354" fill="#332c54"/>
+  <rect x="454" y="0" width="552" height="330" fill="url(#sunsetSky)"/>
+
+  <!-- Awan senja & bintang awal malam -->
+  <g fill="#ffffff" opacity="0.5">
+    <ellipse cx="560" cy="60" rx="68" ry="14"/>
+    <ellipse cx="870" cy="48" rx="82" ry="16"/>
+    <circle cx="640" cy="26" r="2.2"/>
+    <circle cx="812" cy="34" r="1.8"/>
+    <circle cx="942" cy="24" r="2"/>
+  </g>
+
+  <!-- Siluet atap rumah kos Malang di luar jendela -->
+  <g>
+    <polygon points="468,148 564,66 660,148" fill="#6366a8"/>
+    <rect x="486" y="148" width="156" height="182" fill="#818cf8" opacity="0.85"/>
+    <polygon points="736,158 844,74 952,158" fill="#525594"/>
+    <rect x="752" y="158" width="184" height="172" fill="#6d72b8"/>
+    <!-- Jendela rumah seberang menyala hangat -->
+    <rect x="524" y="182" width="32" height="36" rx="3" fill="#fef08a"/>
+    <rect x="576" y="182" width="32" height="36" rx="3" fill="#fde047"/>
+    <rect x="524" y="242" width="32" height="36" rx="3" fill="#fef9c3"/>
+    <rect x="812" y="196" width="34" height="38" rx="3" fill="#fef08a"/>
+    <rect x="872" y="196" width="34" height="38" rx="3" fill="#fde047"/>
+    <!-- Pepohonan bawah -->
+    <circle cx="512" cy="322" r="34" fill="#4c6b7a"/>
+    <circle cx="560" cy="326" r="28" fill="#3f5d6b"/>
+    <circle cx="776" cy="324" r="32" fill="#4c6b7a"/>
+  </g>
+
+  <!-- Palang bingkai jendela -->
+  <rect x="722" y="0" width="16" height="330" fill="#3d3561"/>
+  <rect x="454" y="102" width="552" height="18" fill="#3d3561"/>
+  <!-- Kusen bawah jendela -->
+  <rect x="410" y="330" width="640" height="24" rx="4" fill="#5b4a7a"/>
+
+  <!-- Sorotan cahaya senja jatuh ke meja belajar -->
+  <polygon points="454,120 722,120 960,540 160,540" fill="url(#sunBeam)"/>
+
+  <!-- Tirai kiri & kanan -->
+  <path d="M276 0 L476 0 C456 116 426 196 392 260 L414 352 L286 352 C292 230 286 112 276 0 Z" fill="#a8576d"/>
+  <path d="M328 0 L412 0 C398 110 384 192 368 258 L374 352 L334 352 Z" fill="#8b4258" opacity="0.55"/>
+  <rect x="306" y="218" width="96" height="24" rx="10" fill="#e2a5b4" transform="rotate(-14 354 230)"/>
+
+  <path d="M976 0 L1140 0 L1132 352 L1020 352 C1006 232 992 120 976 0 Z" fill="#8b4258"/>
+
+  <!-- Poster dinding kiri -->
+  <rect x="34" y="36" width="152" height="214" rx="6" fill="#93c5fd" stroke="#1e293b" stroke-width="3"/>
+  <circle cx="106" cy="116" r="34" fill="#334155"/>
+  <path d="M68 214 C72 162 140 162 144 214 Z" fill="#c2410c"/>
+  <rect x="94" y="16" width="66" height="58" rx="4" fill="#fef3c7" stroke="#334155" stroke-width="2"/>
+
+  <!-- Lampu belajar arsitek kiri -->
+  <g stroke="#0f172a" stroke-width="4" stroke-linejoin="round">
+    <path d="M0 198 L244 82 L276 114" fill="none" stroke="#475569" stroke-width="16" stroke-linecap="round"/>
+    <path d="M0 198 L244 82" fill="none" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>
+    <path d="M236 146 L278 46 C318 32 374 52 400 102 L464 134 L252 192 Z" fill="#334155"/>
+    <ellipse cx="358" cy="164" rx="106" ry="20" fill="#fef08a" transform="rotate(-15 358 164)"/>
+  </g>
+
+  <!-- Pot tanaman bunga di kusen kanan -->
+  <g transform="translate(968 260)">
+    <polygon points="-32,42 32,42 24,104 -24,104" fill="#b45309" stroke="#78350f" stroke-width="3"/>
+    <rect x="-38" y="34" width="76" height="14" rx="4" fill="#c2410c"/>
+    <circle cx="-18" cy="8" r="22" fill="#4d7c0f"/>
+    <circle cx="18" cy="10" r="22" fill="#3f6212"/>
+    <circle cx="0" cy="-16" r="26" fill="#a855f7"/>
+    <circle cx="-22" cy="-2" r="18" fill="#c084fc"/>
+    <circle cx="24" cy="-2" r="18" fill="#9333ea"/>
+    <circle cx="0" cy="-16" r="6" fill="#fde047"/>
+  </g>
+
+  <!-- Rak buku kanan -->
+  <rect x="1116" y="20" width="164" height="520" fill="#332c54" stroke="#1e1b38" stroke-width="4"/>
+  <rect x="1136" y="196" width="144" height="14" fill="#4c4275"/>
+  <rect x="1136" y="356" width="144" height="14" fill="#4c4275"/>
+  <rect x="1146" y="396" width="24" height="130" rx="3" fill="#2563eb"/>
+  <rect x="1174" y="406" width="20" height="120" rx="3" fill="#0ea5e9"/>
+  <rect x="1198" y="390" width="26" height="136" rx="3" fill="#6366f1"/>
+
+  <!-- Meja belajar depan -->
+  <polygon points="0,384 786,384 714,540 0,540" fill="url(#deskTop)" stroke="#334155" stroke-width="3"/>
+  <!-- Tempat alat tulis -->
+  <rect x="18" y="294" width="112" height="96" rx="12" fill="#9a6b78" stroke="#334155" stroke-width="3"/>
+  <rect x="38" y="232" width="12" height="66" rx="3" fill="#facc15" transform="rotate(-10 44 265)"/>
+  <rect x="64" y="226" width="14" height="72" rx="3" fill="#3b82f6" transform="rotate(6 71 262)"/>
+  <rect x="92" y="238" width="12" height="60" rx="3" fill="#f472b6" transform="rotate(14 98 268)"/>
+
+  <!-- Tumpukan binder & buku di meja -->
+  <polygon points="184,344 336,314 480,350 326,384" fill="#818cf8" stroke="#1e293b" stroke-width="3"/>
+  <polygon points="184,344 326,384 326,408 184,368" fill="#4f46e5" stroke="#1e293b" stroke-width="3"/>
+  <polygon points="326,384 480,350 480,374 326,408" fill="#e2e8f0" stroke="#1e293b" stroke-width="3"/>
+
+  <!-- Buku catatan terbuka -->
+  <polygon points="240,478 398,412 606,442 466,522" fill="#ffffff" stroke="#334155" stroke-width="3"/>
+  <g stroke="#64748b" stroke-width="3" stroke-linecap="round">
+    <line x1="396" y1="436" x2="518" y2="452"/>
+    <line x1="376" y1="452" x2="498" y2="468"/>
+    <line x1="354" y1="468" x2="478" y2="484"/>
+  </g>
+
+  <!-- Kursi belajar kanan depan -->
+  <path d="M982 540 L1026 306 C1034 262 1084 246 1138 266 L1244 306 C1268 318 1280 344 1280 378 L1280 540 Z" fill="#6b5063" stroke="#1e1b38" stroke-width="4"/>
+  <path d="M1018 540 L1056 322 C1064 286 1096 276 1138 292 L1236 330 L1236 540 Z" fill="#87667d"/>
+</svg>

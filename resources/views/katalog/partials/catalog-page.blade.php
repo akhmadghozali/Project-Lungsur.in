@@ -32,9 +32,9 @@
 
     <section class="relative w-full">
         <div class="relative w-full h-[200px] sm:h-[360px] md:h-[430px] rounded-2xl sm:rounded-3xl overflow-hidden shadow-lg bg-slate-900">
-            <img src="{{ asset('images/katalog-hero.jpg') }}" 
+            <img src="{{ asset('images/katalog-hero.svg') }}" 
                  alt="Suasana Kamar Kos Mahasiswa Malang" 
-                 class="w-full h-full object-cover object-center filter brightness-[0.80] contrast-[1.05]">
+                 class="w-full h-full object-cover object-center filter brightness-[0.85] contrast-[1.03]">
             
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/40 to-slate-900/25"></div>
 

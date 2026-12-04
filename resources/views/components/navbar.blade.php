@@ -2,9 +2,13 @@
      @keydown.escape.window="mobileMenuOpen = false; userDropdownOpen = false; notifOpen = false"
      class="bg-white border-b border-slate-200/80 sticky top-0 z-40 shadow-2xs">
     <div class="w-full max-w-7xl 2xl:max-w-screen-2xl mx-auto px-3 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16 sm:h-20 items-center gap-2 lg:gap-4">
+        <div class="flex justify-between h-16 sm:h-20 items-center gap-2 xl:gap-3">
 
+<<<<<<< HEAD
             <div class="flex items-center gap-2 xl:gap-4 2xl:gap-6 shrink-0">
+=======
+            <div class="flex items-center gap-2 lg:gap-3 xl:gap-4 min-w-0">
+>>>>>>> a36d24e977cdbad9a9fa933afe96079389fcb84b
                 <a href="{{ url('/') }}" class="min-h-[44px] flex items-center gap-2 sm:gap-2.5 group shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 rounded-xl">
                     <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-blue-600 flex items-center justify-center shadow-sm shadow-blue-600/20 relative overflow-hidden group-hover:bg-blue-700 transition shrink-0">
                         <svg class="w-5 h-5 sm:w-6 sm:h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -21,7 +25,11 @@
                     </span>
                 </a>
 
+<<<<<<< HEAD
                 <div class="hidden xl:flex items-center gap-1 xl:gap-2 font-medium text-xs xl:text-sm text-slate-700 whitespace-nowrap">
+=======
+                <div class="hidden xl:flex items-center gap-0.5 2xl:gap-1 font-medium text-xs 2xl:text-sm text-slate-700 whitespace-nowrap min-w-0">
+>>>>>>> a36d24e977cdbad9a9fa933afe96079389fcb84b
                     <a href="{{ url('/') }}"
                        class="flex items-center gap-1.5 px-2.5 py-1.5 2xl:px-3 2xl:py-2 rounded-xl {{ request()->routeIs('home') ? 'text-blue-700 font-bold bg-blue-50' : 'text-slate-700 hover:text-blue-700 hover:bg-slate-50' }} transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
                         <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('home') ? 'text-blue-700' : 'text-slate-500' }}" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
@@ -61,7 +69,7 @@
                                 <svg class="w-4 h-4 shrink-0 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                                 </svg>
-                                <span><span class="hidden 2xl:inline">Peluang </span>Wanted Ads</span>
+                                <span>Peluang<span class="hidden 2xl:inline"> Wanted</span></span>
                             </a>
                         @else
                             <a href="{{ Route::has('auctions.index') ? route('auctions.index') : url('/lelang') }}"
@@ -99,6 +107,7 @@
                 </div>
             </div>
 
+<<<<<<< HEAD
             <!-- Bagian Tengah: Search Bar Fleksibel -->
             <form action="{{ Route::has('listings.index') ? route('listings.index') : url('/katalog') }}" method="GET"
                   class="hidden md:flex flex-1 min-w-[120px] max-w-[180px] lg:max-w-[220px] xl:max-w-xs relative transition-all duration-300">
@@ -116,6 +125,22 @@
 
             <!-- Bagian Kanan: Tombol Aksi, Ikon & Profil -->
             <div class="flex items-center gap-1.5 sm:gap-2 lg:gap-2.5 shrink-0 whitespace-nowrap">
+=======
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <form action="{{ Route::has('listings.index') ? route('listings.index') : url('/katalog') }}" method="GET"
+                      class="hidden md:flex relative w-28 sm:w-36 lg:w-40 xl:w-36 2xl:w-48 focus-within:w-40 sm:focus-within:w-44 lg:focus-within:w-48 xl:focus-within:w-44 2xl:focus-within:w-56 transition-all duration-300">
+                    <input type="text"
+                           name="q"
+                           value="{{ request('q') }}"
+                           placeholder="Cari barang..."
+                           class="w-full pl-8 pr-3 py-1.5 text-xs rounded-full border border-slate-300 bg-slate-50 text-slate-800 placeholder-slate-500 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition shadow-2xs">
+                    <button type="submit" class="absolute left-2.5 top-2 text-slate-500 hover:text-blue-700 cursor-pointer" aria-label="Cari">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                    </button>
+                </form>
+>>>>>>> a36d24e977cdbad9a9fa933afe96079389fcb84b
 
                 @auth
                     @php

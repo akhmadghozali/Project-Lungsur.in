@@ -11,9 +11,74 @@
 
     <div class="max-w-4xl mx-auto py-4 sm:py-8 px-4"
          x-data="{
+            draftKey: 'lungsurin_draft_auction_create_{{ auth()->id() ?? 'guest' }}_{{ $listing->id }}',
+            hasServerOld: {{ $errors->any() ? 'true' : 'false' }},
+            draftRestored: false,
+            isCompressing: false,
             startingPrice: @js((string) $initialStartPrice),
             bidIncrement: @js((string) $initialBidIncrement),
-            previewUrl: null
+            bidCap: @js((string) $initialBidCap),
+            previewUrl: null,
+
+            init() {
+                if (!this.hasServerOld) {
+                    try {
+                        const raw = localStorage.getItem(this.draftKey);
+                        if (raw) {
+                            const saved = JSON.parse(raw);
+                            let restoredAny = false;
+                            if (saved.startingPrice) { this.startingPrice = String(saved.startingPrice); restoredAny = true; }
+                            if (saved.bidIncrement) { this.bidIncrement = String(saved.bidIncrement); restoredAny = true; }
+                            if (saved.bidCap) { this.bidCap = String(saved.bidCap); restoredAny = true; }
+                            if (restoredAny) this.draftRestored = true;
+                        }
+                    } catch (_) {}
+                } else {
+                    this.saveDraft();
+                }
+
+                ['startingPrice', 'bidIncrement', 'bidCap'].forEach((k) => {
+                    this.$watch(k, () => this.saveDraft());
+                });
+            },
+
+            saveDraft() {
+                try {
+                    localStorage.setItem(this.draftKey, JSON.stringify({
+                        startingPrice: this.startingPrice,
+                        bidIncrement: this.bidIncrement,
+                        bidCap: this.bidCap,
+                    }));
+                } catch (_) {}
+            },
+
+            clearDraft() {
+                try { localStorage.removeItem(this.draftKey); } catch (_) {}
+                this.startingPrice = @js((string) ((int) $listing->price));
+                this.bidIncrement = '5000';
+                this.bidCap = '';
+                this.draftRestored = false;
+            },
+
+            async handleProofChange(event) {
+                const rawFile = event.target.files[0];
+                if (!rawFile) return;
+                this.isCompressing = true;
+                try {
+                    const optimized = typeof window.compressImageFile === 'function'
+                        ? await window.compressImageFile(rawFile, { maxWidth: 1200, maxHeight: 1200, maxBytes: 450 * 1024 })
+                        : rawFile;
+                    if (optimized !== rawFile) {
+                        const dt = new DataTransfer();
+                        dt.items.add(optimized);
+                        event.target.files = dt.files;
+                    }
+                    if (this.previewUrl) URL.revokeObjectURL(this.previewUrl);
+                    this.previewUrl = URL.createObjectURL(optimized);
+                } finally {
+                    this.isCompressing = false;
+                }
+            }
          }">
 
         {{-- Breadcrumb --}}
@@ -137,9 +202,16 @@
             {{-- Kolom Kanan: Form Aturan Lelang & Pembayaran QRIS --}}
             <div class="lg:col-span-7">
                 <div class="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-sm">
-                    <form action="{{ route('auctions.payment.store', $listing->id) }}" method="POST" enctype="multipart/form-data" class="space-y-6">
+                    <form action="{{ route('auctions.payment.store', $listing->id) }}" method="POST" enctype="multipart/form-data" @submit="try { localStorage.removeItem(draftKey); } catch (_) {}" class="space-y-6">
                         @csrf
                         <input type="hidden" name="payment_channel" value="qris">
+
+                        <div x-cloak x-show="draftRestored" class="px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-900">
+                            <span class="font-semibold">Draf pengaturan lelang dipulihkan otomatis. Silakan unggah ulang bukti QRIS jika halaman sempat dimuat ulang.</span>
+                            <button type="button" @click="clearDraft()" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-100 font-bold cursor-pointer">
+                                Reset Draf
+                            </button>
+                        </div>
 
                         {{-- Step 1: Pengaturan Sesi Lelang --}}
                         <div class="space-y-4">
@@ -161,9 +233,8 @@
                                            min="1000"
                                            step="1000"
                                            required
-                                           placeholder="Contoh: 50000"
-                                           class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                                    <p class="text-[11px] text-slate-400 mt-1">Kelipatan Rp 1.000 (min. Rp 1.000)</p>
+                                           class="w-full min-h-[44px] rounded-xl border border-slate-200 px-3.5 py-2.5 text-base sm:text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    <p class="text-[11px] text-slate-500 mt-1">Kelipatan Rp 1.000 (min. Rp 1.000)</p>
                                     @error('starting_price')
                                         <p class="text-rose-600 text-xs mt-1 font-semibold">{{ $message }}</p>
                                     @enderror
@@ -181,8 +252,7 @@
                                            min="1000"
                                            step="1000"
                                            required
-                                           placeholder="Contoh: 5000"
-                                           class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                           class="w-full min-h-[44px] rounded-xl border border-slate-200 px-3.5 py-2.5 text-base sm:text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
                                     <div class="flex flex-wrap gap-1.5 mt-1.5">
                                         @foreach ([1000, 5000, 10000, 25000] as $inc)
                                             <button type="button"
@@ -207,13 +277,13 @@
                                     <input type="number"
                                            name="bid_cap"
                                            id="bid_cap"
-                                           value="{{ $initialBidCap }}"
+                                           x-model="bidCap"
                                            min="2000"
                                            step="1000"
                                            required
-                                           placeholder="Contoh: 250000"
-                                           class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                                    <p class="text-[11px] text-slate-400 mt-1">Wajib diisi &gt; harga awal (kelipatan Rp 1.000).</p>
+                                           placeholder="Batas harga beli langsung"
+                                           class="w-full min-h-[44px] rounded-xl border border-slate-200 px-3.5 py-2.5 text-base sm:text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    <p class="text-[11px] text-slate-500 mt-1">Wajib diisi &gt; harga awal (kelipatan Rp 1.000).</p>
                                     @error('bid_cap')
                                         <p class="text-rose-600 text-xs mt-1 font-semibold">{{ $message }}</p>
                                     @enderror
@@ -294,7 +364,7 @@
                                            x-ref="fileInput"
                                            accept="image/png,image/jpeg,image/webp"
                                            required
-                                           @change="const file = $event.target.files[0]; if(file) { previewUrl = URL.createObjectURL(file); }"
+                                           @change="handleProofChange($event)"
                                            class="text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-100 file:text-emerald-800 hover:file:bg-emerald-200 cursor-pointer">
                                 </div>
                                 @error('proof_image')

@@ -448,7 +448,7 @@
                                 <label class="block text-xs font-bold text-slate-700 mb-1.5">
                                     Catatan Penawaran Tambahan (Opsional):
                                 </label>
-                                <textarea name="note" rows="3" placeholder="Contoh: Barang masih mulus, bisa nego tipis dan COD di area kampus UB/Polinema..." class="w-full p-3 text-xs sm:text-sm rounded-xl border border-slate-200 bg-white text-slate-800 placeholder-slate-400 focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-100"></textarea>
+                                <textarea name="note" rows="3" class="w-full p-3 text-xs sm:text-sm rounded-xl border border-slate-200 bg-white text-slate-800 placeholder-slate-400 focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-100"></textarea>
                             </div>
 
                             <div class="flex items-center gap-3 pt-2">
