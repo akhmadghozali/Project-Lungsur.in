@@ -117,7 +117,7 @@
         
         <div class="flex items-center justify-between gap-2 mb-3.5 sm:mb-4">
             <div class="flex items-center gap-2">
-                <x-icon name="thumbs-up" class="w-5 h-5 text-amber-600 shrink-0" />
+                <x-icon name="rocket" class="w-5 h-5 text-amber-600 shrink-0" />
                 <h2 class="text-lg sm:text-xl font-black text-slate-900 tracking-tight">Cek Iklan Pilihan</h2>
             </div>
 

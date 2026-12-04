@@ -143,10 +143,12 @@
         </svg>
         @break
 
-    {{-- Bolt / Boost --}}
+    {{-- Bolt / Boost Rocket (matching user uploaded rocket silhouette) --}}
     @case('bolt')
-        <svg {{ $attributes->merge(['class' => $class]) }} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+    @case('rocket')
+        <svg {{ $attributes->merge(['class' => $class]) }} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M20.3 3.7a1 1 0 0 0-1.15-.2c-4.35.63-7.95 2.52-10.37 5.34-.22.25-.42.51-.6.78l-2.37-.3a1.2 1.2 0 0 0-1.08.45L2.9 12.1a.9.9 0 0 0 .35 1.38l2.53 1.15.65.65-1.1 1.1a.85.85 0 0 0 0 1.2l1.09 1.09a.85.85 0 0 0 1.2 0l1.1-1.1.65.65 1.15 2.53a.9.9 0 0 0 1.38.35l2.33-1.83a1.2 1.2 0 0 0 .45-1.08l-.3-2.37c.27-.18.53-.38.78-.6 2.82-2.42 4.71-6.02 5.34-10.37a1 1 0 0 0-.2-1.15Zm-5.15 5.15a2.1 2.1 0 1 1-2.97 2.97 2.1 2.1 0 0 1 2.97-2.97Z"/>
+            <path d="M5.6 17.5a.9.9 0 0 1 1.27 1.27l-2.1 2.1a.9.9 0 1 1-1.27-1.27l2.1-2.1ZM4.1 15.2a.85.85 0 0 1 1.2 1.2l-1.5 1.5a.85.85 0 1 1-1.2-1.2l1.5-1.5ZM7.9 19a.85.85 0 0 1 1.2 1.2l-1.5 1.5a.85.85 0 1 1-1.2-1.2l1.5-1.5Z"/>
         </svg>
         @break
 

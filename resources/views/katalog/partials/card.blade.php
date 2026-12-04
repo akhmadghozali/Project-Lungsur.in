@@ -39,9 +39,7 @@
         <a href="{{ $detailUrl }}" class="block aspect-[4/3] rounded-2xl bg-slate-100 overflow-hidden relative border border-slate-200/60 mb-3 group/img focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
             @if ($boostedActive)
                 <div class="absolute top-2.5 left-2.5 bg-amber-400 text-slate-950 text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-lg shadow-2xs flex items-center gap-1 z-10">
-                    <svg class="w-3 h-3 text-slate-950 fill-current" viewBox="0 0 20 20" aria-hidden="true">
-                        <path d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z"/>
-                    </svg>
+                    <x-icon name="rocket" class="w-3.5 h-3.5 text-slate-950 shrink-0" />
                     <span>Pilihan</span>
                 </div>
             @endif

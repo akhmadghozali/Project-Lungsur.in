@@ -559,7 +559,7 @@
                         <div class="flex items-center gap-2">
                             @if (!($isCatalog ?? false) && empty($search))
                                 <div class="w-6 h-6 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center text-xs shrink-0">
-                                    <x-icon name="thumbs-up" class="w-3.5 h-3.5" />
+                                    <x-icon name="rocket" class="w-3.5 h-3.5" />
                                 </div>
                                 <h2 class="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
                                     Iklan Unggulan Pilihan
@@ -716,7 +716,7 @@
                         @empty
                             <div class="col-span-full rounded-2xl border border-dashed border-amber-300 bg-amber-50/40 px-6 py-12 sm:py-14 text-center">
                                 <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center mx-auto mb-3">
-                                    <x-icon name="thumbs-up" class="w-6 h-6" />
+                                    <x-icon name="rocket" class="w-6 h-6" />
                                 </div>
                                 <p class="text-sm font-bold text-slate-900">
                                     Belum ada iklan unggulan saat ini
