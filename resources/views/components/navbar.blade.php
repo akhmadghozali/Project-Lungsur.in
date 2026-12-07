@@ -154,59 +154,7 @@
                         </span>
                     </a>
 
-                    <div class="relative shrink-0" @click.outside="notifOpen = false">
-                        <button @click="notifOpen = !notifOpen; userDropdownOpen = false"
-                                type="button"
-                                class="relative min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 p-2.5 sm:p-2 text-slate-700 hover:text-blue-700 hover:bg-slate-100 rounded-full flex items-center justify-center transition shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-                                :aria-expanded="notifOpen.toString()"
-                                aria-label="Notifikasi">
-                            <x-icon name="bell" class="w-5 h-5" />
-                            <span id="navbar-notif-dot"
-                                  class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-600 ring-2 ring-white {{ $unreadChatCount > 0 ? '' : 'hidden' }}"></span>
-                        </button>
-
-                        <div x-show="notifOpen"
-                             x-cloak
-                             x-transition:enter="transition ease-out duration-150"
-                             x-transition:enter-start="opacity-0 scale-95"
-                             x-transition:enter-end="opacity-100 scale-100"
-                             x-transition:leave="transition ease-in duration-100"
-                             x-transition:leave-start="opacity-100 scale-100"
-                             x-transition:leave-end="opacity-0 scale-95"
-                             class="absolute right-0 mt-2 w-72 sm:w-80 bg-white border border-slate-200 rounded-2xl shadow-xl py-2.5 text-xs z-50">
-                            <div class="px-4 pb-2 border-b border-slate-100 flex items-center justify-between">
-                                <span class="font-bold text-slate-900 text-sm">Notifikasi Aktivitas</span>
-                                <span class="px-2 py-0.5 rounded-md font-bold {{ auth()->user()->isSeller() ? 'bg-emerald-50 text-emerald-800' : 'bg-blue-50 text-blue-700' }}">
-                                    {{ auth()->user()->isSeller() ? 'Penjual' : 'Pembeli' }}
-                                </span>
-                            </div>
-
-                            <div class="divide-y divide-slate-100 max-h-64 overflow-y-auto">
-                                @if($unreadChatCount > 0)
-                                    <a href="{{ route('chat.index') }}" class="flex items-start gap-3 px-4 py-3 hover:bg-blue-50/60 transition">
-                                        <span class="w-8 h-8 rounded-xl bg-blue-600 text-white font-bold flex items-center justify-center shrink-0">
-                                            {{ $unreadChatCount > 99 ? '99+' : $unreadChatCount }}
-                                        </span>
-                                        <div class="min-w-0 flex-1">
-                                            <p class="font-bold text-slate-900">Pesan Obrolan Belum Dibaca</p>
-                                            <p class="text-slate-600 mt-0.5 leading-snug">Anda memiliki {{ $unreadChatCount }} pesan baru di ruang negosiasi.</p>
-                                        </div>
-                                    </a>
-                                @else
-                                    <div class="px-4 py-5 text-center space-y-1">
-                                        <p class="font-bold text-slate-800">Belum Ada Pesan Baru</p>
-                                        <p class="text-slate-600 leading-relaxed">Seluruh percakapan dan aktivitas lelang Anda dapat dipantau melalui dasbor.</p>
-                                    </div>
-                                @endif
-                            </div>
-
-                            <div class="px-3 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
-                                <a href="{{ route('dashboard.history') }}" class="min-h-[38px] flex-1 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-center flex items-center justify-center transition">
-                                    Riwayat Transaksi
-                                </a>
-                            </div>
-                        </div>
-                    </div>
+                    <x-navbar-notification />
 
                     <div class="relative shrink-0" @click.outside="userDropdownOpen = false">
                         <button @click="userDropdownOpen = !userDropdownOpen; notifOpen = false"

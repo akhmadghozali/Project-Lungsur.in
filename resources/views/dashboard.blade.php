@@ -160,13 +160,14 @@
             offerBuyerName: '',
             offerSubmitting: false,
             showArchivedListings: false,
-            showArchivedAuctions: false,
-            showEditWantedModal: false,
-            editWantedId: null,
-            editWantedTitle: '',
-            editWantedCategoryId: '',
-            editWantedBudget: '',
-            editWantedDesc: '',
+            showArchivedAuctions: true,
+            showEditWantedModal: {{ $errors->any() && old('form_mode') === 'dashboard_edit_wanted' ? 'true' : 'false' }},
+            editWantedId: @js(old('form_mode') === 'dashboard_edit_wanted' ? old('editing_ad_id') : null),
+            editWantedTitle: @js(old('form_mode') === 'dashboard_edit_wanted' ? old('title', '') : ''),
+            editWantedCategoryId: @js((string) (old('form_mode') === 'dashboard_edit_wanted' ? old('category_id', '') : '')),
+            editWantedBudget: @js((string) (old('form_mode') === 'dashboard_edit_wanted' ? old('budget_max', '') : '')),
+            editWantedAddresses: @js(old('form_mode') === 'dashboard_edit_wanted' ? old('addresses', '') : ''),
+            editWantedDesc: @js(old('form_mode') === 'dashboard_edit_wanted' ? old('description', '') : ''),
             editWantedSubmitting: false,
             openOfferModal(adId, adTitle, buyerName) {
                 this.offerWantedAdId = adId;
@@ -185,6 +186,7 @@
                 this.editWantedTitle = ad.title;
                 this.editWantedCategoryId = String(ad.category_id);
                 this.editWantedBudget = ad.budget_max;
+                this.editWantedAddresses = ad.addresses || '';
                 this.editWantedDesc = ad.description;
                 this.editWantedSubmitting = false;
                 this.showEditWantedModal = true;
@@ -556,36 +558,58 @@
                                     @click="showArchivedAuctions = !showArchivedAuctions"
                                     class="w-full min-h-[44px] flex items-center justify-between px-4 py-3 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-left transition cursor-pointer">
                                 <div class="flex items-center gap-2.5">
-                                    <span class="text-xs sm:text-sm font-black text-slate-800">Arsip Lelang Selesai</span>
-                                    <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700">{{ $archivedAuctionsCount }}</span>
+                                    <span class="text-xs sm:text-sm font-black text-slate-800">Riwayat &amp; Pemenang Lelang Selesai</span>
+                                    <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">{{ $archivedAuctionsCount }}</span>
                                 </div>
                                 <span class="text-xs font-bold text-slate-600" x-text="showArchivedAuctions ? 'Sembunyikan' : 'Tampilkan'"></span>
                             </button>
 
                             <div x-show="showArchivedAuctions" x-cloak class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                                 @foreach ($archivedAuctions as $archAucListing)
-                                    @php $archAuc = $archAucListing->auction; @endphp
+                                    @php
+                                        $archAuc = $archAucListing->auction;
+                                        $winnerUser = $archAuc->winner ?? $archAuc->highestBid?->user;
+                                    @endphp
                                     <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50/70 flex flex-col justify-between space-y-3">
                                         <div class="space-y-2">
-                                            <div class="flex items-center justify-between text-xs">
-                                                <span class="text-slate-600 font-semibold">{{ $archAucListing->category->name ?? 'Lelang' }}</span>
-                                                <span class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase bg-slate-700 text-white">Selesai &amp; Diarsipkan</span>
+                                            <div class="flex items-center justify-between gap-2 text-xs">
+                                                <span class="text-slate-600 font-semibold truncate">{{ $archAucListing->category->name ?? 'Lelang' }}</span>
+                                                <span class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase shrink-0 {{ $winnerUser ? 'bg-emerald-700 text-white' : 'bg-slate-700 text-white' }}">
+                                                    {{ $winnerUser ? 'Ada Pemenang' : 'Tanpa Penawar' }}
+                                                </span>
                                             </div>
                                             <h3 class="font-bold text-sm text-slate-900 line-clamp-1">{{ $archAucListing->title }}</h3>
-                                            <div class="p-3 rounded-xl bg-white border border-slate-200/80 space-y-1 text-xs">
-                                                <div class="flex justify-between">
+                                            <div class="p-3 rounded-xl bg-white border border-slate-200/80 space-y-1.5 text-xs">
+                                                <div class="flex justify-between gap-2">
                                                     <span class="text-slate-600">Harga Akhir:</span>
                                                     <span class="font-black text-emerald-700">Rp {{ number_format($archAuc->highestBid?->bid_amount ?? $archAuc->starting_price ?? 0, 0, ',', '.') }}</span>
                                                 </div>
-                                                <div class="flex justify-between">
+                                                <div class="flex justify-between gap-2">
                                                     <span class="text-slate-600">Pemenang:</span>
-                                                    <span class="font-bold text-slate-900">{{ $archAuc->highestBid?->user?->name ?? 'Tidak ada penawar' }}</span>
+                                                    <span class="font-bold text-slate-900 text-right">{{ $winnerUser?->name ?? 'Tidak ada penawar' }}</span>
+                                                </div>
+                                                @if ($winnerUser?->campus)
+                                                    <div class="flex justify-between gap-2">
+                                                        <span class="text-slate-600">Kampus:</span>
+                                                        <span class="font-semibold text-slate-700 text-right truncate">{{ $winnerUser->campus }}</span>
+                                                    </div>
+                                                @endif
+                                                <div class="flex justify-between gap-2">
+                                                    <span class="text-slate-600">Total Tawaran:</span>
+                                                    <span class="font-semibold text-slate-700">{{ $archAuc->bids->count() }} tawaran</span>
                                                 </div>
                                             </div>
                                         </div>
-                                        <a href="{{ route('auctions.show', $archAuc->id) }}" class="w-full min-h-[40px] py-2 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 font-bold text-xs flex items-center justify-center transition">
-                                            Lihat Hasil Lelang &rarr;
-                                        </a>
+                                        <div class="flex items-center gap-2">
+                                            <a href="{{ route('auctions.show', $archAuc->id) }}" class="flex-1 min-h-[40px] py-2 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 font-bold text-xs flex items-center justify-center transition">
+                                                Detail &amp; Riwayat
+                                            </a>
+                                            @if ($winnerUser)
+                                                <a href="{{ route('chat.index') }}" class="flex-1 min-h-[40px] py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center justify-center transition">
+                                                    Chat Pemenang
+                                                </a>
+                                            @endif
+                                        </div>
                                     </div>
                                 @endforeach
                             </div>
@@ -754,6 +778,7 @@
                                                     'title' => $ad->title,
                                                     'category_id' => $ad->category_id,
                                                     'budget_max' => (int) $ad->budget_max,
+                                                    'addresses' => $ad->addresses,
                                                     'description' => $ad->description,
                                                 ];
                                             @endphp
@@ -945,9 +970,20 @@
                         <form :action="'/cari-barang/' + editWantedId" method="POST" @submit="editWantedSubmitting = true" class="space-y-4">
                             @csrf
                             @method('PUT')
+                            <input type="hidden" name="form_mode" value="dashboard_edit_wanted">
+                            <input type="hidden" name="editing_ad_id" :value="editWantedId">
+
+                            @if ($errors->any() && old('form_mode') === 'dashboard_edit_wanted')
+                                <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 space-y-1">
+                                    @foreach ($errors->all() as $err)
+                                        <p class="font-semibold">{{ $err }}</p>
+                                    @endforeach
+                                </div>
+                            @endif
+
                             <div>
                                 <label for="dash_edit_wanted_title" class="block text-xs font-bold text-slate-700 mb-1.5">Judul Barang Dicari</label>
-                                <input id="dash_edit_wanted_title" type="text" name="title" x-model="editWantedTitle" required minlength="5" maxlength="120"
+                                <input id="dash_edit_wanted_title" type="text" name="title" x-model="editWantedTitle" required minlength="5" maxlength="200"
                                        class="w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-sm rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100">
                             </div>
 
@@ -966,6 +1002,12 @@
                                     <input id="dash_edit_wanted_budget" type="number" name="budget_max" x-model="editWantedBudget" required min="1000" step="1000"
                                            class="w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-sm rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-none focus:border-blue-600">
                                 </div>
+                            </div>
+
+                            <div>
+                                <label for="dash_edit_wanted_addresses" class="block text-xs font-bold text-slate-700 mb-1.5">Area / Lokasi Kos Pertemuan</label>
+                                <input id="dash_edit_wanted_addresses" type="text" name="addresses" x-model="editWantedAddresses" required maxlength="255"
+                                       class="w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-sm rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100">
                             </div>
 
                             <div>

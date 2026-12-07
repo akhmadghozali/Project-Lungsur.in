@@ -154,12 +154,16 @@ class User extends Authenticatable
     }
 
     /**
-     * URL avatar profil (mengutamakan foto Google OAuth, fallback ke Gravatar email).
+     * URL avatar profil (mengutamakan foto upload lokal / Google OAuth, fallback ke Gravatar email).
      */
     public function avatarUrl(int $size = 160): string
     {
-        if (! empty($this->avatar) && filter_var($this->avatar, FILTER_VALIDATE_URL)) {
-            return $this->avatar;
+        if (! empty($this->avatar)) {
+            if (filter_var($this->avatar, FILTER_VALIDATE_URL)) {
+                return $this->avatar;
+            }
+
+            return asset('storage/' . ltrim($this->avatar, '/'));
         }
 
         $hash = md5(strtolower(trim((string) $this->email)));
