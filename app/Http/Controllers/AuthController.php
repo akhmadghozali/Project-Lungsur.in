@@ -246,6 +246,31 @@ class AuthController extends Controller
      */
     public function register(Request $request)
     {
+        $normalizedEmail = strtolower(trim((string) $request->input('email', '')));
+        if ($normalizedEmail !== '') {
+            $request->merge(['email' => $normalizedEmail]);
+
+            $existingAccount = User::withTrashed()
+                ->whereRaw('LOWER(email) = ?', [$normalizedEmail])
+                ->first();
+
+            if ($existingAccount) {
+                if (PendingAccountCleanupService::isExpiredPending($existingAccount)) {
+                    PendingAccountCleanupService::purgeExpiredUser($existingAccount);
+                } elseif ($existingAccount->verification_status === 'rejected' || $existingAccount->trashed()) {
+                    if (! empty($existingAccount->ktm_image_path)) {
+                        if (Storage::disk('local')->exists($existingAccount->ktm_image_path)) {
+                            Storage::disk('local')->delete($existingAccount->ktm_image_path);
+                        }
+                        if (Storage::disk('public')->exists($existingAccount->ktm_image_path)) {
+                            Storage::disk('public')->delete($existingAccount->ktm_image_path);
+                        }
+                    }
+                    $existingAccount->forceDelete();
+                }
+            }
+        }
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:150'],
             'email' => ['required', 'string', 'email:filter', 'max:150', 'unique:users,email'],

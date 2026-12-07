@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Mail\KtmRejectedMail;
 use App\Models\User;
 use App\Services\PendingAccountCleanupService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 
 class AdminVerificationController extends Controller
@@ -131,9 +133,15 @@ class AdminVerificationController extends Controller
             'verified_at' => now(),
         ]);
 
+        try {
+            Mail::to($user->email)->send(new KtmRejectedMail($user->name, $validated['rejection_reason']));
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
         return redirect()
             ->route('admin.verifications.index')
-            ->with('success', "Akun {$user->name} ditolak.");
+            ->with('success', "Akun {$user->name} ditolak dan email perintah daftar ulang telah dikirim.");
     }
 
     /**
