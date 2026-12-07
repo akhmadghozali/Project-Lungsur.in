@@ -189,4 +189,21 @@
     <p class="mt-3 text-xs text-slate-600 leading-relaxed max-w-sm mx-auto">
         Unduh gambar QRIS lalu pindai dari galeri aplikasi GoPay, OVO, DANA, ShopeePay, atau Mobile Banking. Setelah bayar, unggah bukti transfer di bawah ini.
     </p>
+
+    <div class="mt-4 text-left rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 sm:p-4 space-y-2 text-xs text-slate-700">
+        <div class="font-bold text-slate-900">Ketentuan Selisih Transfer (Kurang / Lebih Bayar)</div>
+        <ul class="list-disc list-inside space-y-1 leading-relaxed text-[11px] sm:text-xs">
+            <li><strong>Kurang bayar:</strong> Pembayaran akan ditolak dengan catatan nominal kekurangan. Silakan transfer sisa kekurangannya lalu unggah ulang bukti transfer gabungan/terbaru.</li>
+            <li><strong>Lebih bayar:</strong> Layanan tetap akan disetujui oleh admin, dan selisih kelebihan transfer dapat dikembalikan manual melalui WhatsApp Admin dengan melampirkan bukti mutasi.</li>
+        </ul>
+        <div class="pt-1 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/70">
+            <span class="text-[11px] text-slate-600">Butuh bantuan atau klaim kelebihan transfer?</span>
+            <a href="https://wa.me/6285791402413?text={{ rawurlencode('Halo Admin Lungsur.in, saya ingin konfirmasi/klaim selisih pembayaran QRIS (Rp ' . number_format($amount, 0, ',', '.') . '). Berikut bukti mutasi saya:') }}"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition">
+                <span>WhatsApp Admin (+62 857-9140-2413)</span>
+            </a>
+        </div>
+    </div>
 </div>

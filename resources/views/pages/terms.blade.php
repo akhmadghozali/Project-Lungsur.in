@@ -206,6 +206,13 @@
                         <li>
                             <strong class="text-slate-900">Ketentuan Bukti Pembayaran &amp; Kebijakan Non-Refundable:</strong> Penjual wajib mengunggah tangkapan layar atau foto bukti transfer yang sah (format JPG, JPEG, PNG, atau WEBP maksimal 2 MB). Biaya layanan yang telah diverifikasi dan mengaktifkan fitur bersifat final serta tidak dapat ditarik kembali (<em>non-refundable</em>). Apabila pengajuan ditolak karena bukti tidak valid, administrator mencantumkan catatan alasan penolakan agar penjual dapat memperbaiki pengajuan.
                         </li>
+                        <li>
+                            <strong class="text-slate-900">Penanganan Selisih Transfer (Kurang Bayar &amp; Lebih Bayar):</strong>
+                            Apabila nominal transfer <strong>kurang dari Rp5.000</strong>, administrator akan menolak pengajuan dengan catatan nominal kekurangan agar pengguna mentransfer sisa kekurangannya lalu mengunggah ulang bukti transfer gabungan/terbaru.
+                            Apabila nominal transfer <strong>melebihi Rp5.000</strong>, administrator tetap menyetujui dan mengaktifkan layanan, sedangkan selisih kelebihan transfer dapat diklaim pengembaliannya secara manual dengan menghubungi WhatsApp Admin resmi di
+                            <a href="https://wa.me/6285791402413" target="_blank" rel="noopener noreferrer" class="font-bold text-blue-700 hover:underline">+62 857-9140-2413</a>
+                            beserta bukti mutasi transaksi.
+                        </li>
                     </ul>
                 </section>
 

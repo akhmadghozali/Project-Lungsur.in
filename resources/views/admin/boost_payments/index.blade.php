@@ -27,10 +27,12 @@
         rejectModalOpen: false, 
         rejectActionUrl: '', 
         rejectInvoice: '',
+        rejectNote: '',
         profileOpen: false,
         openReject(url, invoice) {
             this.rejectActionUrl = url;
             this.rejectInvoice = invoice;
+            this.rejectNote = '';
             this.rejectModalOpen = true;
         }
      }">
@@ -121,6 +123,12 @@
                         Tinjau bukti struk transfer/QRIS manual (Rp 5.000 / 30 Hari). Begitu disetujui, iklan otomatis diprioritaskan di posisi teratas katalog.
                     </p>
                 </div>
+            </div>
+
+            <div class="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 text-xs text-slate-700 space-y-1.5">
+                <div class="font-bold text-amber-950">SOP Penanganan Selisih Transfer Manual</div>
+                <p><strong>Kurang bayar:</strong> Klik <strong>Tolak</strong> dengan catatan nominal kekurangan (misal: <em>"Nominal kurang Rp 1.000, silakan transfer kekurangannya Rp 1.000 lalu unggah ulang bukti transfer gabungan / terbaru"</em>).</p>
+                <p><strong>Lebih bayar:</strong> Tetap klik <strong>Setujui</strong> agar layanan aktif, lalu selisih kelebihan transfer dikembalikan manual via WhatsApp Admin (<a href="https://wa.me/6285791402413" target="_blank" rel="noopener noreferrer" class="font-bold text-emerald-700 hover:underline">+62 857-9140-2413</a>) setelah pengguna mengirim bukti mutasi.</p>
             </div>
 
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -336,11 +344,19 @@
             <form :action="rejectActionUrl" method="POST" class="space-y-4">
                 @csrf
                 <div>
-                    <label for="rejection_note" class="block text-xs font-bold text-slate-800 mb-1.5">
-                        Alasan Penolakan Transaksi <span class="text-rose-600">*</span>
-                    </label>
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <label for="rejection_note" class="block text-xs font-bold text-slate-800">
+                            Alasan Penolakan Transaksi <span class="text-rose-600">*</span>
+                        </label>
+                        <button type="button"
+                                @click="rejectNote = 'Nominal kurang Rp 1.000, silakan transfer kekurangannya Rp 1.000 lalu unggah ulang bukti transfer gabungan / terbaru.'"
+                                class="text-[11px] font-bold text-amber-700 hover:text-amber-800 hover:underline cursor-pointer">
+                            Isi Template Kurang Bayar
+                        </button>
+                    </div>
                     <textarea name="rejection_note" 
                               id="rejection_note" 
+                              x-model="rejectNote"
                               rows="3" 
                               required 
                               class="w-full rounded-xl border border-slate-300 p-3 text-base sm:text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500 bg-white"></textarea>
