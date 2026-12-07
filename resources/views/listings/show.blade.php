@@ -966,15 +966,6 @@
                             @endif
                         </div>
                     @endguest
-
-                    <p class="ld-campus-domains mt-3">
-                        Mendukung civitas UB, Polinema, UM, UMM, dan UIN Maliki Malang
-                    </p>
-
-                    <div class="ld-benefits">
-                        <div class="ld-benefit">Komunitas Kampus Malang</div>
-                        <div class="ld-benefit">Tanpa Biaya Perantara</div>
-                    </div>
                 </section>
 
                 <div class="ld-tips-card">

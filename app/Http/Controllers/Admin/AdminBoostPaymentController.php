@@ -114,6 +114,19 @@ class AdminBoostPaymentController extends Controller
             'rejection_note' => $reason,
         ]);
 
+        try {
+            $listingTitle = $boostPayment->listing?->title ?? 'iklan Anda';
+            $boostPayment->user?->notify(new LungsurinNotification(
+                title: 'Pembayaran Boost Ditolak',
+                message: "Pembayaran {$boostPayment->invoice_code} untuk \"{$listingTitle}\" ditolak: {$reason}",
+                type: 'payment_rejected',
+                role: 'penjual',
+                url: route('boost.create', $boostPayment->listing_id)
+            ));
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
         return redirect()->route('admin.payments.boost')
             ->with('warning', "Pembayaran {$boostPayment->invoice_code} untuk iklan \"{$boostPayment->listing->title}\" telah ditolak.");
     }

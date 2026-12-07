@@ -7,7 +7,7 @@
 
         <div class="bg-white border border-slate-200 rounded-2xl shadow-xs p-6 sm:p-8"
              x-data="{
-                 previewUrl: @js($user->avatar ? asset('storage/' . $user->avatar) : null),
+                 previewUrl: @js($user->avatar ? $user->avatarUrl(160) : null),
                  handleFileChange(event) {
                      const file = event.target.files[0];
                      if (file) {

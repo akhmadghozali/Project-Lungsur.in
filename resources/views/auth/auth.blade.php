@@ -8,6 +8,7 @@
     <title x-text="mode === 'register' ? 'Buat Akun - Lungsur.in' : (mode === 'forgot_password' ? 'Lupa Password - Lungsur.in' : (mode === 'reset_password' ? 'Reset Password - Lungsur.in' : 'Login - Lungsur.in'))">
         {{ ($initialMode ?? (request()->is('register') ? 'register' : (request()->is('forgot-password') ? 'forgot_password' : (request()->is('reset-password') ? 'reset_password' : 'login')))) === 'register' ? 'Buat Akun - Lungsur.in' : 'Login - Lungsur.in' }}
     </title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
