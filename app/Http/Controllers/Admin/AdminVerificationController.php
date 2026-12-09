@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Mail\KtmApprovedMail;
 use App\Mail\KtmRejectedMail;
 use App\Models\User;
+use App\Notifications\LungsurinNotification;
 use App\Services\PendingAccountCleanupService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -101,9 +103,27 @@ class AdminVerificationController extends Controller
             'verified_at' => now(),
         ]);
 
+        try {
+            Mail::to($user->email)->send(new KtmApprovedMail($user->name));
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        try {
+            $user->notify(new LungsurinNotification(
+                title: 'Akun KTM Anda Telah Diverifikasi',
+                message: 'Selamat! Verifikasi KTM Anda telah disetujui admin. Akun Anda kini aktif sepenuhnya.',
+                type: 'account_verified',
+                role: 'pelanggan',
+                url: route('dashboard')
+            ));
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
         return redirect()
             ->route('admin.verifications.index')
-            ->with('success', "Akun {$user->name} berhasil diverifikasi.");
+            ->with('success', "Akun {$user->name} berhasil diverifikasi dan email pemberitahuan telah dikirim.");
     }
 
     public function reject(Request $request, User $user)
