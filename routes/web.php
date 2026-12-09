@@ -157,11 +157,13 @@ Route::get('/lelang/{id}', [AuctionController::class, 'webShow'])
     ->name('auctions.show');
 
 Route::get('/lelang/{id}/status', [AuctionController::class, 'show'])
+    ->middleware('throttle:60,1')
     ->whereNumber('id')
     ->name('auctions.status');
 
-// Menutup lelang ketika countdown habis
+// Menutup lelang ketika countdown habis (wajib autentikasi & dibatasi rate limit)
 Route::post('/lelang/{id}/expire', [AuctionController::class, 'expire'])
+    ->middleware(['auth', 'throttle:30,1'])
     ->whereNumber('id')
     ->name('auctions.expire');
 

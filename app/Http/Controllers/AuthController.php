@@ -92,54 +92,25 @@ class AuthController extends Controller
                 ->withErrors(['email' => $limitMsg]);
         }
 
-        // Cek apakah akun masih pending > 24 jam sebelum mencoba login
-        $existingUser = User::where('email', $email)->first();
-
-        if ($existingUser && PendingAccountCleanupService::isExpiredPending($existingUser)) {
-            PendingAccountCleanupService::purgeExpiredUser($existingUser);
-            $expiredMsg = "Masa verifikasi KTM akun {$email} telah melewati 1x24 jam dan akun dihapus otomatis. Perintah daftar ulang telah dikirim ke email Anda.";
-
-            if ($request->wantsJson()) {
-                return response()->json([
-                    'status' => 'pending_expired',
-                    'message' => $expiredMsg,
-                    'redirect' => route('register'),
-                ], 403);
-            }
-
-            return redirect()->route('register')
-                ->withInput(['mode' => 'register', 'email' => $email])
-                ->with('error', $expiredMsg);
-        }
-
         $remember = $request->boolean('remember');
 
         if (!Auth::attempt($credentials, $remember)) {
             RateLimiter::hit($throttleKey, 60);
             RateLimiter::hit($ipThrottleKey, 60);
 
-            if (! $existingUser) {
-                $failField = 'email';
-                $failMsg = 'Alamat email tersebut belum terdaftar di Lungsur.in. Silakan periksa kembali atau buat akun baru.';
-            } else {
-                $remaining = max(0, 5 - RateLimiter::attempts($throttleKey));
-                $failField = 'password';
-                $failMsg = $remaining > 0
-                    ? "Kata sandi yang Anda masukkan salah. Sisa percobaan sebelum pembatasan: {$remaining} kali."
-                    : 'Kata sandi salah dan batas percobaan tercapai. Silakan tunggu 60 detik sebelum mencoba lagi.';
-            }
+            $failMsg = 'Email atau kata sandi salah.';
 
             if ($request->wantsJson()) {
                 return response()->json([
                     'status' => 'error',
                     'message' => $failMsg,
-                    'errors' => [$failField => [$failMsg]],
+                    'errors' => ['email' => [$failMsg]],
                 ], 401);
             }
 
             return redirect()->route('login')
                 ->withInput(['mode' => 'login', 'email' => $email])
-                ->withErrors([$failField => $failMsg]);
+                ->withErrors(['email' => $failMsg]);
         }
 
         RateLimiter::clear($throttleKey);
@@ -255,9 +226,7 @@ class AuthController extends Controller
                 ->first();
 
             if ($existingAccount) {
-                if (PendingAccountCleanupService::isExpiredPending($existingAccount)) {
-                    PendingAccountCleanupService::purgeExpiredUser($existingAccount);
-                } elseif ($existingAccount->verification_status === 'rejected' || $existingAccount->trashed()) {
+                if ($existingAccount->verification_status === 'rejected' || $existingAccount->trashed()) {
                     if (! empty($existingAccount->ktm_image_path)) {
                         if (Storage::disk('local')->exists($existingAccount->ktm_image_path)) {
                             Storage::disk('local')->delete($existingAccount->ktm_image_path);
@@ -445,57 +414,23 @@ class AuthController extends Controller
             'otp.digits' => 'Kode OTP harus berupa 6 digit angka.',
         ]);
 
-        $cacheKey = 'reg_otp_' . md5(strtolower($validated['email']));
+        $email = strtolower(trim($validated['email']));
+        $cacheKey = 'reg_otp_' . md5($email);
+
+        if (User::where('email', $email)->exists()) {
+            Cache::forget($cacheKey);
+            $errorMsg = 'Email sudah terdaftar. Silakan masuk menggunakan akun Anda.';
+
+            if ($request->wantsJson()) {
+                return response()->json(['status' => 'error', 'message' => $errorMsg], 422);
+            }
+
+            return redirect()->route('login')->with('info', $errorMsg);
+        }
+
         $cached = Cache::get($cacheKey);
 
         if (!$cached) {
-            // Cek apakah akun ini sudah terdaftar dan terverifikasi (mencegah false error jika ada duplikasi request/race condition)
-            $alreadyRegisteredUser = User::where('email', strtolower($validated['email']))->first();
-            if ($alreadyRegisteredUser && $alreadyRegisteredUser->email_verified_at) {
-
-                // Periksa status pemblokiran sebelum login otomatis melalui OTP.
-                $alreadyRegisteredUser->refreshBanStatus();
-
-                if (in_array($alreadyRegisteredUser->status, ['suspended', 'banned'], true)) {
-                    $errorMsg = $alreadyRegisteredUser->status === 'banned'
-                        ? 'Akun Anda diblokir secara permanen karena pelanggaran ketentuan platform.'
-                        : 'Akun Anda sedang diblokir sementara karena pelanggaran ketentuan platform.';
-
-                    if ($request->wantsJson()) {
-                        return response()->json([
-                            'status' => 'account_banned',
-                            'message' => $errorMsg,
-                        ], 403);
-                    }
-
-                    return redirect()->route('login')->with('error', $errorMsg);
-                }
-
-                if ($alreadyRegisteredUser->email_type === 'campus') {
-                    Auth::login($alreadyRegisteredUser);
-                    if ($request->wantsJson()) {
-                        return response()->json([
-                            'status' => 'success',
-                            'message' => 'Verifikasi email berhasil! Selamat datang di Lungsur.in, ' . $alreadyRegisteredUser->name . '.',
-                            'redirect' => route('dashboard'),
-                            'user' => $alreadyRegisteredUser,
-                        ], 200);
-                    }
-                    return redirect()->intended(route('dashboard'))
-                        ->with('success', 'Verifikasi email berhasil! Akun kampus Anda telah aktif.');
-                } else {
-                    if ($request->wantsJson()) {
-                        return response()->json([
-                            'status' => 'pending_verification',
-                            'message' => 'Verifikasi email berhasil! Berkas KTM Anda sedang dalam antrean verifikasi administrator.',
-                            'redirect' => route('login'),
-                            'user' => $alreadyRegisteredUser,
-                        ], 200);
-                    }
-                    return redirect()->route('login')->with('info', 'Verifikasi email berhasil! Akun Anda sedang dalam antrean verifikasi berkas KTM oleh admin (maksimal 1x24 jam).');
-                }
-            }
-
             $errorMsg = 'Sesi verifikasi OTP telah kedaluwarsa atau tidak ditemukan. Silakan kirim ulang OTP atau lakukan pendaftaran kembali.';
             if ($request->wantsJson()) {
                 return response()->json(['status' => 'error', 'message' => $errorMsg], 422);
@@ -513,8 +448,8 @@ class AuthController extends Controller
             return back()->with('error', $errorMsg);
         }
 
-        // Cek kecocokan kode OTP
-        if ($cached['otp'] !== $validated['otp']) {
+        // Cek kecocokan kode OTP secara constant-time
+        if (!hash_equals((string) ($cached['otp'] ?? ''), trim($validated['otp']))) {
             $cached['attempts'] = ($cached['attempts'] ?? 0) + 1;
             Cache::put($cacheKey, $cached, now()->addMinutes(10));
             $remaining = 5 - $cached['attempts'];
@@ -543,16 +478,23 @@ class AuthController extends Controller
         // Hapus cache OTP setelah berhasil
         Cache::forget($cacheKey);
 
+        $safeUserPayload = [
+            'id' => $user->id,
+            'name' => $user->name,
+            'role' => $user->role,
+        ];
+
         if ($cached['email_type'] === 'campus') {
             // Email kampus langsung login otomatis
             Auth::login($user);
+            $request->session()->regenerate();
 
             if ($request->wantsJson()) {
                 return response()->json([
                     'status' => 'success',
                     'message' => 'Verifikasi email berhasil! Selamat datang di Lungsur.in, ' . $user->name . '.',
                     'redirect' => route('dashboard'),
-                    'user' => $user,
+                    'user' => $safeUserPayload,
                 ], 200);
             }
 
@@ -565,7 +507,7 @@ class AuthController extends Controller
                     'status' => 'pending_verification',
                     'message' => 'Verifikasi email berhasil! Berkas KTM Anda sedang dalam antrean verifikasi administrator.',
                     'redirect' => route('login'),
-                    'user' => $user,
+                    'user' => $safeUserPayload,
                 ], 200);
             }
 
@@ -665,7 +607,7 @@ class AuthController extends Controller
         }
 
         try {
-            return Socialite::driver('google')->stateless()->redirect();
+            return Socialite::driver('google')->redirect();
         } catch (\Throwable $e) {
             report($e);
             return redirect()->route('login')->with('error', 'Gagal menghubungkan ke layanan Google: ' . $e->getMessage());
@@ -682,7 +624,7 @@ class AuthController extends Controller
         }
 
         try {
-            $googleUser = Socialite::driver('google')->stateless()->user();
+            $googleUser = Socialite::driver('google')->user();
         } catch (\Throwable $e) {
             report($e);
             return redirect()->route('login')->with('error', 'Gagal mengautentikasi akun Google: ' . $e->getMessage());
@@ -941,40 +883,34 @@ class AuthController extends Controller
         ]);
 
         $email = strtolower(trim($validated['email']));
+        $genericMsg = 'Jika alamat email tersebut terdaftar di Lungsur.in, kode OTP 6-digit telah dikirimkan. Silakan periksa kotak masuk atau folder spam Anda.';
+
         $user = User::where('email', $email)->first();
 
-        if (!$user) {
-            return back()->with('error', 'Alamat email tidak terdaftar di sistem Lungsur.in.')
-                ->withInput(['mode' => 'forgot_password', 'email' => $email]);
+        if ($user) {
+            $cacheKey = 'pwd_reset_otp_' . md5($email);
+            $cached = Cache::get($cacheKey);
+
+            if (!($cached && isset($cached['cooldown']) && now()->timestamp < $cached['cooldown'])) {
+                $otp = (string) random_int(100000, 999999);
+
+                Cache::put($cacheKey, [
+                    'email' => $email,
+                    'otp' => $otp,
+                    'attempts' => 0,
+                    'cooldown' => now()->addSeconds(60)->timestamp,
+                ], now()->addMinutes(15));
+
+                try {
+                    Mail::to($email)->send(new PasswordResetOtpMail($user->name, $otp));
+                } catch (\Throwable $e) {
+                    report($e);
+                }
+            }
         }
 
-        $cacheKey = 'pwd_reset_otp_' . md5($email);
-        $cached = Cache::get($cacheKey);
-
-        if ($cached && isset($cached['cooldown']) && now()->timestamp < $cached['cooldown']) {
-            $remaining = $cached['cooldown'] - now()->timestamp;
-            return redirect()->route('password.reset', ['email' => $email])
-                ->with('warning', "Mohon tunggu {$remaining} detik sebelum meminta kode OTP reset password baru.")
-                ->with('reset_email', $email);
-        }
-
-        $otp = (string) random_int(100000, 999999);
-
-        Cache::put($cacheKey, [
-            'email' => $email,
-            'otp' => $otp,
-            'attempts' => 0,
-            'cooldown' => now()->addSeconds(60)->timestamp,
-        ], now()->addMinutes(15));
-
-        try {
-            Mail::to($email)->send(new PasswordResetOtpMail($user->name, $otp));
-        } catch (\Throwable $e) {
-            report($e);
-        }
-
-        return redirect()->route('password.reset', ['email' => $email])
-            ->with('success', "Kode OTP 6-digit telah dikirimkan ke {$email}. Silakan periksa kotak masuk atau spam email Anda.")
+        return redirect()->route('password.reset')
+            ->with('success', $genericMsg)
             ->with('reset_email', $email);
     }
 
@@ -1014,19 +950,14 @@ class AuthController extends Controller
         ]);
 
         $email = strtolower(trim($validated['email']));
-        $user = User::where('email', $email)->first();
-
-        if (!$user) {
-            return back()->with('error', 'Akun dengan email ini tidak ditemukan.')
-                ->withInput(['mode' => 'reset_password', 'email' => $email]);
-        }
-
         $cacheKey = 'pwd_reset_otp_' . md5($email);
         $cached = Cache::get($cacheKey);
+        $user = User::where('email', $email)->first();
 
-        if (!$cached) {
-            return redirect()->route('password.request')
-                ->with('error', 'Sesi kode OTP telah kedaluwarsa. Silakan ajukan permohonan reset kata sandi baru.');
+        if (!$user || !$cached) {
+            return back()->with('error', 'Kode OTP tidak valid atau telah kedaluwarsa. Silakan ajukan permohonan reset kata sandi baru.')
+                ->with('reset_email', $email)
+                ->withInput(['mode' => 'reset_password', 'email' => $email]);
         }
 
         if (($cached['attempts'] ?? 0) >= 5) {
@@ -1035,11 +966,10 @@ class AuthController extends Controller
                 ->with('error', 'Terlalu banyak percobaan kode OTP yang salah. Demi keamanan, silakan minta kode OTP baru.');
         }
 
-        if ($cached['otp'] !== trim($validated['otp'])) {
+        if (!hash_equals((string) ($cached['otp'] ?? ''), trim($validated['otp']))) {
             $cached['attempts'] = ($cached['attempts'] ?? 0) + 1;
             Cache::put($cacheKey, $cached, now()->addMinutes(15));
-            $sisa = 5 - $cached['attempts'];
-            return back()->with('error', "Kode OTP yang Anda masukkan salah. Sisa kesempatan mencoba: {$sisa} kali.")
+            return back()->with('error', 'Kode OTP tidak valid atau telah kedaluwarsa.')
                 ->with('reset_email', $email)
                 ->withInput(['mode' => 'reset_password', 'email' => $email]);
         }
