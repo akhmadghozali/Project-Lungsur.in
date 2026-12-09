@@ -14,6 +14,15 @@
      x-data="chatApp({{ \Illuminate\Support\Js::from($selectedListing) }}, {{ \Illuminate\Support\Js::from($userData) }})"
      x-init="initChat()">
 
+    <div class="mb-3 flex items-center justify-between">
+        <a href="{{ route('dashboard') }}"
+           onclick="if (window.history.length > 1) { event.preventDefault(); window.history.back(); }"
+           class="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-blue-300 hover:text-blue-600 shadow-2xs transition">
+            <span aria-hidden="true">&larr;</span>
+            <span>Kembali</span>
+        </a>
+    </div>
+
     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs flex-1 flex overflow-hidden h-[calc(100dvh-7.5rem)] md:h-auto md:min-h-[720px] md:max-h-[860px]">
 
         <aside class="w-full md:w-[350px] lg:w-[390px] border-r border-slate-200/80 flex flex-col bg-white flex-shrink-0"
