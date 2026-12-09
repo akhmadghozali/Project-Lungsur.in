@@ -179,6 +179,10 @@
                         this.priceError = 'Harga minimal adalah Rp 1.000.';
                         return;
                     }
+                    if (val > 100000000) {
+                        this.priceError = 'Harga maksimal adalah Rp 100.000.000.';
+                        return;
+                    }
                     if (val % 1000 !== 0) {
                         this.priceError = 'Harga harus merupakan kelipatan Rp 1.000.';
                         return;
@@ -187,7 +191,7 @@
                 },
 
                 get isPriceValid() {
-                    return this.price !== '' && this.priceNum >= 1000 && this.priceNum % 1000 === 0;
+                    return this.price !== '' && this.priceNum >= 1000 && this.priceNum <= 100000000 && this.priceNum % 1000 === 0;
                 },
 
                 get canSubmit() {
