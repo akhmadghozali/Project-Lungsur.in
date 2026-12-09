@@ -62,6 +62,7 @@ class StoreListingRequest extends FormRequest
                 'required',
                 'numeric',
                 'min:1000',
+                'max:100000000',
                 function (string $attribute, mixed $value, \Closure $fail): void {
                     if ((int) $value % 1000 !== 0) {
                         $fail('Harga harus dalam kelipatan Rp1.000 (contoh: Rp15.000, Rp20.000).');
@@ -155,6 +156,7 @@ class StoreListingRequest extends FormRequest
             'price.required'       => 'Harga barang wajib diisi.',
             'price.numeric'        => 'Harga harus berupa angka.',
             'price.min'            => 'Harga minimal adalah Rp1.000.',
+            'price.max'            => 'Harga maksimal adalah Rp100.000.000.',
 
             'condition.required'   => 'Kondisi barang wajib dipilih.',
             'condition.string'     => 'Kondisi barang tidak valid.',
