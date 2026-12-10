@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\BoostPayment;
 use App\Models\Category;
 use App\Models\Listing;
 use App\Models\User;
@@ -82,6 +83,43 @@ class AdminDashboardTest extends TestCase
         $response->assertStatus(200);
         $expectedTimestamp = now()->timezone('Asia/Jakarta')->locale('id')->translatedFormat('d F Y, H:i') . ' WIB';
         $response->assertSee($expectedTimestamp);
+    }
+
+    public function test_recent_payments_table_shows_date_and_respects_period_filter(): void
+    {
+        $category = Category::create(['name' => 'Perabotan', 'slug' => 'perabotan']);
+        $listing = Listing::create([
+            'user_id' => $this->student->id,
+            'category_id' => $category->id,
+            'title' => 'Meja Belajar Lipat',
+            'description' => 'Masih bagus.',
+            'price' => 120000,
+            'addresses' => 'Jl. Veteran, Malang',
+            'status' => 'available',
+        ]);
+
+        $oldPayment = BoostPayment::create([
+            'user_id' => $this->student->id,
+            'listing_id' => $listing->id,
+            'invoice_code' => 'BST-OLD-0001',
+            'amount' => 5000,
+            'payment_channel' => 'qris',
+            'proof_image' => 'boost_proofs/old.jpg',
+            'status' => 'verified',
+            'verified_by' => $this->admin->id,
+            'verified_at' => now()->subDays(20),
+        ]);
+        $oldPayment->forceFill(['created_at' => now()->subDays(20)])->saveQuietly();
+
+        $allResponse = $this->actingAs($this->admin)->get('/admin/dashboard?period=all');
+        $allResponse->assertStatus(200);
+        $allResponse->assertSee('Tanggal');
+        $allResponse->assertSee('Meja Belajar Lipat');
+
+        $weekResponse = $this->actingAs($this->admin)->get('/admin/dashboard?period=7d');
+        $weekResponse->assertStatus(200);
+        $weekResponse->assertDontSee('Meja Belajar Lipat');
+        $weekResponse->assertSee('Belum ada transaksi pembayaran mikro pada periode ini.');
     }
 }
 

@@ -77,42 +77,7 @@
             </div>
         </header>
 
-        <nav aria-label="Menu Admin Mobile" class="lg:hidden bg-[#1c2541] px-3 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar border-b border-slate-800">
-            <a href="{{ route('admin.dashboard') }}"
-               class="min-h-[44px] shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-200 bg-white/10 hover:bg-white/15">
-                <x-icon name="chart" class="w-4 h-4" />
-                <span>Dashboard</span>
-            </a>
-            <a href="{{ route('admin.verifications.index') }}"
-               class="min-h-[44px] shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-200 bg-white/10 hover:bg-white/15">
-                <x-icon name="shield" class="w-4 h-4" />
-                <span>Verifikasi KTM</span>
-                @if ($pendingUsers > 0)
-                    <span class="rounded-full bg-red-500 px-1.5 py-0.5 text-[10px] font-extrabold text-white">{{ $pendingUsers }}</span>
-                @endif
-            </a>
-            <a href="{{ route('admin.payments.boost') }}"
-               class="min-h-[44px] shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-200 bg-white/10 hover:bg-white/15">
-                <x-icon name="bolt" class="w-4 h-4" />
-                <span>Boost Iklan</span>
-                @if ($pendingBoostCount > 0)
-                    <span class="rounded-full bg-amber-500 px-1.5 py-0.5 text-[10px] font-extrabold text-slate-950">{{ $pendingBoostCount }}</span>
-                @endif
-            </a>
-            <a href="{{ route('admin.payments.auction') }}"
-               class="min-h-[44px] shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-700 text-white shadow-xs">
-                <x-icon name="gavel" class="w-4 h-4" />
-                <span>Biaya Lelang</span>
-                @if ($stats['pending'] > 0)
-                    <span class="rounded-full bg-white px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-800">{{ $stats['pending'] }}</span>
-                @endif
-            </a>
-            <a href="{{ route('admin.reports.index') }}"
-               class="min-h-[44px] shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-200 bg-white/10 hover:bg-white/15">
-                <x-icon name="flag" class="w-4 h-4" />
-                <span>Laporan Iklan</span>
-            </a>
-        </nav>
+        @include('admin.layouts.mobile-nav')
 
         <main class="p-4 sm:p-6 space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -202,8 +167,8 @@
                                         <span class="text-[11px] text-slate-600">{{ $payment->created_at->translatedFormat('d M Y, H:i') }}</span>
                                     </td>
                                     <td class="py-4 px-4">
-                                        <div class="font-bold text-slate-900">{{ $payment->user->name ?? 'User Terhapus' }}</div>
-                                        <div class="text-[11px] text-slate-600">{{ $payment->user->campus ?? $payment->user->email }}</div>
+                                        <div class="font-bold text-slate-900">{{ $payment->user?->name ?? 'User Terhapus' }}</div>
+                                        <div class="text-[11px] text-slate-600">{{ $payment->user?->campus ?? $payment->user?->email ?? '-' }}</div>
                                     </td>
                                     <td class="py-4 px-4">
                                         @if ($payment->auction && $payment->auction->listing)

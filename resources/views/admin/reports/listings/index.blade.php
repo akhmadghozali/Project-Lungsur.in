@@ -78,6 +78,8 @@
 
         </header>
 
+        @include('admin.layouts.mobile-nav')
+
         {{-- ISI HALAMAN --}}
         <main class="flex-1 space-y-6 p-6">
 

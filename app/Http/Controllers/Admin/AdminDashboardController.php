@@ -108,8 +108,9 @@ class AdminDashboardController extends Controller
             'auction' => $auctionMonthly,
         ];
 
-        // 5. Transaksi Finansial Mikro Terbaru (Gabungan verified payments)
+        // 5. Transaksi Finansial Mikro Terbaru (Mengikuti filter periode aktif)
         $recentBoosts = BoostPayment::with(['user', 'listing'])
+            ->when($startDate, fn ($q) => $q->where('created_at', '>=', $startDate))
             ->latest()
             ->take(5)
             ->get()
@@ -126,6 +127,7 @@ class AdminDashboardController extends Controller
             });
 
         $recentAuctions = AuctionPayment::with(['user', 'auction.listing'])
+            ->when($startDate, fn ($q) => $q->where('created_at', '>=', $startDate))
             ->latest()
             ->take(5)
             ->get()

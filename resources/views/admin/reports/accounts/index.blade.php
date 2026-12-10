@@ -71,6 +71,8 @@
             </div>
         </header>
 
+        @include('admin.layouts.mobile-nav')
+
         {{-- Isi Halaman --}}
         <main class="space-y-6 p-6">
 

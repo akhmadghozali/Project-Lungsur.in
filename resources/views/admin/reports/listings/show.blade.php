@@ -44,42 +44,7 @@
             </div>
         </header>
 
-        <nav aria-label="Menu Admin Mobile" class="lg:hidden bg-[#1c2541] px-3 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar border-b border-slate-800">
-            <a href="{{ route('admin.dashboard') }}"
-               class="min-h-[44px] shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-200 bg-white/10 hover:bg-white/15">
-                <x-icon name="chart" class="w-4 h-4" />
-                <span>Dashboard</span>
-            </a>
-            <a href="{{ route('admin.verifications.index') }}"
-               class="min-h-[44px] shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-200 bg-white/10 hover:bg-white/15">
-                <x-icon name="shield" class="w-4 h-4" />
-                <span>Verifikasi KTM</span>
-                @if ($pendingVerifications > 0)
-                    <span class="rounded-full bg-red-500 px-1.5 py-0.5 text-[10px] font-extrabold text-white">{{ $pendingVerifications }}</span>
-                @endif
-            </a>
-            <a href="{{ route('admin.payments.boost') }}"
-               class="min-h-[44px] shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-200 bg-white/10 hover:bg-white/15">
-                <x-icon name="bolt" class="w-4 h-4" />
-                <span>Boost Iklan</span>
-                @if ($pendingBoostCount > 0)
-                    <span class="rounded-full bg-amber-500 px-1.5 py-0.5 text-[10px] font-extrabold text-slate-950">{{ $pendingBoostCount }}</span>
-                @endif
-            </a>
-            <a href="{{ route('admin.payments.auction') }}"
-               class="min-h-[44px] shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-200 bg-white/10 hover:bg-white/15">
-                <x-icon name="gavel" class="w-4 h-4" />
-                <span>Biaya Lelang</span>
-                @if ($pendingAuctionCount > 0)
-                    <span class="rounded-full bg-emerald-500 px-1.5 py-0.5 text-[10px] font-extrabold text-white">{{ $pendingAuctionCount }}</span>
-                @endif
-            </a>
-            <a href="{{ route('admin.reports.index') }}"
-               class="min-h-[44px] shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-xs">
-                <x-icon name="flag" class="w-4 h-4" />
-                <span>Laporan Iklan</span>
-            </a>
-        </nav>
+        @include('admin.layouts.mobile-nav')
 
         <main class="space-y-6 p-4 sm:p-6">
 

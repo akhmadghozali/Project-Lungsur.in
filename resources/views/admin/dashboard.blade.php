@@ -38,42 +38,7 @@
         <x-admin-sidebar active="dashboard" />
 
         <div class="flex-1 min-w-0 flex flex-col">
-            <nav aria-label="Menu Admin Mobile" class="no-print lg:hidden bg-[#1c2541] px-3 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar border-b border-slate-800">
-                <a href="{{ route('admin.dashboard') }}"
-                   class="min-h-[44px] shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-xs">
-                    <x-icon name="chart" class="w-4 h-4" />
-                    <span>Dashboard</span>
-                </a>
-                <a href="{{ route('admin.verifications.index') }}"
-                   class="min-h-[44px] shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-200 bg-white/10 hover:bg-white/15">
-                    <x-icon name="shield" class="w-4 h-4" />
-                    <span>Verifikasi KTM</span>
-                    @if ($pendingKtm > 0)
-                        <span class="rounded-full bg-red-500 px-1.5 py-0.5 text-[10px] font-extrabold text-white">{{ $pendingKtm }}</span>
-                    @endif
-                </a>
-                <a href="{{ route('admin.payments.boost') }}"
-                   class="min-h-[44px] shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-200 bg-white/10 hover:bg-white/15">
-                    <x-icon name="bolt" class="w-4 h-4" />
-                    <span>Boost Iklan</span>
-                    @if ($pendingBoostCount > 0)
-                        <span class="rounded-full bg-amber-500 px-1.5 py-0.5 text-[10px] font-extrabold text-slate-950">{{ $pendingBoostCount }}</span>
-                    @endif
-                </a>
-                <a href="{{ route('admin.payments.auction') }}"
-                   class="min-h-[44px] shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-200 bg-white/10 hover:bg-white/15">
-                    <x-icon name="gavel" class="w-4 h-4" />
-                    <span>Biaya Lelang</span>
-                    @if ($pendingAuctionCount > 0)
-                        <span class="rounded-full bg-emerald-500 px-1.5 py-0.5 text-[10px] font-extrabold text-white">{{ $pendingAuctionCount }}</span>
-                    @endif
-                </a>
-                <a href="{{ route('admin.reports.index') }}"
-                   class="min-h-[44px] shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-200 bg-white/10 hover:bg-white/15">
-                    <x-icon name="flag" class="w-4 h-4" />
-                    <span>Laporan Iklan</span>
-                </a>
-            </nav>
+            @include('admin.layouts.mobile-nav')
 
             <!-- Main Content -->
             <main class="flex-1 min-w-0 p-4 sm:p-8">
@@ -341,6 +306,7 @@
                                 <tr>
                                     <th class="px-5 py-3">Layanan</th>
                                     <th class="px-4 py-3">Mahasiswa</th>
+                                    <th class="px-4 py-3">Tanggal</th>
                                     <th class="px-4 py-3">Nominal</th>
                                     <th class="px-4 py-3">Status</th>
                                 </tr>
@@ -355,6 +321,14 @@
                                         <td class="px-4 py-3.5">
                                             <div class="font-semibold text-slate-800">{{ $payment->user }}</div>
                                             <div class="text-[10px] text-slate-400">{{ $payment->campus }}</div>
+                                        </td>
+                                        <td class="px-4 py-3.5 whitespace-nowrap">
+                                            @if($payment->date)
+                                                <div class="font-semibold text-slate-700">{{ $payment->date->timezone('Asia/Jakarta')->locale('id')->translatedFormat('d M Y, H:i') }}</div>
+                                                <div class="text-[10px] text-slate-400">{{ $payment->date->locale('id')->diffForHumans() }}</div>
+                                            @else
+                                                <span class="text-slate-400">-</span>
+                                            @endif
                                         </td>
                                         <td class="px-4 py-3.5 font-bold text-emerald-600">
                                             Rp{{ number_format($payment->amount, 0, ',', '.') }}
@@ -371,7 +345,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="4" class="px-5 py-8 text-center text-slate-400">
+                                        <td colspan="5" class="px-5 py-8 text-center text-slate-400">
                                             Belum ada transaksi pembayaran mikro pada periode ini.
                                         </td>
                                     </tr>
@@ -547,10 +521,34 @@
             // 3. Chart Tren Rata-Rata Harga Pasar (Horizontal Bar)
             const avgCtx = document.getElementById('avgPriceChart');
             if (avgCtx) {
+                const rawAvgLabels = {!! json_encode($avgPriceChart['labels']) !!};
+                const wrapChartLabel = (label, maxChars = 18) => {
+                    const words = String(label || '').trim().split(/\s+/);
+                    const lines = [];
+                    let current = '';
+
+                    for (const word of words) {
+                        if (!current) {
+                            current = word;
+                        } else if ((current + ' ' + word).length <= maxChars) {
+                            current += ' ' + word;
+                        } else {
+                            lines.push(current);
+                            current = word;
+                        }
+                    }
+
+                    if (current) {
+                        lines.push(current);
+                    }
+
+                    return lines.length > 1 ? lines : label;
+                };
+
                 new Chart(avgCtx, {
                     type: 'bar',
                     data: {
-                        labels: {!! json_encode($avgPriceChart['labels']) !!},
+                        labels: rawAvgLabels.map((label) => wrapChartLabel(label)),
                         datasets: [{
                             label: 'Rata-rata Harga Pasar (Rp)',
                             data: {!! json_encode($avgPriceChart['data']) !!},
@@ -562,6 +560,9 @@
                         indexAxis: 'y',
                         responsive: true,
                         maintainAspectRatio: false,
+                        layout: {
+                            padding: { left: 4, right: 8 }
+                        },
                         scales: {
                             x: {
                                 beginAtZero: true,
@@ -576,11 +577,24 @@
                             },
                             y: {
                                 grid: { display: false },
-                                ticks: { font: { size: 11, weight: '600' }, color: '#475569' }
+                                ticks: {
+                                    autoSkip: false,
+                                    font: { size: 11, weight: '600' },
+                                    color: '#475569'
+                                }
                             }
                         },
                         plugins: {
-                            legend: { display: false }
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    title: (items) => {
+                                        const idx = items[0]?.dataIndex ?? 0;
+                                        return rawAvgLabels[idx] ?? '';
+                                    },
+                                    label: (ctx) => 'Rata-rata: Rp' + Number(ctx.raw || 0).toLocaleString('id-ID')
+                                }
+                            }
                         }
                     }
                 });

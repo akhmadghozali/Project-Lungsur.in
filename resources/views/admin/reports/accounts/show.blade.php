@@ -64,6 +64,8 @@
             </div>
         </header>
 
+        @include('admin.layouts.mobile-nav')
+
         <main class="space-y-6 p-6">
 
             {{-- JUDUL HALAMAN --}}

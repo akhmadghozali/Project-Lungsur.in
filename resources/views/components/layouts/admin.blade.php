@@ -59,7 +59,7 @@
                 <div class="pt-5 pb-1 px-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest">Antrean Verifikasi</div>
 
                 <!-- Verifikasi KTM -->
-                <a href="{{ Route::has('admin.ktm.index') ? route('admin.ktm.index') : url('/admin/verifikasi-ktm') }}" 
+                <a href="{{ route('admin.verifications.index') }}" 
                    class="flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-slate-800 text-slate-300 hover:text-white transition">
                     <span class="flex items-center gap-3">
                         <svg class="w-5 h-5 text-sky-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -93,22 +93,22 @@
 
                 <div class="pt-5 pb-1 px-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest">Moderasi & Pengguna</div>
 
-                <!-- Laporan Aduan -->
-                <a href="{{ Route::has('admin.reports.index') ? route('admin.reports.index') : url('/admin/laporan') }}" 
+                <!-- Laporan Iklan -->
+                <a href="{{ route('admin.reports.index') }}" 
                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-slate-800 text-slate-300 hover:text-white transition">
                     <svg class="w-5 h-5 text-rose-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
                     </svg>
-                    <span>Laporan Pelanggaran</span>
+                    <span>Laporan Iklan</span>
                 </a>
 
-                <!-- Manajemen Akun Pengguna -->
-                <a href="{{ Route::has('admin.users.index') ? route('admin.users.index') : url('/admin/pengguna') }}" 
+                <!-- Laporan Akun -->
+                <a href="{{ route('admin.account_reports.index') }}" 
                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-slate-800 text-slate-300 hover:text-white transition">
                     <svg class="w-5 h-5 text-indigo-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
                     </svg>
-                    <span>Manajemen Mahasiswa & Blokir</span>
+                    <span>Laporan Akun &amp; Blokir</span>
                 </a>
             </nav>
 
