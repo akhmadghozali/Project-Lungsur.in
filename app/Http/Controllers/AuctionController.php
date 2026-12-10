@@ -90,18 +90,22 @@ class AuctionController extends Controller
             ], 404);
         }
 
-        // Cek jika lelang sudah melewati batas waktu tapi status masih aktif -> tutup otomatis
-        if ($auction->status === 'active' && $auction->isExpired()) {
-            $highestBid = $auction->highestBid;
-            $auction->update([
-                'status' => 'closed',
-                'winner_id' => $highestBid?->user_id,
-            ]);
-            $this->markListingBookedIfWinner($auction, $highestBid);
-            $auction->refresh();
-        }
-
         $highestBid = $auction->highestBid;
+        $viewer = $request->user();
+        $canViewFullBidders = $viewer && (
+            $viewer->role === 'admin'
+            || (int) $viewer->id === (int) $auction->listing->user_id
+            || $auction->bids->contains(fn ($b) => (int) $b->user_id === (int) $viewer->id)
+        );
+
+        $maskName = static function (?string $name): string {
+            $trimmed = trim((string) $name);
+            if ($trimmed === '') {
+                return 'P***';
+            }
+
+            return mb_strtoupper(mb_substr($trimmed, 0, 1)) . '***';
+        };
 
         return response()->json([
             'status' => 'success',
@@ -134,32 +138,34 @@ class AuctionController extends Controller
                     ] : null,
                 ],
                 'leader' => $highestBid ? [
-                    'id' => $highestBid->user->id,
-                    'name' => $highestBid->user->name,
-                    'campus' => $highestBid->user->campus,
+                    'id' => $canViewFullBidders ? $highestBid->user->id : null,
+                    'name' => $canViewFullBidders ? $highestBid->user->name : $maskName($highestBid->user->name),
+                    'campus' => $canViewFullBidders ? $highestBid->user->campus : null,
                     'bid_amount' => (float) $highestBid->bid_amount,
-                    'created_at' => $highestBid->created_at->toISOString(),
+                    'created_at' => $canViewFullBidders ? $highestBid->created_at->toISOString() : null,
                 ] : null,
                 'winner' => $auction->winner ? [
-                    'id' => $auction->winner->id,
-                    'name' => $auction->winner->name,
-                    'campus' => $auction->winner->campus,
+                    'id' => $canViewFullBidders ? $auction->winner->id : null,
+                    'name' => $canViewFullBidders ? $auction->winner->name : $maskName($auction->winner->name),
+                    'campus' => $canViewFullBidders ? $auction->winner->campus : null,
                 ] : null,
-                'winner_id' => $auction->winner_id,
+                'winner_id' => $canViewFullBidders ? $auction->winner_id : null,
                 'current_user_id' => auth()->id(),
                 'is_closed' => $auction->status !== 'active' || $auction->isExpired(),
                 'total_bids' => $auction->bids->count(),
-                'bid_history' => $auction->bids->map(function ($bid) {
+                'bid_history' => $auction->bids->map(function ($bid) use ($canViewFullBidders, $maskName) {
                     return [
                         'id' => $bid->id,
                         'bid_amount' => (float) $bid->bid_amount,
                         'bidder' => [
-                            'id' => $bid->user->id,
-                            'name' => $bid->user->name,
-                            'campus' => $bid->user->campus,
+                            'id' => $canViewFullBidders ? $bid->user->id : null,
+                            'name' => $canViewFullBidders ? $bid->user->name : $maskName($bid->user->name),
+                            'campus' => $canViewFullBidders ? $bid->user->campus : null,
                         ],
-                        'created_at' => $bid->created_at->toISOString(),
-                        'formatted_time' => $bid->created_at?->timezone('Asia/Jakarta')->format('d M Y, H:i'),
+                        'created_at' => $canViewFullBidders ? $bid->created_at->toISOString() : null,
+                        'formatted_time' => $canViewFullBidders
+                            ? $bid->created_at?->timezone('Asia/Jakarta')->format('d M Y, H:i')
+                            : null,
                     ];
                 })->values(),
             ],
@@ -483,7 +489,7 @@ class AuctionController extends Controller
         $auction = Auction::with(['listing', 'highestBid'])->findOrFail($id);
 
         // Hanya pemilik barang atau admin yang dapat menutup lelang manual
-        if ($user && $user->id !== $auction->listing->user_id && $user->role !== 'admin' && !$auction->isExpired()) {
+        if (! $user || ((int) $user->id !== (int) $auction->listing->user_id && $user->role !== 'admin' && ! $auction->isExpired())) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Anda tidak memiliki hak akses untuk menutup lelang ini.',

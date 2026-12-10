@@ -212,7 +212,7 @@ class DashboardController extends Controller
     public function updateListingStatus(Request $request, Listing $listing): RedirectResponse
     {
         abort_if(
-            $listing->user_id !== Auth::id(),
+            (int) $listing->user_id !== (int) Auth::id(),
             403,
             'Anda tidak memiliki hak untuk mengelola iklan ini.'
         );
@@ -292,7 +292,7 @@ class DashboardController extends Controller
      */
     public function destroyListing(Listing $listing): RedirectResponse
     {
-        abort_if($listing->user_id !== Auth::id(), 403, 'Anda tidak memiliki hak untuk menghapus iklan ini.');
+        abort_if((int) $listing->user_id !== (int) Auth::id(), 403, 'Anda tidak memiliki hak untuk menghapus iklan ini.');
 
         $title = $listing->title;
         $listing->delete();

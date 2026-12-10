@@ -435,9 +435,9 @@
                 new Chart(catCtx, {
                     type: 'doughnut',
                     data: {
-                        labels: {!! json_encode($categoryChart['labels']) !!},
+                        labels: @json($categoryChart['labels']),
                         datasets: [{
-                            data: {!! json_encode($categoryChart['data']) !!},
+                            data: @json($categoryChart['data']),
                             backgroundColor: [
                                 '#2563EB', '#3B82F6', '#60A5FA', '#93C5FD', '#F59E0B', '#10B981'
                             ],
@@ -468,17 +468,17 @@
                 new Chart(revCtx, {
                     type: 'bar',
                     data: {
-                        labels: {!! json_encode($revenueTrendChart['labels']) !!},
+                        labels: @json($revenueTrendChart['labels']),
                         datasets: [
                             {
                                 label: 'Boost Iklan',
-                                data: {!! json_encode($revenueTrendChart['boost']) !!},
+                                data: @json($revenueTrendChart['boost']),
                                 backgroundColor: '#F59E0B',
                                 borderRadius: 6,
                             },
                             {
                                 label: 'Buka Lelang',
-                                data: {!! json_encode($revenueTrendChart['auction']) !!},
+                                data: @json($revenueTrendChart['auction']),
                                 backgroundColor: '#10B981',
                                 borderRadius: 6,
                             }
@@ -521,7 +521,7 @@
             // 3. Chart Tren Rata-Rata Harga Pasar (Horizontal Bar)
             const avgCtx = document.getElementById('avgPriceChart');
             if (avgCtx) {
-                const rawAvgLabels = {!! json_encode($avgPriceChart['labels']) !!};
+                const rawAvgLabels = @json($avgPriceChart['labels']);
                 const wrapChartLabel = (label, maxChars = 18) => {
                     const words = String(label || '').trim().split(/\s+/);
                     const lines = [];
@@ -551,7 +551,7 @@
                         labels: rawAvgLabels.map((label) => wrapChartLabel(label)),
                         datasets: [{
                             label: 'Rata-rata Harga Pasar (Rp)',
-                            data: {!! json_encode($avgPriceChart['data']) !!},
+                            data: @json($avgPriceChart['data']),
                             backgroundColor: '#3B82F6',
                             borderRadius: 6,
                         }]

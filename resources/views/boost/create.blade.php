@@ -4,12 +4,20 @@
 
 @section('content')
 <div class="max-w-4xl mx-auto py-6 sm:py-10 px-4">
-    {{-- Breadcrumb --}}
-    <nav class="flex items-center gap-2 text-xs text-slate-500 mb-6">
-        <a href="{{ route('dashboard') }}" class="hover:text-blue-600 transition">Dashboard</a>
-        <span>/</span>
-        <span class="text-slate-800 font-semibold truncate">Boost Iklan</span>
-    </nav>
+    {{-- Tombol Kembali & Breadcrumb --}}
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+        <a href="{{ route('dagangan.index') }}"
+           onclick="if (window.history.length > 1) { event.preventDefault(); window.history.back(); }"
+           class="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-amber-300 hover:text-amber-700 shadow-2xs transition">
+            <span aria-hidden="true">&larr;</span>
+            <span>Kembali</span>
+        </a>
+        <nav class="flex items-center gap-2 text-xs text-slate-500">
+            <a href="{{ route('dashboard') }}" class="hover:text-blue-600 transition">Dashboard</a>
+            <span>/</span>
+            <span class="text-slate-800 font-semibold truncate">Boost Iklan</span>
+        </nav>
+    </div>
 
     {{-- Header Banner --}}
     <div class="bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-amber-500/20 mb-8 relative overflow-hidden">

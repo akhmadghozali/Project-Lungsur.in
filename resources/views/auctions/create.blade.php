@@ -21,7 +21,44 @@
             startingPrice: @js((string) $initialStartPrice),
             bidIncrement: @js((string) $initialBidIncrement),
             bidCap: @js((string) $initialBidCap),
+            priceErrors: { starting_price: '', bid_increment: '', bid_cap: '' },
             previewUrl: null,
+
+            validateAuctionPrices() {
+                const start = parseInt(this.startingPrice, 10) || 0;
+                const inc = parseInt(this.bidIncrement, 10) || 0;
+                const cap = parseInt(this.bidCap, 10) || 0;
+
+                this.priceErrors = { starting_price: '', bid_increment: '', bid_cap: '' };
+
+                if (!this.startingPrice || start < 1000) {
+                    this.priceErrors.starting_price = 'Harga awal lelang minimal Rp 1.000.';
+                } else if (start > 100000000) {
+                    this.priceErrors.starting_price = 'Harga awal lelang maksimal Rp 100.000.000.';
+                } else if (start % 1000 !== 0) {
+                    this.priceErrors.starting_price = 'Harga awal lelang harus kelipatan Rp 1.000.';
+                }
+
+                if (!this.bidIncrement || inc < 1000) {
+                    this.priceErrors.bid_increment = 'Kelipatan tawaran minimal Rp 1.000.';
+                } else if (inc > 50000000) {
+                    this.priceErrors.bid_increment = 'Kelipatan tawaran maksimal Rp 50.000.000.';
+                } else if (inc % 1000 !== 0) {
+                    this.priceErrors.bid_increment = 'Kelipatan tawaran harus kelipatan Rp 1.000.';
+                }
+
+                if (!this.bidCap || cap < 2000) {
+                    this.priceErrors.bid_cap = 'Harga Buy-Out minimal Rp 2.000.';
+                } else if (cap > 500000000) {
+                    this.priceErrors.bid_cap = 'Harga Buy-Out maksimal Rp 500.000.000.';
+                } else if (cap % 1000 !== 0) {
+                    this.priceErrors.bid_cap = 'Harga Buy-Out harus kelipatan Rp 1.000.';
+                } else if (cap <= start) {
+                    this.priceErrors.bid_cap = 'Harga Buy-Out harus lebih besar dari harga awal lelang.';
+                }
+
+                return !this.priceErrors.starting_price && !this.priceErrors.bid_increment && !this.priceErrors.bid_cap;
+            },
 
             init() {
                 if (!this.hasServerOld) {
@@ -123,6 +160,20 @@
             },
 
             handleAuctionSubmit(event) {
+                const pricesOk = this.validateAuctionPrices();
+                if (!pricesOk) {
+                    event.preventDefault();
+                    const firstErrId = this.priceErrors.starting_price
+                        ? 'starting_price'
+                        : (this.priceErrors.bid_increment ? 'bid_increment' : 'bid_cap');
+                    const el = document.getElementById(firstErrId);
+                    if (el) {
+                        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        el.focus();
+                    }
+                    return;
+                }
+
                 const file = this.$refs.fileInput?.files?.[0];
                 if (!file || this.proofError) {
                     event.preventDefault();
@@ -135,16 +186,24 @@
             }
          }">
 
-        {{-- Breadcrumb --}}
-        <nav class="flex items-center gap-2 text-xs text-slate-500 mb-6">
-            <a href="{{ route('dashboard') }}" class="hover:text-blue-600 transition">Dashboard</a>
-            <span>/</span>
-            <a href="{{ route('auctions.index') }}" class="hover:text-blue-600 transition">Lelang</a>
-            <span>/</span>
-            <a href="{{ route('auctions.create') }}" class="hover:text-blue-600 transition">Pilih Barang</a>
-            <span>/</span>
-            <span class="text-slate-800 font-semibold truncate">{{ $listing->title }}</span>
-        </nav>
+        {{-- Tombol Kembali & Breadcrumb --}}
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+            <a href="{{ route('dagangan.index') }}"
+               onclick="if (window.history.length > 1) { event.preventDefault(); window.history.back(); }"
+               class="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-emerald-300 hover:text-emerald-700 shadow-2xs transition">
+                <span aria-hidden="true">&larr;</span>
+                <span>Kembali</span>
+            </a>
+            <nav class="flex items-center gap-2 text-xs text-slate-500">
+                <a href="{{ route('dashboard') }}" class="hover:text-blue-600 transition">Dashboard</a>
+                <span>/</span>
+                <a href="{{ route('auctions.index') }}" class="hover:text-blue-600 transition">Lelang</a>
+                <span>/</span>
+                <a href="{{ route('auctions.create') }}" class="hover:text-blue-600 transition">Pilih Barang</a>
+                <span>/</span>
+                <span class="text-slate-800 font-semibold truncate">{{ $listing->title }}</span>
+            </nav>
+        </div>
 
         {{-- Header Banner --}}
         <div class="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-emerald-600/20 mb-8 relative overflow-hidden">
@@ -278,11 +337,15 @@
                                            name="starting_price"
                                            id="starting_price"
                                            x-model="startingPrice"
+                                           @input="validateAuctionPrices()"
                                            min="1000"
+                                           max="100000000"
                                            step="1000"
                                            required
-                                           class="w-full min-h-[44px] rounded-xl border border-slate-200 px-3.5 py-2.5 text-base sm:text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                                    <p class="text-[11px] text-slate-500 mt-1">Kelipatan Rp 1.000 (min. Rp 1.000)</p>
+                                           :class="priceErrors.starting_price ? 'border-rose-400 focus:ring-rose-500' : 'border-slate-200 focus:ring-emerald-500'"
+                                           class="w-full min-h-[44px] rounded-xl border px-3.5 py-2.5 text-base sm:text-xs font-bold text-slate-800 focus:outline-none focus:ring-2">
+                                    <p class="text-[11px] text-slate-500 mt-1">Kelipatan Rp 1.000 (Rp 1.000 – Rp 100.000.000)</p>
+                                    <p x-cloak x-show="priceErrors.starting_price" x-text="priceErrors.starting_price" class="text-rose-600 text-xs mt-1 font-semibold"></p>
                                     @error('starting_price')
                                         <p class="text-rose-600 text-xs mt-1 font-semibold">{{ $message }}</p>
                                     @enderror
@@ -297,19 +360,23 @@
                                            name="bid_increment"
                                            id="bid_increment"
                                            x-model="bidIncrement"
+                                           @input="validateAuctionPrices()"
                                            min="1000"
+                                           max="50000000"
                                            step="1000"
                                            required
-                                           class="w-full min-h-[44px] rounded-xl border border-slate-200 px-3.5 py-2.5 text-base sm:text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                           :class="priceErrors.bid_increment ? 'border-rose-400 focus:ring-rose-500' : 'border-slate-200 focus:ring-emerald-500'"
+                                           class="w-full min-h-[44px] rounded-xl border px-3.5 py-2.5 text-base sm:text-xs font-bold text-slate-800 focus:outline-none focus:ring-2">
                                     <div class="flex flex-wrap gap-1.5 mt-1.5">
                                         @foreach ([1000, 5000, 10000, 25000] as $inc)
                                             <button type="button"
-                                                    @click="bidIncrement = '{{ $inc }}'"
+                                                    @click="bidIncrement = '{{ $inc }}'; validateAuctionPrices()"
                                                     class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 hover:bg-emerald-100 text-slate-600 hover:text-emerald-700 transition cursor-pointer">
                                                 Rp {{ number_format($inc, 0, ',', '.') }}
                                             </button>
                                         @endforeach
                                     </div>
+                                    <p x-cloak x-show="priceErrors.bid_increment" x-text="priceErrors.bid_increment" class="text-rose-600 text-xs mt-1 font-semibold"></p>
                                     @error('bid_increment')
                                         <p class="text-rose-600 text-xs mt-1 font-semibold">{{ $message }}</p>
                                     @enderror
@@ -326,11 +393,15 @@
                                            name="bid_cap"
                                            id="bid_cap"
                                            x-model="bidCap"
+                                           @input="validateAuctionPrices()"
                                            min="2000"
+                                           max="500000000"
                                            step="1000"
                                            required
-                                           class="w-full min-h-[44px] rounded-xl border border-slate-200 px-3.5 py-2.5 text-base sm:text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                                    <p class="text-[11px] text-slate-600 mt-1">Wajib diisi lebih tinggi dari harga awal (kelipatan Rp 1.000).</p>
+                                           :class="priceErrors.bid_cap ? 'border-rose-400 focus:ring-rose-500' : 'border-slate-200 focus:ring-emerald-500'"
+                                           class="w-full min-h-[44px] rounded-xl border px-3.5 py-2.5 text-base sm:text-xs font-bold text-slate-800 focus:outline-none focus:ring-2">
+                                    <p class="text-[11px] text-slate-600 mt-1">Wajib lebih tinggi dari harga awal (maks. Rp 500.000.000, kelipatan Rp 1.000).</p>
+                                    <p x-cloak x-show="priceErrors.bid_cap" x-text="priceErrors.bid_cap" class="text-rose-600 text-xs mt-1 font-semibold"></p>
                                     @error('bid_cap')
                                         <p class="text-rose-600 text-xs mt-1 font-semibold">{{ $message }}</p>
                                     @enderror

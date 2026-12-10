@@ -679,20 +679,6 @@
 @endphp
 
 <main class="listing-detail-page">
-    <div class="ld-container mb-4">
-        @if (session('success'))
-            <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
-                {{ session('success') }}
-            </div>
-        @endif
-
-        @if (session('error'))
-            <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">
-                {{ session('error') }}
-            </div>
-        @endif
-    </div>
-
     <div class="ld-container">
         <nav class="ld-breadcrumb" aria-label="Breadcrumb">
             <a href="{{ route('listings.index') }}" class="ld-back-link">

@@ -1,5 +1,13 @@
 <x-layouts.app title="Edit Profil - Lungsur.in">
     <div class="max-w-2xl mx-auto">
+        <div class="mb-4">
+            <a href="{{ route('dashboard') }}"
+               onclick="if (window.history.length > 1) { event.preventDefault(); window.history.back(); }"
+               class="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-blue-300 hover:text-blue-600 shadow-2xs transition">
+                <span aria-hidden="true">&larr;</span>
+                <span>Kembali</span>
+            </a>
+        </div>
         <div class="mb-6">
             <h1 class="text-2xl font-black text-slate-900">Edit Profil</h1>
             <p class="text-sm text-slate-600 mt-1">Perbarui informasi akun dan foto profil Anda (berlaku untuk Mode Pembeli &amp; Penjual).</p>
