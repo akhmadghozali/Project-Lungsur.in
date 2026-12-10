@@ -444,7 +444,7 @@
                     x-transition:leave="transition ease-in duration-150"
                     x-transition:leave-start="opacity-100 scale-100 translate-y-0"
                     x-transition:leave-end="opacity-0 scale-95 translate-y-4"
-                    class="relative z-10 bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-lg max-h-[88dvh] overflow-y-auto"
+                    class="relative z-10 bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-lg max-h-[88dvh] overflow-y-auto overflow-x-hidden"
                 >
                     <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
                         <div class="flex items-center gap-2.5">
@@ -543,7 +543,7 @@
 
                             <div class="flex items-start justify-between gap-3">
                                 <h3
-                                    class="text-base font-black text-slate-900 leading-snug flex-1"
+                                    class="text-base font-black text-slate-900 leading-snug flex-1 min-w-0 break-words [overflow-wrap:anywhere]"
                                     x-text="title || '(Judul belum diisi)'"
                                 ></h3>
                                 <span class="text-lg font-black text-blue-700 shrink-0" x-text="formattedPrice || 'Rp 0'"></span>
@@ -575,7 +575,7 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
                                 </svg>
-                                <span x-text="addresses"></span>
+                                <span class="min-w-0 break-words [overflow-wrap:anywhere]" x-text="addresses"></span>
                             </div>
 
                             <hr class="border-slate-100">
@@ -583,7 +583,7 @@
                             <div class="space-y-1">
                                 <p class="text-xs font-bold text-slate-600 uppercase tracking-wide">Deskripsi</p>
                                 <p
-                                    class="text-sm text-slate-700 leading-relaxed whitespace-pre-line line-clamp-6"
+                                    class="text-sm text-slate-700 leading-relaxed whitespace-pre-line break-words [overflow-wrap:anywhere]"
                                     x-text="description || '(Deskripsi belum diisi)'"
                                 ></p>
                             </div>

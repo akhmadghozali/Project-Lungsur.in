@@ -360,7 +360,7 @@
          x-transition:leave-start="opacity-100 translate-y-0"
          x-transition:leave-end="opacity-0 -translate-y-2"
          @click.outside="mobileMenuOpen = false"
-         class="xl:hidden border-t border-slate-200 bg-white px-4 pt-4 pb-6 space-y-4 shadow-xl max-h-[calc(100dvh-4.5rem)] overflow-y-auto">
+         class="xl:hidden border-t border-slate-200 bg-white px-4 pt-4 pb-[calc(5rem+env(safe-area-inset-bottom))] space-y-4 shadow-xl max-h-[calc(100dvh-7.5rem)] overflow-y-auto overscroll-contain">
 
         <form action="{{ Route::has('listings.index') ? route('listings.index') : url('/katalog') }}" method="GET" class="relative">
             <input type="text"

@@ -434,6 +434,8 @@
         font-size: 13px;
         line-height: 1.65;
         white-space: pre-line;
+        overflow-wrap: anywhere;
+        word-break: break-word;
     }
 
     .ld-seller-card { padding: 15px 16px; }
