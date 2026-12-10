@@ -194,4 +194,49 @@ class AuthLoginTest extends TestCase
 
         $this->assertAuthenticatedAs($admin);
     }
+
+    public function test_non_admin_user_is_not_redirected_to_admin_intended_url_after_login(): void
+    {
+        $student = User::factory()->create([
+            'email' => 'student-intended@example.com',
+            'password' => bcrypt('password123'),
+            'role' => 'buyer',
+            'status' => 'active',
+            'verification_status' => 'active',
+        ]);
+
+        // Simulasikan browser membuka halaman admin saat guest sehingga Laravel menyimpan url.intended
+        $this->get('/admin/verifications')->assertRedirect(route('login'));
+
+        $response = $this->post('/login', [
+            'email' => 'student-intended@example.com',
+            'password' => 'password123',
+        ]);
+
+        $response->assertRedirect(route('dashboard'));
+        $this->assertAuthenticatedAs($student);
+    }
+
+    public function test_non_admin_json_login_ignores_admin_intended_url(): void
+    {
+        $student = User::factory()->create([
+            'email' => 'student-json-intended@example.com',
+            'password' => bcrypt('password123'),
+            'role' => 'buyer',
+            'status' => 'active',
+            'verification_status' => 'active',
+        ]);
+
+        $this->get('/admin/verifications')->assertRedirect(route('login'));
+
+        $response = $this->postJson('/login', [
+            'email' => 'student-json-intended@example.com',
+            'password' => 'password123',
+        ]);
+
+        $response->assertStatus(200)
+            ->assertJsonPath('status', 'success')
+            ->assertJsonPath('redirect', route('dashboard'));
+        $this->assertAuthenticatedAs($student);
+    }
 }
