@@ -23,9 +23,9 @@
         </a>
     </div>
 
-    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs flex-1 flex overflow-hidden h-[calc(100dvh-7.5rem)] md:h-auto md:min-h-[720px] md:max-h-[860px]">
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs flex overflow-hidden h-[calc(100dvh-11rem)] sm:h-[calc(100dvh-10.5rem)] md:h-[calc(100dvh-10rem)] min-h-[460px] max-h-[760px]">
 
-        <aside class="w-full md:w-[350px] lg:w-[390px] border-r border-slate-200/80 flex flex-col bg-white flex-shrink-0"
+        <aside class="w-full md:w-[350px] lg:w-[390px] h-full min-h-0 border-r border-slate-200/80 flex flex-col bg-white flex-shrink-0"
                :class="activeRoom ? 'hidden md:flex' : 'flex'">
 
             <div class="p-3.5 sm:p-4 border-b border-slate-100 space-y-2.5 sm:space-y-3">
@@ -82,7 +82,7 @@
                 <p class="text-[11px]">Coba kata kunci nama lawan bicara atau judul barang lain.</p>
             </div>
 
-            <div x-show="!isLoadingRooms && filteredRooms.length > 0" class="flex-1 overflow-y-auto divide-y divide-slate-100">
+            <div x-show="!isLoadingRooms && filteredRooms.length > 0" class="flex-1 min-h-0 overflow-y-auto overscroll-contain divide-y divide-slate-100">
                 <template x-for="room in filteredRooms" :key="room.id">
                     <div @click="selectRoom(room)" 
                          class="flex items-center gap-3 p-3.5 cursor-pointer transition select-none min-h-[68px]"
@@ -121,7 +121,7 @@
             </div>
         </aside>
 
-        <section class="flex-1 flex flex-col bg-white overflow-hidden relative"
+        <section class="flex-1 h-full min-h-0 min-w-0 flex flex-col bg-white overflow-hidden relative"
                  :class="!activeRoom ? 'hidden md:flex' : 'flex'">
             <!-- KONDISI A: JIKA BELUM MEMILIH ROOM CHAT -->
             <div x-show="!activeRoom" class="flex-1 w-full h-full flex items-center justify-center p-6 bg-gradient-to-br from-slate-50 via-blue-50/20 to-slate-50">
@@ -154,7 +154,7 @@
                 </div>
             </div>
 
-            <div x-show="activeRoom" class="flex-1 flex flex-col h-full overflow-hidden" style="display: none;">
+            <div x-show="activeRoom" class="flex-1 flex flex-col h-full min-h-0 min-w-0 overflow-hidden" style="display: none;">
                 <!-- Active Chat Header -->
                 <div class="px-3.5 sm:px-6 py-2.5 sm:py-3 border-b border-slate-200/80 flex items-center justify-between gap-2 bg-white z-10 flex-shrink-0">
                     <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -297,7 +297,7 @@
                 </div>
 
                 <!-- Chat History Scroll Area -->
-                <div class="flex-1 overflow-y-auto p-3.5 sm:p-6 space-y-3.5 sm:space-y-4" x-ref="messageContainer">
+                <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3.5 sm:p-6 space-y-3.5 sm:space-y-4" x-ref="messageContainer">
                     <!-- Loading Indicator Saat Memuat Pesan -->
                     <div x-show="isLoadingMessages" class="flex items-center justify-center py-6">
                         <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold">
