@@ -30,7 +30,9 @@
 
     <div class="flex min-w-0 flex-1 flex-col">
 
-        <header class="flex items-center justify-between gap-4 border-b bg-white px-4 sm:px-6 py-3">
+        @include('admin.layouts.mobile-nav')
+
+        <header class="hidden lg:flex items-center justify-between gap-4 border-b bg-white px-4 sm:px-6 py-3">
             <div class="text-xs sm:text-sm font-bold text-slate-700">Admin / Reported Items / Detail Laporan</div>
 
             <div class="flex items-center gap-3">
@@ -43,8 +45,6 @@
                 </div>
             </div>
         </header>
-
-        @include('admin.layouts.mobile-nav')
 
         <main class="space-y-6 p-4 sm:p-6">
 

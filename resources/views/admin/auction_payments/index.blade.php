@@ -43,7 +43,9 @@
 
     <div class="flex min-w-0 flex-1 flex-col">
 
-        <header class="flex items-center justify-between gap-4 border-b bg-white px-4 sm:px-6 py-3">
+        @include('admin.layouts.mobile-nav')
+
+        <header class="hidden lg:flex items-center justify-between gap-4 border-b bg-white px-4 sm:px-6 py-3">
             <div class="flex items-center gap-2">
                 <span class="text-xs font-bold text-slate-600">Panel Admin</span>
                 <span class="text-slate-400">/</span>
@@ -76,8 +78,6 @@
                 </div>
             </div>
         </header>
-
-        @include('admin.layouts.mobile-nav')
 
         <main class="p-4 sm:p-6 space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

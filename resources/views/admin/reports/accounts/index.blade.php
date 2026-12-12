@@ -44,8 +44,10 @@
     {{-- ===== KONTEN UTAMA ===== --}}
     <div class="flex min-w-0 flex-1 flex-col">
 
+        @include('admin.layouts.mobile-nav')
+
         {{-- Topbar --}}
-        <header class="flex items-center justify-between gap-4 border-b bg-white px-6 py-3">
+        <header class="hidden lg:flex items-center justify-between gap-4 border-b bg-white px-6 py-3">
 
             <div class="text-sm font-semibold text-slate-600">
                 Admin / Laporan / Laporan Akun
@@ -70,8 +72,6 @@
 
             </div>
         </header>
-
-        @include('admin.layouts.mobile-nav')
 
         {{-- Isi Halaman --}}
         <main class="space-y-6 p-6">

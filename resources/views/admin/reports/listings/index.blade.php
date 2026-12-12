@@ -51,8 +51,10 @@
     {{-- KONTEN UTAMA --}}
     <div class="flex min-w-0 flex-1 flex-col">
 
+        @include('admin.layouts.mobile-nav')
+
         {{-- HEADER / TOPBAR --}}
-        <header class="sticky top-0 z-20 flex items-center justify-between gap-4 border-b bg-white px-6 py-3">
+        <header class="hidden lg:flex sticky top-0 z-20 items-center justify-between gap-4 border-b bg-white px-6 py-3">
 
             <div class="text-sm font-semibold text-slate-600">
                 Admin / Laporan Iklan
@@ -77,8 +79,6 @@
             </div>
 
         </header>
-
-        @include('admin.layouts.mobile-nav')
 
         {{-- ISI HALAMAN --}}
         <main class="flex-1 space-y-6 p-6">

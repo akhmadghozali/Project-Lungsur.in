@@ -30,6 +30,8 @@
 
     <div class="flex min-w-0 flex-1 flex-col">
 
+        @include('admin.layouts.mobile-nav')
+
         <header class="flex items-center justify-between gap-3 border-b bg-white px-4 sm:px-6 py-3">
             <form method="GET" action="{{ route('admin.verifications.index') }}" class="w-full max-w-md">
                 <div class="relative flex items-center">
@@ -81,8 +83,6 @@
                 </div>
             </div>
         </header>
-
-        @include('admin.layouts.mobile-nav')
 
         <main class="space-y-6 p-4 sm:p-6">
 
