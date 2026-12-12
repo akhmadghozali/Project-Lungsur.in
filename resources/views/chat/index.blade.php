@@ -468,7 +468,7 @@
                         </div>
                     </div>
 
-                    <form @submit.prevent="sendMessage()" class="flex items-center gap-2">
+                    <form @submit.prevent="sendMessage()" class="flex items-end gap-2">
                         <input type="file"
                                x-ref="imageInput"
                                accept="image/jpeg,image/png,image/jpg,image/webp"
@@ -487,12 +487,16 @@
                             </svg>
                         </button>
 
-                        <div class="flex-1">
-                            <input type="text"
-                                   x-model="newMessage"
-                                   :disabled="isSending"
-                                   aria-label="Tulis pesan obrolan"
-                                   class="w-full min-h-[44px] px-4 py-2.5 text-base sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/25 transition"/>
+                        <div class="flex-1 min-w-0">
+                            <textarea x-ref="messageInput"
+                                      x-model="newMessage"
+                                      rows="1"
+                                      :disabled="isSending"
+                                      @input="$el.style.height = 'auto'; $el.style.height = Math.min($el.scrollHeight, 128) + 'px';"
+                                      @keydown.enter="if (!$event.shiftKey) { $event.preventDefault(); sendMessage(); }"
+                                      aria-label="Tulis pesan obrolan"
+                                      placeholder="Tulis pesan..."
+                                      class="block w-full min-h-[44px] max-h-32 px-4 py-2.5 text-base sm:text-sm leading-relaxed bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/25 transition resize-none overflow-y-auto break-words [overflow-wrap:anywhere]"></textarea>
                         </div>
 
                         <button type="submit"
@@ -1033,6 +1037,9 @@ function chatApp(initialListing = null, currentUser = null) {
                     }
 
                     this.newMessage = '';
+                    if (this.$refs.messageInput) {
+                        this.$refs.messageInput.style.height = 'auto';
+                    }
                     this.removeSelectedImage();
                     this.sendCooldownUntil = Date.now() + 1800;
                 } else {

@@ -174,6 +174,13 @@
                         </div>
                     </template>
                 </div>
+
+                <div x-cloak x-show="ktmError" x-transition.opacity class="mt-2 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-start gap-2">
+                    <svg class="w-4 h-4 text-red-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span x-text="ktmError"></span>
+                </div>
             </div>
 
             <div class="pt-3 space-y-2.5">
@@ -203,6 +210,7 @@
                 ktmPreview: null,
                 ktmFileName: '',
                 ktmFileSize: '',
+                ktmError: '',
 
                 handleFileSelect(event) {
                     const file = event.target.files[0];
@@ -220,14 +228,27 @@
 
                 async processFile(file) {
                     if (!file) return;
+                    this.ktmError = '';
 
-                    if (!['image/jpeg', 'image/png', 'image/jpg'].includes(file.type)) {
-                        alert('Format berkas harus berupa gambar JPG atau PNG.');
+                    const allowedTypes = ['image/jpeg', 'image/png', 'image/jpg'];
+                    const lowerName = (file.name || '').toLowerCase();
+                    const hasValidExt = /\.(jpe?g|png)$/i.test(lowerName);
+
+                    if (!allowedTypes.includes(file.type) || !hasValidExt) {
+                        this.ktmError = 'Format berkas tidak didukung (PDF/dokumen tidak diperbolehkan). Harap unggah foto KTM berformat JPG atau PNG.';
+                        this.ktmPreview = null;
+                        this.ktmFileName = '';
+                        this.ktmFileSize = '';
+                        if (this.$refs.ktmInput) this.$refs.ktmInput.value = '';
                         return;
                     }
 
                     if (file.size > 2 * 1024 * 1024) {
-                        alert('Ukuran berkas melebihi batas maksimal 2 MB.');
+                        this.ktmError = 'Ukuran berkas KTM melebihi batas maksimal 2 MB. Silakan kompres atau pilih foto yang lebih kecil.';
+                        this.ktmPreview = null;
+                        this.ktmFileName = '';
+                        this.ktmFileSize = '';
+                        if (this.$refs.ktmInput) this.$refs.ktmInput.value = '';
                         return;
                     }
 

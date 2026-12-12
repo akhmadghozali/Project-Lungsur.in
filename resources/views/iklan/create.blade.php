@@ -172,14 +172,28 @@
                 },
 
                 priceError: '',
+                formError: '',
+
+                get priceDisplay() {
+                    const digits = String(this.price || '').replace(/\D/g, '');
+                    if (!digits) return '';
+                    return Number(digits).toLocaleString('id-ID');
+                },
+
+                onPriceInput(event) {
+                    const digits = String(event.target.value || '').replace(/\D/g, '').slice(0, 9);
+                    this.price = digits;
+                    event.target.value = digits ? Number(digits).toLocaleString('id-ID') : '';
+                    this.validatePrice();
+                },
 
                 get priceNum() {
-                    return parseInt(this.price, 10) || 0;
+                    return parseInt(String(this.price || '').replace(/\D/g, ''), 10) || 0;
                 },
 
                 validatePrice() {
                     const val = this.priceNum;
-                    if (this.price === '') {
+                    if (String(this.price || '').trim() === '') {
                         this.priceError = '';
                         return;
                     }
@@ -188,18 +202,18 @@
                         return;
                     }
                     if (val > 100000000) {
-                        this.priceError = 'Harga maksimal adalah Rp 100.000.000.';
+                        this.priceError = 'Harga maksimal adalah Rp 100.000.000 (batas wajar barang kos mahasiswa).';
                         return;
                     }
                     if (val % 1000 !== 0) {
-                        this.priceError = 'Harga harus merupakan kelipatan Rp 1.000.';
+                        this.priceError = 'Harga harus merupakan kelipatan Rp 1.000 (contoh: 25.000 atau 150.000).';
                         return;
                     }
                     this.priceError = '';
                 },
 
                 get isPriceValid() {
-                    return this.price !== '' && this.priceNum >= 1000 && this.priceNum <= 100000000 && this.priceNum % 1000 === 0;
+                    return String(this.price || '').trim() !== '' && this.priceNum >= 1000 && this.priceNum <= 100000000 && this.priceNum % 1000 === 0;
                 },
 
                 get canSubmit() {
@@ -215,11 +229,48 @@
 
                 openPreview() {
                     if (this.isCompressing) return;
+                    this.formError = '';
+
+                    if (this.files.length === 0) {
+                        this.formError = 'Minimal 1 foto produk wajib diunggah sebelum melihat pratinjau.';
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                        return;
+                    }
+                    if (!String(this.title || '').trim()) {
+                        this.formError = 'Nama barang wajib diisi terlebih dahulu.';
+                        document.getElementById('judul_barang')?.focus();
+                        return;
+                    }
                     if (!this.isPriceValid) {
                         this.validatePrice();
+                        if (!this.priceError) {
+                            this.priceError = 'Harga barang wajib diisi (minimal Rp 1.000, kelipatan Rp 1.000).';
+                        }
+                        this.formError = this.priceError;
                         this.$nextTick(() => this.$refs.hargaInput?.focus());
                         return;
                     }
+                    if (!this.condition) {
+                        this.formError = 'Kondisi barang wajib dipilih terlebih dahulu.';
+                        document.getElementById('kondisi_barang')?.focus();
+                        return;
+                    }
+                    if (!this.category_id) {
+                        this.formError = 'Kategori barang wajib dipilih terlebih dahulu.';
+                        document.getElementById('kategori_barang')?.focus();
+                        return;
+                    }
+                    if (!String(this.addresses || '').trim()) {
+                        this.formError = 'Lokasi / alamat COD wajib diisi terlebih dahulu.';
+                        document.getElementById('lokasi_barang')?.focus();
+                        return;
+                    }
+                    if (!String(this.description || '').trim()) {
+                        this.formError = 'Deskripsi barang wajib diisi terlebih dahulu.';
+                        document.getElementById('deskripsi_barang')?.focus();
+                        return;
+                    }
+
                     this.showModal = true;
                     document.body.style.overflow = 'hidden';
                 },
@@ -230,6 +281,10 @@
                 },
 
                 submitForm() {
+                    if (this.$refs.iklanForm && !this.$refs.iklanForm.reportValidity()) {
+                        this.closePreview();
+                        return;
+                    }
                     try { localStorage.removeItem(this.draftKey); } catch (_) {}
                     this.closePreview();
                     this.$nextTick(() => this.$refs.iklanForm.submit());
@@ -308,22 +363,25 @@
                             </label>
                             <div class="relative">
                                 <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-600 pointer-events-none select-none">Rp</span>
+                                <input type="hidden" name="price" :value="priceNum || ''">
                                 <input
                                     id="harga_barang"
-                                    type="number"
+                                    type="text"
                                     inputmode="numeric"
-                                    name="price"
+                                    autocomplete="off"
                                     x-ref="hargaInput"
-                                    min="1000"
-                                    step="1000"
-                                    required
-                                    x-model="price"
-                                    @input="validatePrice()"
+                                    :value="priceDisplay"
+                                    @input="onPriceInput($event)"
                                     @blur="validatePrice()"
+                                    placeholder="50.000"
+                                    required
                                     :class="priceError ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100' : 'border-slate-200 focus:border-blue-600 focus:ring-blue-100'"
-                                    class="w-full min-h-[46px] pl-10 pr-4 py-2.5 text-base sm:text-sm rounded-xl border bg-slate-50/60 text-slate-900 placeholder-slate-500 focus:bg-white focus:outline-none focus:ring-2 transition"
+                                    class="w-full min-h-[46px] pl-10 pr-4 py-2.5 text-base sm:text-sm rounded-xl border bg-slate-50/60 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 transition"
                                 >
                             </div>
+                            <p class="text-[11px] text-slate-500">
+                                Kelipatan Rp 1.000 (maks. Rp 100.000.000 untuk barang kos). Format titik ribuan otomatis dirapikan.
+                            </p>
                             <div x-cloak x-show="priceError" x-transition.opacity class="text-xs text-rose-600 font-semibold flex items-center gap-1">
                                 <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                 <span x-text="priceError"></span>
@@ -595,6 +653,10 @@
                     >
                         Batal
                     </a>
+
+                    <div x-cloak x-show="formError" x-transition.opacity class="w-full sm:w-auto rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700">
+                        <span x-text="formError"></span>
+                    </div>
 
                     <button
                         id="btn-preview-iklan"

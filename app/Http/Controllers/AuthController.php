@@ -33,7 +33,15 @@ class AuthController extends Controller
         $initialMode = old('mode', 'login');
         $campusDomains = CampusDomain::where('is_active', true)->get();
 
-        return view('auth.auth', compact('initialMode', 'campusDomains'));
+        $intendedPath = trim((string) parse_url((string) session('url.intended', ''), PHP_URL_PATH), '/');
+        $loginNotice = null;
+        if (str_starts_with($intendedPath, 'katalog/') || str_starts_with($intendedPath, 'listings/')) {
+            $loginNotice = 'Silakan masuk akun mahasiswa terlebih dahulu untuk melihat detail lengkap barang dan menghubungi penjual.';
+        } elseif (str_starts_with($intendedPath, 'chat')) {
+            $loginNotice = 'Silakan masuk akun mahasiswa terlebih dahulu untuk memulai obrolan dengan penjual.';
+        }
+
+        return view('auth.auth', compact('initialMode', 'campusDomains', 'loginNotice'));
     }
 
     /**
