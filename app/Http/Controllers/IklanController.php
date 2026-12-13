@@ -69,7 +69,7 @@ class IklanController extends Controller
 
                 $images = $request->file('images', []);
                 foreach ($images as $index => $image) {
-                    $imagePath = $image->store('listings', 'public');
+                    $imagePath = \App\Services\WebpImageService::storeAsWebp($image, 'listings', 'public');
                     $uploadedFilePaths[] = $imagePath;
 
                     ListingImage::create([
@@ -150,7 +150,7 @@ class IklanController extends Controller
                 // 2. Upload foto-foto baru jika ada
                 if ($request->hasFile('images')) {
                     foreach ($request->file('images') as $file) {
-                        $newPath = $file->store('listings', 'public');
+                        $newPath = \App\Services\WebpImageService::storeAsWebp($file, 'listings', 'public');
                         $newUploadedFilePaths[] = $newPath;
 
                         ListingImage::create([

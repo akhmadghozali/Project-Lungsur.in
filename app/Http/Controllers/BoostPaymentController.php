@@ -89,8 +89,8 @@ class BoostPaymentController extends Controller
             'proof_image.max' => 'Ukuran berkas gambar maksimal 2MB.',
         ]);
 
-        // Simpan berkas bukti ke storage publik
-        $proofPath = $request->file('proof_image')->store('boost_proofs', 'public');
+        // Simpan berkas bukti ke storage publik (konversi otomatis ke WEBP)
+        $proofPath = \App\Services\WebpImageService::storeAsWebp($request->file('proof_image'), 'boost_proofs', 'public');
 
         // Generate nomor invoice unik: BST-YYYYMMDD-XXXX
         $invoiceCode = 'BST-' . date('Ymd') . '-' . strtoupper(Str::random(5));

@@ -345,7 +345,7 @@ class AuthController extends Controller
             }
 
             // Simpan foto KTM ke private storage (disk: local)
-            $ktmPath = $request->file('ktm_file')->store('ktm', 'local');
+            $ktmPath = \App\Services\WebpImageService::storeAsWebp($request->file('ktm_file'), 'ktm', 'local');
         }
 
         // B. KIRIM KODE OTP 6-DIGIT KE SEMUA PENDAFTAR (BAIK EMAIL KAMPUS MAUPUN EMAIL UMUM)
@@ -827,7 +827,7 @@ class AuthController extends Controller
             'campus' => ['required', 'string', 'max:150'],
             'custom_campus' => ['nullable', 'required_if:campus,Lainnya', 'string', 'max:150'],
             'nim' => ['required', 'string', 'max:30'],
-            'ktm_file' => ['required', 'image', 'mimes:jpeg,jpg,png', 'max:2048'],
+            'ktm_file' => ['required', 'image', 'mimes:jpeg,jpg,png,webp', 'max:2048'],
         ], [
             'campus.required' => 'Asal perguruan tinggi / kampus wajib dipilih.',
             'custom_campus.required_if' => 'Nama kampus wajib diisi jika memilih Kampus Lainnya.',
@@ -841,7 +841,7 @@ class AuthController extends Controller
             $validated['campus'] = trim((string) $validated['custom_campus']);
         }
 
-        $ktmPath = $request->file('ktm_file')->store('ktm', 'local');
+        $ktmPath = \App\Services\WebpImageService::storeAsWebp($request->file('ktm_file'), 'ktm', 'local');
 
         $user->update([
             'campus' => $validated['campus'],

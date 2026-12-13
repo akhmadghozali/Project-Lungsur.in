@@ -539,7 +539,7 @@ class ChatController extends Controller
         }
 
         $imagePath = $request->hasFile('image')
-            ? $request->file('image')->store('chat-images', 'public')
+            ? \App\Services\WebpImageService::storeAsWebp($request->file('image'), 'chat-images', 'public')
             : null;
 
         $message = Message::create([
