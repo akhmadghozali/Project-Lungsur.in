@@ -947,6 +947,15 @@
                                 <div class="w-full min-h-[48px] py-3 px-4 rounded-xl bg-slate-100 border border-slate-200 text-slate-600 font-bold text-sm flex items-center justify-center gap-2 cursor-not-allowed select-none">
                                     <span>Barang Sudah Terjual &mdash; Obrolan Ditutup</span>
                                 </div>
+                            @elseif (auth()->user()->isSeller())
+                                <form method="POST" action="{{ route('user.switch_mode') }}" class="w-full space-y-2">
+                                    @csrf
+                                    <input type="hidden" name="mode" value="buyer">
+                                    <button type="submit"
+                                            class="w-full min-h-[48px] py-3 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                                        <span>Beralih ke Mode Pembeli untuk Hubungi Penjual</span>
+                                    </button>
+                                </form>
                             @else
                                 <a href="{{ route('chat.index', ['listing_id' => $listing->id]) }}"
                                    class="w-full min-h-[48px] py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-blue-500/20 transition flex items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">

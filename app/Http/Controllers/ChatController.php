@@ -107,8 +107,8 @@ class ChatController extends Controller
             $conversations = Conversation::with([
                 'listing.auction',
                 'listing:id,user_id,buyer_id,title,price,status',
-                'buyer:id,name,campus,status,ban_expires_at',
-                'seller:id,name,campus,status,ban_expires_at',
+                'buyer:id,name,email,avatar,campus,status,ban_expires_at',
+                'seller:id,name,email,avatar,campus,status,ban_expires_at',
                 'latestMessage.sender:id,name',
             ])
             ->where(function ($query) use ($user) {
@@ -147,6 +147,7 @@ class ChatController extends Controller
                         'id' => $otherParticipant->id,
                         'name' => $otherParticipant->name,
                         'campus' => $otherParticipant->campus,
+                        'avatar_url' => $otherParticipant->avatarUrl(80),
                         'is_blocked' => in_array($otherParticipant->status, ['suspended', 'banned'], true),
                         'block_type' => $otherParticipant->status === 'banned' ? 'permanent' : ($otherParticipant->status === 'suspended' ? 'temporary' : null),
                         'ban_expires_at' => $otherParticipant->status === 'suspended' ? $otherParticipant->ban_expires_at?->toISOString() : null,
@@ -202,6 +203,13 @@ class ChatController extends Controller
             return response()->json([
                 'status' => 'forbidden',
                 'message' => 'Akun administrator tidak diperbolehkan menggunakan fitur obrolan transaksi.',
+            ], 403);
+        }
+
+        if ($user->isSeller()) {
+            return response()->json([
+                'status' => 'forbidden',
+                'message' => 'Anda sedang berada di Mode Penjual. Beralih ke Mode Pembeli terlebih dahulu untuk menghubungi penjual barang lain.',
             ], 403);
         }
 
@@ -339,8 +347,8 @@ class ChatController extends Controller
         $conversation = Conversation::with([
             'listing.auction',
             'listing:id,user_id,buyer_id,title,price,status',
-            'buyer:id,name,campus,status,ban_expires_at',
-            'seller:id,name,campus,status,ban_expires_at',
+            'buyer:id,name,email,avatar,campus,status,ban_expires_at',
+            'seller:id,name,email,avatar,campus,status,ban_expires_at',
         ])->find($id);
 
         if (!$conversation) {
@@ -407,6 +415,7 @@ class ChatController extends Controller
                     'id' => $otherParticipant->id,
                     'name' => $otherParticipant->name,
                     'campus' => $otherParticipant->campus,
+                    'avatar_url' => $otherParticipant->avatarUrl(80),
                     'is_blocked' => in_array($otherParticipant->status, ['suspended', 'banned'], true),
                     'block_type' => $otherParticipant->status === 'banned' ? 'permanent' : ($otherParticipant->status === 'suspended' ? 'temporary' : null),
                     'ban_expires_at' => $otherParticipant->status === 'suspended' ? $otherParticipant->ban_expires_at?->toISOString() : null,
@@ -440,6 +449,13 @@ class ChatController extends Controller
             return response()->json([
                 'status' => 'forbidden',
                 'message' => 'Akun administrator tidak diperbolehkan menggunakan fitur obrolan transaksi.',
+            ], 403);
+        }
+
+        if ($user->isSeller()) {
+            return response()->json([
+                'status' => 'forbidden',
+                'message' => 'Anda sedang berada di Mode Penjual. Beralih ke Mode Pembeli terlebih dahulu untuk menghubungi penjual barang lain.',
             ], 403);
         }
 
