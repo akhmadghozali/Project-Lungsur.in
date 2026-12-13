@@ -412,9 +412,16 @@
             <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200/80">
                 <div class="text-xs sm:text-sm text-slate-600 font-medium">
                     @if ($listings instanceof \Illuminate\Pagination\LengthAwarePaginator && $listings->total() > 0)
-                        Menampilkan <span class="font-bold text-slate-900">{{ $listings->firstItem() }} sampai {{ $listings->lastItem() }}</span> dari <span class="font-bold text-slate-900">{{ $listings->total() }}</span> iklan
-                    @else
+                        Menampilkan <span class="font-bold text-slate-900">{{ $listings->firstItem() }} sampai {{ $listings->lastItem() }}</span> dari <span class="font-bold text-slate-900">{{ $listings->total() }}</span> iklan reguler
+                        @if ($boostedTotal > 0)
+                            <span class="text-blue-700 font-semibold">(+ {{ $boostedTotal }} iklan unggulan di atas)</span>
+                        @endif
+                    @elseif ($listings->count() > 0)
                         Menampilkan <span class="font-bold text-slate-900">{{ $listings->count() }}</span> iklan
+                    @elseif ($boostedTotal > 0)
+                        Ditemukan <span class="font-bold text-slate-900">{{ $boostedTotal }}</span> iklan pada bagian <span class="font-bold text-blue-700">Unggulan (Boost)</span> di atas
+                    @else
+                        Menampilkan <span class="font-bold text-slate-900">0</span> iklan
                     @endif
 
                     @if (!empty($activeCategory))
@@ -460,6 +467,15 @@
                     @foreach ($listings as $listing)
                         @include('katalog.partials.card', ['listing' => $listing, 'isBoosted' => false])
                     @endforeach
+                </div>
+            @elseif ($boostedTotal > 0)
+                <div class="rounded-2xl border border-blue-200/80 bg-blue-50/50 px-5 py-4 text-xs sm:text-sm text-blue-900 flex flex-wrap items-center justify-between gap-3">
+                    <span>
+                        Seluruh hasil yang cocok (<strong>{{ $boostedTotal }} iklan</strong>) sudah ditampilkan pada bagian <strong>Unggulan (Boost)</strong> di atas.
+                    </span>
+                    <a href="{{ route('listings.index') }}" class="font-bold text-blue-700 hover:underline shrink-0">
+                        Lihat Semua Katalog &rarr;
+                    </a>
                 </div>
             @else
                 <div class="rounded-3xl border border-dashed border-slate-300 bg-white p-8 sm:p-12 text-center space-y-3">

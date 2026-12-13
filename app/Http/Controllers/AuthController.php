@@ -33,7 +33,15 @@ class AuthController extends Controller
         $initialMode = old('mode', 'login');
         $campusDomains = CampusDomain::where('is_active', true)->get();
 
-        return view('auth.auth', compact('initialMode', 'campusDomains'));
+        $intendedPath = trim((string) parse_url((string) session('url.intended', ''), PHP_URL_PATH), '/');
+        $loginNotice = null;
+        if (str_starts_with($intendedPath, 'katalog/') || str_starts_with($intendedPath, 'listings/')) {
+            $loginNotice = 'Silakan masuk akun mahasiswa terlebih dahulu untuk melihat detail lengkap barang dan menghubungi penjual.';
+        } elseif (str_starts_with($intendedPath, 'chat')) {
+            $loginNotice = 'Silakan masuk akun mahasiswa terlebih dahulu untuk memulai obrolan dengan penjual.';
+        }
+
+        return view('auth.auth', compact('initialMode', 'campusDomains', 'loginNotice'));
     }
 
     /**
@@ -204,7 +212,7 @@ class AuthController extends Controller
                 'user' => $user,
                 'redirect' => $user->role === 'admin'
                     ? route('admin.dashboard')
-                    : ($request->session()->pull('url.intended') ?? route('dashboard')),
+                    : $this->resolveUserIntendedUrl($request),
             ]);
         }
 
@@ -498,7 +506,7 @@ class AuthController extends Controller
                 ], 200);
             }
 
-            return redirect()->intended(route('dashboard'))
+            return redirect()->to($this->resolveUserIntendedUrl($request))
                 ->with('success', 'Verifikasi email berhasil! Akun kampus Anda telah aktif.');
         } else {
             // Email umum menunggu verifikasi berkas KTM oleh admin
@@ -992,9 +1000,35 @@ class AuthController extends Controller
     {
         // Admin selalu ke panel admin (tanpa intended, supaya tidak terseret ke URL user)
         if ($user->role === 'admin') {
+            session()->forget('url.intended');
             return redirect()->route('admin.dashboard');
         }
 
-        return redirect()->intended(route('dashboard'));
+        return redirect()->to($this->resolveUserIntendedUrl(request()));
+    }
+
+    /**
+     * Ambil url.intended yang aman untuk user non-admin.
+     * URL panel admin (/admin atau /admin/*) dibuang agar mahasiswa tidak terkena 403 setelah login.
+     */
+    protected function resolveUserIntendedUrl(Request $request): string
+    {
+        $intended = $request->session()->pull('url.intended');
+
+        if (! is_string($intended) || trim($intended) === '') {
+            return route('dashboard');
+        }
+
+        $host = parse_url($intended, PHP_URL_HOST);
+        if ($host !== null && strcasecmp($host, $request->getHost()) !== 0) {
+            return route('dashboard');
+        }
+
+        $path = trim((string) parse_url($intended, PHP_URL_PATH), '/');
+        if ($path === 'admin' || str_starts_with(strtolower($path), 'admin/')) {
+            return route('dashboard');
+        }
+
+        return $intended;
     }
 }
