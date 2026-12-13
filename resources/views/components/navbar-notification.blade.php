@@ -18,6 +18,11 @@
              this.fetchNotifications();
              this.listenEcho();
              this.requestNotificationPermission();
+             setInterval(() => {
+                 if (!document.hidden) {
+                     this.fetchNotifications();
+                 }
+             }, 15000);
          },
 
          requestNotificationPermission() {
