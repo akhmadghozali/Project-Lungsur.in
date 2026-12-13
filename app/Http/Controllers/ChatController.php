@@ -28,6 +28,10 @@ class ChatController extends Controller
             return null;
         }
 
+        if ($listing->status === 'sold') {
+            return 'Barang ini sudah terjual sehingga ruang obrolan untuk barang ini telah ditutup otomatis.';
+        }
+
         $listing->loadMissing('auction');
         $auction = $listing->auction;
 
