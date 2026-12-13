@@ -89,8 +89,15 @@
                          :class="activeRoom && activeRoom.id === room.id ? 'bg-blue-50/70 border-l-4 border-blue-600' : 'hover:bg-slate-50'">
                         <!-- Avatar & Status Dot -->
                         <div class="relative flex-shrink-0">
-                            <div class="w-11 h-11 rounded-full bg-slate-900 text-white font-bold flex items-center justify-center text-xs shadow-xs" 
-                                 x-text="room.initials"></div>
+                            <template x-if="room.avatar_url">
+                                <img :src="room.avatar_url"
+                                     :alt="room.name"
+                                     class="w-11 h-11 rounded-full object-cover border border-slate-200 bg-slate-100 shadow-xs">
+                            </template>
+                            <template x-if="!room.avatar_url">
+                                <div class="w-11 h-11 rounded-full bg-slate-900 text-white font-bold flex items-center justify-center text-xs shadow-xs" 
+                                     x-text="room.initials"></div>
+                            </template>
                             <span class="absolute bottom-0 right-0 w-3 h-3 border-2 border-white rounded-full" 
                                   :class="room.is_online ? 'bg-emerald-500' : 'bg-slate-400'"></span>
                         </div>
@@ -169,8 +176,15 @@
                         </button>
 
                         <div class="relative flex-shrink-0">
-                            <div class="w-10 h-10 rounded-full bg-slate-900 text-white font-bold flex items-center justify-center text-xs shadow-xs" 
-                                 x-text="activeRoom?.initials"></div>
+                            <template x-if="activeRoom?.avatar_url">
+                                <img :src="activeRoom.avatar_url"
+                                     :alt="activeRoom?.name || 'Pengguna'"
+                                     class="w-10 h-10 rounded-full object-cover border border-slate-200 bg-slate-100 shadow-xs">
+                            </template>
+                            <template x-if="!activeRoom?.avatar_url">
+                                <div class="w-10 h-10 rounded-full bg-slate-900 text-white font-bold flex items-center justify-center text-xs shadow-xs" 
+                                     x-text="activeRoom?.initials"></div>
+                            </template>
                             <span class="absolute bottom-0 right-0 w-2.5 h-2.5 border-2 border-white rounded-full"
                                   :class="activeRoom?.is_blocked ? (activeRoom?.block_type === 'permanent' ? 'bg-red-500' : 'bg-amber-500') : 'bg-emerald-500'"></span>
                         </div>
@@ -896,6 +910,7 @@ function chatApp(initialListing = null, currentUser = null) {
                             id: item.id,
                             name: interlocutorName,
                             initials: this.getInitials(interlocutorName),
+                            avatar_url: item.interlocutor?.avatar_url || null,
                             campus: item.interlocutor?.campus || '',
                             statusText: item.interlocutor?.campus ? `Mahasiswa · ${item.interlocutor.campus}` : 'Mahasiswa Malang',
                             time: this.formatTime(item.last_message_at),
@@ -938,6 +953,7 @@ function chatApp(initialListing = null, currentUser = null) {
                 const json = await res.json();
                 if (json.status === 'success' && json.data) {
                     if (json.data.interlocutor) {
+                            this.activeRoom.avatar_url = json.data.interlocutor.avatar_url || this.activeRoom.avatar_url || null;
                             this.activeRoom.is_blocked = json.data.interlocutor.is_blocked === true;
                             this.activeRoom.block_type = json.data.interlocutor.block_type || null;
                             this.activeRoom.ban_expires_at = json.data.interlocutor.ban_expires_at || null;
