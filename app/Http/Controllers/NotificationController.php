@@ -10,20 +10,26 @@ class NotificationController extends Controller
 {
     /**
      * Ambil daftar notifikasi terbaru & jumlah unread sesuai role aktif user.
+     * Memfilter `data['role']` di sisi PHP agar aman di PostgreSQL (kolom `data` bertipe TEXT).
      */
     public function index(Request $request): JsonResponse
     {
         $user = Auth::user();
         $activeRole = $user->isSeller() ? 'penjual' : 'pelanggan';
 
-        $notifications = $user->notifications()
-            ->where(function ($query) use ($activeRole) {
-                $query->where('data->role', $activeRole)
-                    ->orWhere('data->role', 'all');
-            })
+        $matching = $user->notifications()
             ->latest()
-            ->take(15)
+            ->take(100)
             ->get()
+            ->filter(function ($notification) use ($activeRole) {
+                $role = $notification->data['role'] ?? 'all';
+
+                return $role === $activeRole || $role === 'all';
+            });
+
+        $notifications = $matching
+            ->take(15)
+            ->values()
             ->map(function ($notification) {
                 $data = $notification->data;
 
@@ -40,12 +46,7 @@ class NotificationController extends Controller
                 ];
             });
 
-        $unreadCount = $user->unreadNotifications()
-            ->where(function ($query) use ($activeRole) {
-                $query->where('data->role', $activeRole)
-                    ->orWhere('data->role', 'all');
-            })
-            ->count();
+        $unreadCount = $matching->whereNull('read_at')->count();
 
         return response()->json([
             'status' => 'success',
@@ -69,9 +70,11 @@ class NotificationController extends Controller
 
         $activeRole = $user->isSeller() ? 'penjual' : 'pelanggan';
         $unreadCount = $user->unreadNotifications()
-            ->where(function ($query) use ($activeRole) {
-                $query->where('data->role', $activeRole)
-                    ->orWhere('data->role', 'all');
+            ->get()
+            ->filter(function ($item) use ($activeRole) {
+                $role = $item->data['role'] ?? 'all';
+
+                return $role === $activeRole || $role === 'all';
             })
             ->count();
 
@@ -89,12 +92,18 @@ class NotificationController extends Controller
         $user = Auth::user();
         $activeRole = $user->isSeller() ? 'penjual' : 'pelanggan';
 
-        $user->unreadNotifications()
-            ->where(function ($query) use ($activeRole) {
-                $query->where('data->role', $activeRole)
-                    ->orWhere('data->role', 'all');
+        $idsToMark = $user->unreadNotifications()
+            ->get()
+            ->filter(function ($item) use ($activeRole) {
+                $role = $item->data['role'] ?? 'all';
+
+                return $role === $activeRole || $role === 'all';
             })
-            ->update(['read_at' => now()]);
+            ->pluck('id');
+
+        if ($idsToMark->isNotEmpty()) {
+            $user->unreadNotifications()->whereIn('id', $idsToMark)->update(['read_at' => now()]);
+        }
 
         return response()->json([
             'status' => 'success',

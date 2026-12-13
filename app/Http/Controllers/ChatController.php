@@ -299,6 +299,18 @@ class ChatController extends Controller
                 report($e);
             }
 
+            try {
+                $listing->user?->notify(new LungsurinNotification(
+                    title: 'Pesan Baru dari ' . $user->name,
+                    message: \Illuminate\Support\Str::limit($request->message, 60),
+                    type: 'chat',
+                    role: 'all',
+                    url: route('chat.index', ['conversation_id' => $conversation->id])
+                ));
+            } catch (\Throwable $e) {
+                report($e);
+            }
+
             $initialMessage = [
                 'id' => $msg->id,
                 'message_text' => $msg->message_text,
@@ -581,9 +593,6 @@ class ChatController extends Controller
 
         if ($otherParticipant) {
             try {
-                $recipientRole = (int) $otherParticipant->id === (int) $conversation->seller_id
-                    ? 'penjual'
-                    : 'pelanggan';
                 $preview = $request->filled('message_text')
                     ? \Illuminate\Support\Str::limit($request->message_text, 60)
                     : 'Mengirimkan gambar';
@@ -592,7 +601,7 @@ class ChatController extends Controller
                     title: 'Pesan Baru dari ' . $user->name,
                     message: $preview,
                     type: 'chat',
-                    role: $recipientRole,
+                    role: 'all',
                     url: route('chat.index', ['conversation_id' => $conversation->id])
                 ));
             } catch (\Throwable $e) {

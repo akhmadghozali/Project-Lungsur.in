@@ -265,6 +265,18 @@ class WantedAdController extends Controller
         $conversation->update(['last_message_at' => now()]);
         Cache::put($dedupeKey, true, now()->addDays(30));
 
+        try {
+            $wantedAd->user?->notify(new \App\Notifications\LungsurinNotification(
+                title: 'Penawaran Barang dari ' . $user->name,
+                message: "Menawarkan \"{$listing->title}\" (Rp " . number_format($listing->price, 0, ',', '.') . ") untuk kebutuhan \"{$wantedAd->title}\".",
+                type: 'wanted_offer',
+                role: 'all',
+                url: route('chat.index', ['conversation_id' => $conversation->id])
+            ));
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
         return back()->with(
             'success',
             "Tawaran produk '{$listing->title}' berhasil dikirim ke ruang obrolan {$buyerName}."
