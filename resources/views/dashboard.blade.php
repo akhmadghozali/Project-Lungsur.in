@@ -999,7 +999,7 @@
                                 </div>
                                 <div>
                                     <label for="dash_edit_wanted_budget" class="block text-xs font-bold text-slate-700 mb-1.5">Budget Maksimal (Rp)</label>
-                                    <input id="dash_edit_wanted_budget" type="number" name="budget_max" x-model="editWantedBudget" required min="1000" step="1000"
+                                    <input id="dash_edit_wanted_budget" type="text" inputmode="numeric" autocomplete="off" name="budget_max" x-model="editWantedBudget" @input="editWantedBudget = window.formatRupiahInput(editWantedBudget)" required placeholder="Contoh: 150.000"
                                            class="w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-sm rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-none focus:border-blue-600">
                                 </div>
                             </div>

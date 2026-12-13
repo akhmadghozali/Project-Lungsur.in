@@ -123,26 +123,30 @@ class AuctionPaymentController extends Controller
             };
         };
 
+        foreach (['starting_price', 'bid_increment', 'bid_cap'] as $numField) {
+            if ($request->has($numField)) {
+                $clean = preg_replace('/[^\d]/', '', (string) $request->input($numField));
+                $request->merge([$numField => $clean !== '' ? $clean : null]);
+            }
+        }
+
         $validated = $request->validate([
             'starting_price' => [
                 'required',
                 'numeric',
                 'min:1000',
-                'max:100000000',
                 $moduloThousandRule('Harga awal lelang'),
             ],
             'bid_increment' => [
                 'required',
                 'numeric',
                 'min:1000',
-                'max:50000000',
                 $moduloThousandRule('Kelipatan tawaran'),
             ],
             'bid_cap' => [
                 'required',
                 'numeric',
                 'min:2000',
-                'max:500000000',
                 $moduloThousandRule('Harga Buy-Out'),
                 function (string $attribute, mixed $value, \Closure $fail) use ($request): void {
                     $cap = (float) $value;
@@ -172,7 +176,7 @@ class AuctionPaymentController extends Controller
             'proof_image.max' => 'Ukuran berkas gambar maksimal 2MB.',
         ]);
 
-        $proofPath = $request->file('proof_image')->store('auction_proofs', 'public');
+        $proofPath = \App\Services\WebpImageService::storeAsWebp($request->file('proof_image'), 'auction_proofs', 'public');
         $invoiceCode = 'AUC-' . date('Ymd') . '-' . strtoupper(Str::random(5));
 
         try {

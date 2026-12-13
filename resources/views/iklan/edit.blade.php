@@ -91,16 +91,16 @@
                                 <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-600 pointer-events-none select-none">Rp</span>
                                 <input
                                     id="harga_barang"
-                                    type="number"
+                                    type="text"
                                     inputmode="numeric"
+                                    autocomplete="off"
                                     name="price"
                                     x-ref="hargaInput"
-                                    min="1000"
-                                    step="1000"
+                                    placeholder="Contoh: 150.000"
                                     required
                                     x-model="price"
-                                    @input="validatePrice()"
-                                    @blur="validatePrice()"
+                                    @input="formatPriceInput()"
+                                    @blur="formatPriceInput()"
                                     :class="priceError ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100' : 'border-slate-200 focus:border-blue-600 focus:ring-blue-100'"
                                     class="w-full min-h-[46px] pl-10 pr-4 py-2.5 text-base sm:text-sm rounded-xl border bg-slate-50/60 text-slate-900 placeholder-slate-500 focus:bg-white focus:outline-none focus:ring-2 transition"
                                 >
@@ -771,12 +771,20 @@
                 priceError: '',
 
                 get priceNum() {
-                    return parseInt(this.price, 10) || 0;
+                    const digits = String(this.price ?? '').replace(/[^\d]/g, '');
+                    return digits ? parseInt(digits, 10) : 0;
+                },
+
+                formatPriceInput() {
+                    const digits = String(this.price ?? '').replace(/[^\d]/g, '');
+                    this.price = digits ? digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.') : '';
+                    this.validatePrice();
                 },
 
                 validatePrice() {
-                    const val = this.priceNum;
-                    if (this.price === '' || this.price === null) {
+                    const digits = String(this.price ?? '').replace(/[^\d]/g, '');
+                    const val = digits ? parseInt(digits, 10) : 0;
+                    if (digits === '') {
                         this.priceError = 'Harga barang wajib diisi.';
                         return;
                     }
@@ -784,19 +792,15 @@
                         this.priceError = 'Harga minimal adalah Rp 1.000.';
                         return;
                     }
-                    if (val > 100000000) {
-                        this.priceError = 'Harga maksimal adalah Rp 100.000.000.';
-                        return;
-                    }
                     if (val % 1000 !== 0) {
-                        this.priceError = 'Harga harus merupakan kelipatan Rp 1.000.';
+                        this.priceError = 'Harga harus kelipatan bulat Rp 1.000 (contoh: 15.000 atau 150.000).';
                         return;
                     }
                     this.priceError = '';
                 },
 
                 get isPriceValid() {
-                    return this.price !== '' && this.price !== null && this.priceNum >= 1000 && this.priceNum <= 100000000 && this.priceNum % 1000 === 0;
+                    return this.priceNum >= 1000 && this.priceNum % 1000 === 0;
                 },
 
                 get canSubmit() {

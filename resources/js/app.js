@@ -14,7 +14,7 @@ window.compressImageFile = async function compressImageFile(file, options = {}) 
         return file;
     }
 
-    if (file.size <= maxBytes) {
+    if (file.type === 'image/webp' && file.size <= maxBytes) {
         return file;
     }
 
@@ -42,13 +42,21 @@ window.compressImageFile = async function compressImageFile(file, options = {}) 
         const renderBlob = (w, h, q) => new Promise((resolve) => {
             canvas.width = w;
             canvas.height = h;
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, w, h);
+            ctx.clearRect(0, 0, w, h);
             ctx.drawImage(img, 0, 0, w, h);
-            canvas.toBlob((blob) => resolve(blob), 'image/jpeg', q);
+            canvas.toBlob((blob) => {
+                if (blob && blob.type === 'image/webp') {
+                    resolve(blob);
+                } else {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, w, h);
+                    ctx.drawImage(img, 0, 0, w, h);
+                    canvas.toBlob((jpgBlob) => resolve(jpgBlob), 'image/jpeg', q);
+                }
+            }, 'image/webp', q);
         });
 
-        let quality = 0.82;
+        let quality = 0.84;
         let blob = await renderBlob(width, height, quality);
 
         while (blob && blob.size > maxBytes && quality > 0.45) {
@@ -59,21 +67,32 @@ window.compressImageFile = async function compressImageFile(file, options = {}) 
         while (blob && blob.size > maxBytes && Math.max(width, height) > 720) {
             width = Math.round(width * 0.8);
             height = Math.round(height * 0.8);
-            blob = await renderBlob(width, height, 0.68);
+            blob = await renderBlob(width, height, 0.72);
         }
 
-        if (!blob || blob.size >= file.size) {
+        if (!blob) {
             return file;
         }
 
+        const isWebp = blob.type === 'image/webp';
         const baseName = file.name.replace(/\.[^/.]+$/, '');
-        return new File([blob], `${baseName}.jpg`, {
-            type: 'image/jpeg',
+        return new File([blob], `${baseName}.${isWebp ? 'webp' : 'jpg'}`, {
+            type: isWebp ? 'image/webp' : 'image/jpeg',
             lastModified: Date.now(),
         });
     } catch (_) {
         return file;
     }
+};
+
+window.parseRupiahDigits = function parseRupiahDigits(val) {
+    return String(val ?? '').replace(/[^\d]/g, '');
+};
+
+window.formatRupiahInput = function formatRupiahInput(val) {
+    const digits = window.parseRupiahDigits(val);
+    if (!digits) return '';
+    return digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 };
 
 window.Alpine = Alpine;

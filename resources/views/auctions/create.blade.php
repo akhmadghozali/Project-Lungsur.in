@@ -24,35 +24,39 @@
             priceErrors: { starting_price: '', bid_increment: '', bid_cap: '' },
             previewUrl: null,
 
+            formatField(prop) {
+                const digits = String(this[prop] ?? '').replace(/[^\d]/g, '');
+                this[prop] = digits ? digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.') : '';
+                this.validateAuctionPrices();
+            },
+
             validateAuctionPrices() {
-                const start = parseInt(this.startingPrice, 10) || 0;
-                const inc = parseInt(this.bidIncrement, 10) || 0;
-                const cap = parseInt(this.bidCap, 10) || 0;
+                const startDigits = String(this.startingPrice ?? '').replace(/[^\d]/g, '');
+                const incDigits = String(this.bidIncrement ?? '').replace(/[^\d]/g, '');
+                const capDigits = String(this.bidCap ?? '').replace(/[^\d]/g, '');
+
+                const start = startDigits ? parseInt(startDigits, 10) : 0;
+                const inc = incDigits ? parseInt(incDigits, 10) : 0;
+                const cap = capDigits ? parseInt(capDigits, 10) : 0;
 
                 this.priceErrors = { starting_price: '', bid_increment: '', bid_cap: '' };
 
-                if (!this.startingPrice || start < 1000) {
+                if (!startDigits || start < 1000) {
                     this.priceErrors.starting_price = 'Harga awal lelang minimal Rp 1.000.';
-                } else if (start > 100000000) {
-                    this.priceErrors.starting_price = 'Harga awal lelang maksimal Rp 100.000.000.';
                 } else if (start % 1000 !== 0) {
-                    this.priceErrors.starting_price = 'Harga awal lelang harus kelipatan Rp 1.000.';
+                    this.priceErrors.starting_price = 'Harga awal lelang harus kelipatan bulat Rp 1.000 (contoh: 50.000).';
                 }
 
-                if (!this.bidIncrement || inc < 1000) {
+                if (!incDigits || inc < 1000) {
                     this.priceErrors.bid_increment = 'Kelipatan tawaran minimal Rp 1.000.';
-                } else if (inc > 50000000) {
-                    this.priceErrors.bid_increment = 'Kelipatan tawaran maksimal Rp 50.000.000.';
                 } else if (inc % 1000 !== 0) {
-                    this.priceErrors.bid_increment = 'Kelipatan tawaran harus kelipatan Rp 1.000.';
+                    this.priceErrors.bid_increment = 'Kelipatan tawaran harus kelipatan bulat Rp 1.000 (contoh: 5.000).';
                 }
 
-                if (!this.bidCap || cap < 2000) {
+                if (!capDigits || cap < 2000) {
                     this.priceErrors.bid_cap = 'Harga Buy-Out minimal Rp 2.000.';
-                } else if (cap > 500000000) {
-                    this.priceErrors.bid_cap = 'Harga Buy-Out maksimal Rp 500.000.000.';
                 } else if (cap % 1000 !== 0) {
-                    this.priceErrors.bid_cap = 'Harga Buy-Out harus kelipatan Rp 1.000.';
+                    this.priceErrors.bid_cap = 'Harga Buy-Out harus kelipatan bulat Rp 1.000 (contoh: 200.000).';
                 } else if (cap <= start) {
                     this.priceErrors.bid_cap = 'Harga Buy-Out harus lebih besar dari harga awal lelang.';
                 }
@@ -333,18 +337,19 @@
                                     <label for="starting_price" class="block text-xs font-bold text-slate-700 mb-1.5">
                                         Harga Awal Lelang (Rp) <span class="text-rose-500">*</span>
                                     </label>
-                                    <input type="number"
+                                    <input type="text"
+                                           inputmode="numeric"
+                                           autocomplete="off"
                                            name="starting_price"
                                            id="starting_price"
                                            x-model="startingPrice"
-                                           @input="validateAuctionPrices()"
-                                           min="1000"
-                                           max="100000000"
-                                           step="1000"
+                                           @input="formatField('startingPrice')"
+                                           @blur="formatField('startingPrice')"
+                                           placeholder="Contoh: 50.000"
                                            required
                                            :class="priceErrors.starting_price ? 'border-rose-400 focus:ring-rose-500' : 'border-slate-200 focus:ring-emerald-500'"
                                            class="w-full min-h-[44px] rounded-xl border px-3.5 py-2.5 text-base sm:text-xs font-bold text-slate-800 focus:outline-none focus:ring-2">
-                                    <p class="text-[11px] text-slate-500 mt-1">Kelipatan Rp 1.000 (Rp 1.000 – Rp 100.000.000)</p>
+                                    <p class="text-[11px] text-slate-500 mt-1">Kelipatan bulat Rp 1.000 (titik otomatis diformat).</p>
                                     <p x-cloak x-show="priceErrors.starting_price" x-text="priceErrors.starting_price" class="text-rose-600 text-xs mt-1 font-semibold"></p>
                                     @error('starting_price')
                                         <p class="text-rose-600 text-xs mt-1 font-semibold">{{ $message }}</p>
@@ -356,21 +361,22 @@
                                     <label for="bid_increment" class="block text-xs font-bold text-slate-700 mb-1.5">
                                         Kelipatan Penawaran (Rp) <span class="text-rose-500">*</span>
                                     </label>
-                                    <input type="number"
+                                    <input type="text"
+                                           inputmode="numeric"
+                                           autocomplete="off"
                                            name="bid_increment"
                                            id="bid_increment"
                                            x-model="bidIncrement"
-                                           @input="validateAuctionPrices()"
-                                           min="1000"
-                                           max="50000000"
-                                           step="1000"
+                                           @input="formatField('bidIncrement')"
+                                           @blur="formatField('bidIncrement')"
+                                           placeholder="Contoh: 5.000"
                                            required
                                            :class="priceErrors.bid_increment ? 'border-rose-400 focus:ring-rose-500' : 'border-slate-200 focus:ring-emerald-500'"
                                            class="w-full min-h-[44px] rounded-xl border px-3.5 py-2.5 text-base sm:text-xs font-bold text-slate-800 focus:outline-none focus:ring-2">
                                     <div class="flex flex-wrap gap-1.5 mt-1.5">
                                         @foreach ([1000, 5000, 10000, 25000] as $inc)
                                             <button type="button"
-                                                    @click="bidIncrement = '{{ $inc }}'; validateAuctionPrices()"
+                                                    @click="bidIncrement = '{{ number_format($inc, 0, ',', '.') }}'; validateAuctionPrices()"
                                                     class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 hover:bg-emerald-100 text-slate-600 hover:text-emerald-700 transition cursor-pointer">
                                                 Rp {{ number_format($inc, 0, ',', '.') }}
                                             </button>
@@ -389,18 +395,19 @@
                                     <label for="bid_cap" class="block text-xs font-bold text-slate-700 mb-1.5">
                                         Harga Buy-Out / Maksimal (Rp) <span class="text-rose-500">*</span>
                                     </label>
-                                    <input type="number"
+                                    <input type="text"
+                                           inputmode="numeric"
+                                           autocomplete="off"
                                            name="bid_cap"
                                            id="bid_cap"
                                            x-model="bidCap"
-                                           @input="validateAuctionPrices()"
-                                           min="2000"
-                                           max="500000000"
-                                           step="1000"
+                                           @input="formatField('bidCap')"
+                                           @blur="formatField('bidCap')"
+                                           placeholder="Contoh: 200.000"
                                            required
                                            :class="priceErrors.bid_cap ? 'border-rose-400 focus:ring-rose-500' : 'border-slate-200 focus:ring-emerald-500'"
                                            class="w-full min-h-[44px] rounded-xl border px-3.5 py-2.5 text-base sm:text-xs font-bold text-slate-800 focus:outline-none focus:ring-2">
-                                    <p class="text-[11px] text-slate-600 mt-1">Wajib lebih tinggi dari harga awal (maks. Rp 500.000.000, kelipatan Rp 1.000).</p>
+                                    <p class="text-[11px] text-slate-600 mt-1">Wajib lebih tinggi dari harga awal (kelipatan bulat Rp 1.000).</p>
                                     <p x-cloak x-show="priceErrors.bid_cap" x-text="priceErrors.bid_cap" class="text-rose-600 text-xs mt-1 font-semibold"></p>
                                     @error('bid_cap')
                                         <p class="text-rose-600 text-xs mt-1 font-semibold">{{ $message }}</p>

@@ -43,7 +43,7 @@ class ProfileController extends Controller
                 Storage::disk('public')->delete($user->avatar);
             }
 
-            $validated['avatar'] = $request->file('avatar')->store('avatars', 'public');
+            $validated['avatar'] = \App\Services\WebpImageService::storeAsWebp($request->file('avatar'), 'avatars', 'public', 84, 600);
         }
 
         $user->update($validated);

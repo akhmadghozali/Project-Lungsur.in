@@ -124,6 +124,11 @@ class WantedAdController extends Controller
      */
     private function validateWantedAd(Request $request): array
     {
+        if ($request->has('budget_max')) {
+            $clean = preg_replace('/[^\d]/', '', (string) $request->input('budget_max'));
+            $request->merge(['budget_max' => $clean !== '' ? $clean : null]);
+        }
+
         return $request->validate([
             'title' => ['required', 'string', 'max:200'],
             'category_id' => ['required', 'integer', 'exists:categories,id'],
@@ -131,7 +136,6 @@ class WantedAdController extends Controller
                 'required',
                 'numeric',
                 'min:1000',
-                'max:100000000',
                 function (string $attribute, mixed $value, \Closure $fail): void {
                     if ((int) $value % 1000 !== 0) {
                         $fail('Batas anggaran harus dalam kelipatan bulat Rp1.000 (contoh: Rp50.000, Rp100.000).');
