@@ -56,19 +56,19 @@
                                      x-transition:leave="transition ease-in duration-100"
                                      x-transition:leave-start="opacity-100 scale-100"
                                      x-transition:leave-end="opacity-0 scale-95"
-                                     class="absolute left-0 mt-2 w-56 bg-white border border-slate-200 rounded-2xl shadow-xl py-2 text-xs z-50">
+                                     class="absolute left-0 mt-2 w-56 bg-white border border-slate-200/90 rounded-2xl shadow-xl p-1.5 space-y-0.5 text-xs z-50">
                                     <a href="{{ route('dagangan.index', ['tab' => 'dagangan']) }}"
-                                       class="min-h-[40px] px-4 py-2 flex items-center gap-2.5 {{ request()->routeIs('dagangan.index') && request('tab', 'dagangan') === 'dagangan' ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50 font-medium' }}">
+                                       class="min-h-[38px] px-3 py-2 rounded-xl flex items-center gap-2.5 transition {{ request()->routeIs('dagangan.index') && request('tab', 'dagangan') === 'dagangan' ? 'bg-blue-50/80 text-blue-700 font-bold' : 'text-slate-700 hover:bg-blue-50/80 hover:text-blue-700 font-medium' }}">
                                         <x-icon name="store" class="w-4 h-4 shrink-0" />
                                         <span>Barang Dagangan</span>
                                     </a>
                                     <a href="{{ route('dagangan.index', ['tab' => 'lelang']) }}"
-                                       class="min-h-[40px] px-4 py-2 flex items-center gap-2.5 {{ request()->routeIs('dagangan.index') && request('tab') === 'lelang' ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50 font-medium' }}">
+                                       class="min-h-[38px] px-3 py-2 rounded-xl flex items-center gap-2.5 transition {{ request()->routeIs('dagangan.index') && request('tab') === 'lelang' ? 'bg-blue-50/80 text-blue-700 font-bold' : 'text-slate-700 hover:bg-blue-50/80 hover:text-blue-700 font-medium' }}">
                                         <x-icon name="gavel" class="w-4 h-4 shrink-0" />
                                         <span>Lelang Saya</span>
                                     </a>
                                     <a href="{{ route('dagangan.index', ['tab' => 'peluang']) }}"
-                                       class="min-h-[40px] px-4 py-2 flex items-center gap-2.5 {{ request()->routeIs('dagangan.index') && request('tab') === 'peluang' ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50 font-medium' }}">
+                                       class="min-h-[38px] px-3 py-2 rounded-xl flex items-center gap-2.5 transition {{ request()->routeIs('dagangan.index') && request('tab') === 'peluang' ? 'bg-blue-50/80 text-blue-700 font-bold' : 'text-slate-700 hover:bg-blue-50/80 hover:text-blue-700 font-medium' }}">
                                         <x-icon name="wanted" class="w-4 h-4 shrink-0" />
                                         <span>Peluang Wanted</span>
                                     </a>
@@ -178,22 +178,28 @@
                              x-transition:leave="transition ease-in duration-100"
                              x-transition:leave-start="opacity-100 scale-100"
                              x-transition:leave-end="opacity-0 scale-95"
-                             class="absolute right-0 mt-2 w-60 bg-white border border-slate-200 rounded-2xl shadow-xl py-2 text-sm z-50">
-                            <div class="px-4 py-2.5 border-b border-slate-100">
-                                <p class="font-bold text-slate-900 truncate">{{ auth()->user()->name }}</p>
-                                <p class="text-xs text-slate-600 truncate">{{ auth()->user()->email }}</p>
-                                <div class="mt-1.5">
-                                    <span class="inline-block text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md {{ auth()->user()->isSeller() ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-blue-50 text-blue-700 border border-blue-200' }}">
-                                        {{ auth()->user()->isSeller() ? 'Mode Penjual' : 'Mode Pembeli' }}
-                                    </span>
+                             class="absolute right-0 mt-2 w-64 bg-white border border-slate-200/90 rounded-2xl shadow-xl py-2 text-sm z-50">
+                            <div class="px-4 py-3 border-b border-slate-100 flex items-center gap-3">
+                                <img src="{{ auth()->user()->avatarUrl(80) }}"
+                                     alt="{{ auth()->user()->name }}"
+                                     class="w-10 h-10 rounded-full object-cover border border-slate-200 bg-slate-100 shrink-0">
+                                <div class="min-w-0">
+                                    <p class="font-bold text-slate-900 truncate">{{ auth()->user()->name }}</p>
+                                    <p class="text-xs text-slate-500 truncate">{{ auth()->user()->email }}</p>
+                                    <div class="mt-1.5">
+                                        <span class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full {{ auth()->user()->isSeller() ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-blue-50 text-blue-700 border border-blue-200' }}">
+                                            <span class="w-1.5 h-1.5 rounded-full {{ auth()->user()->isSeller() ? 'bg-emerald-500' : 'bg-blue-500' }}"></span>
+                                            <span>{{ auth()->user()->isSeller() ? 'Mode Penjual' : 'Mode Pembeli' }}</span>
+                                        </span>
+                                    </div>
                                 </div>
                             </div>
 
-                            <div class="px-3 py-2 border-b border-slate-100">
+                            <div class="px-3 py-2.5 border-b border-slate-100">
                                 <form method="POST" action="{{ route('user.switch_mode') }}">
                                     @csrf
                                     <input type="hidden" name="mode" value="{{ auth()->user()->isSeller() ? 'buyer' : 'seller' }}">
-                                    <button type="submit" class="min-h-[40px] w-full px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-blue-50 flex items-center justify-between text-xs font-bold text-slate-800 hover:text-blue-700 transition cursor-pointer">
+                                    <button type="submit" class="min-h-[40px] w-full px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 flex items-center justify-between text-xs font-bold text-slate-800 hover:text-blue-700 transition cursor-pointer shadow-2xs">
                                         <span>Beralih ke {{ auth()->user()->isSeller() ? 'Mode Pembeli' : 'Mode Penjual' }}</span>
                                         <svg class="w-3.5 h-3.5 text-blue-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
@@ -202,22 +208,46 @@
                                 </form>
                             </div>
 
-                            @if(Route::has('profile.edit'))
-                                <a href="{{ route('profile.edit') }}" class="min-h-[40px] flex items-center px-4 py-2 text-slate-700 hover:bg-slate-50 font-medium">Edit Profil</a>
-                            @endif
-                            <a href="{{ Route::has('dashboard') ? route('dashboard') : url('/dashboard') }}" class="min-h-[40px] flex items-center px-4 py-2 text-slate-700 hover:bg-slate-50 font-medium">Dashboard Saya</a>
-                            @if(auth()->user()->isSeller())
-                                <a href="{{ route('dagangan.index') }}" class="min-h-[40px] flex items-center px-4 py-2 text-slate-700 hover:bg-slate-50 font-medium">Dagangan Saya</a>
-                            @endif
-                            <a href="{{ route('dashboard.history') }}" class="min-h-[40px] flex items-center px-4 py-2 text-slate-700 hover:bg-slate-50 font-medium">
-                                Riwayat Transaksi
-                            </a>
-                            @if((auth()->user()->role ?? '') === 'admin')
-                                <a href="{{ route('admin.verifications.index') }}" class="min-h-[40px] flex items-center px-4 py-2 text-blue-700 font-bold hover:bg-blue-50">Panel Admin</a>
-                            @endif
-                            <form method="POST" action="{{ Route::has('logout') ? route('logout') : url('/logout') }}" class="border-t border-slate-100 mt-1 pt-1">
+                            <div class="px-1.5 py-1 space-y-0.5">
+                                @if(Route::has('profile.edit'))
+                                    <a href="{{ route('profile.edit') }}" class="min-h-[38px] flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-700 hover:bg-blue-50/80 hover:text-blue-700 font-medium transition">
+                                        <x-icon name="user" class="w-4 h-4 shrink-0 text-slate-500" />
+                                        <span>Edit Profil</span>
+                                    </a>
+                                @endif
+                                <a href="{{ Route::has('dashboard') ? route('dashboard') : url('/dashboard') }}" class="min-h-[38px] flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-700 hover:bg-blue-50/80 hover:text-blue-700 font-medium transition">
+                                    <svg class="w-4 h-4 shrink-0 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                                    </svg>
+                                    <span>Dashboard Saya</span>
+                                </a>
+                                @if(auth()->user()->isSeller())
+                                    <a href="{{ route('dagangan.index') }}" class="min-h-[38px] flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-700 hover:bg-blue-50/80 hover:text-blue-700 font-medium transition">
+                                        <x-icon name="store" class="w-4 h-4 shrink-0 text-slate-500" />
+                                        <span>Dagangan Saya</span>
+                                    </a>
+                                @endif
+                                <a href="{{ route('dashboard.history') }}" class="min-h-[38px] flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-700 hover:bg-blue-50/80 hover:text-blue-700 font-medium transition">
+                                    <svg class="w-4 h-4 shrink-0 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                    <span>Riwayat Transaksi</span>
+                                </a>
+                                @if((auth()->user()->role ?? '') === 'admin')
+                                    <a href="{{ route('admin.verifications.index') }}" class="min-h-[38px] flex items-center gap-2.5 px-3 py-2 rounded-xl text-blue-700 font-bold hover:bg-blue-50 transition">
+                                        <span>Panel Admin</span>
+                                    </a>
+                                @endif
+                            </div>
+
+                            <form method="POST" action="{{ Route::has('logout') ? route('logout') : url('/logout') }}" class="border-t border-slate-100 mt-1 pt-1 px-1.5">
                                 @csrf
-                                <button type="submit" class="min-h-[40px] w-full text-left px-4 py-2 text-rose-700 hover:bg-rose-50 font-semibold cursor-pointer">Keluar</button>
+                                <button type="submit" class="min-h-[38px] w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-rose-700 hover:bg-rose-50 font-semibold cursor-pointer transition">
+                                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                                    </svg>
+                                    <span>Keluar</span>
+                                </button>
                             </form>
                         </div>
                     </div>

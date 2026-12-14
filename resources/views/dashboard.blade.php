@@ -3,6 +3,29 @@
         Dasbor Mahasiswa - Lungsur.in
     </x-slot:title>
 
+    <style>
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .btn-gradient-buyer {
+            background: linear-gradient(90deg, #2563eb, #0ea5e9, #3b82f6, #2563eb);
+            background-size: 250% 250%;
+            animation: gradientShift 4s ease infinite;
+        }
+        .btn-gradient-seller {
+            background: linear-gradient(90deg, #059669, #10b981, #14b8a6, #059669);
+            background-size: 250% 250%;
+            animation: gradientShift 4s ease infinite;
+        }
+        .btn-gradient-buyer:hover,
+        .btn-gradient-seller:hover {
+            animation-play-state: paused;
+            filter: brightness(1.06);
+        }
+    </style>
+
     <div class="space-y-6 sm:space-y-8 py-2 sm:py-6 max-w-7xl mx-auto">
 
         @if (session('mode_restriction'))
@@ -31,25 +54,25 @@
             </div>
         @endif
 
-        {{-- Single-Row Clean Header (Tanpa Banner Gelap & Tanpa Kartu Profil Terpisah) --}}
-        <header class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div class="flex items-center gap-3.5 min-w-0">
+        {{-- Minimalist Profile Banner --}}
+        <header class="relative overflow-hidden rounded-2xl p-5 sm:p-6 shadow-2xs bg-gradient-to-r from-white via-slate-50/50 to-amber-50/40 border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex items-center gap-4 min-w-0 relative z-10">
                 <img src="{{ $user->avatarUrl(120) }}"
                      alt="{{ $user->name }}"
-                     class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl object-cover border border-slate-200 shadow-2xs shrink-0">
-                <div class="min-w-0 space-y-1">
+                     class="w-14 h-14 sm:w-16 sm:h-16 rounded-full object-cover ring-2 ring-emerald-500/30 border border-slate-200 shadow-2xs shrink-0">
+                <div class="min-w-0 space-y-1.5">
                     <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight truncate">
                         Halo, {{ $user->name }}!
                     </h1>
                     <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
-                        <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 truncate max-w-[200px]">
+                        <span class="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200/80 truncate max-w-[200px]">
                             {{ $user->campus ?? 'Mahasiswa Malang' }}
                         </span>
-                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200">
+                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">
                             <x-icon name="check" class="w-3 h-3" />
                             <span>{{ $user->verification_status === 'active' ? 'Terverifikasi' : ucfirst($user->verification_status) }}</span>
                         </span>
-                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md {{ $mode === 'seller' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-blue-50 text-blue-700 border border-blue-200' }}">
+                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md {{ $mode === 'seller' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-blue-50 text-blue-700 border border-blue-200' }}">
                             <x-icon :name="$mode === 'seller' ? 'store' : 'user'" class="w-3 h-3" />
                             <span>{{ $mode === 'seller' ? 'Mode Penjual' : 'Mode Pembeli' }}</span>
                         </span>
@@ -57,12 +80,12 @@
                 </div>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0 relative z-10">
                 <form method="POST" action="{{ route('user.switch_mode') }}" class="flex-1 sm:flex-initial">
                     @csrf
                     <input type="hidden" name="mode" value="{{ $mode === 'seller' ? 'buyer' : 'seller' }}">
                     <button type="submit"
-                            class="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition border border-slate-200 flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+                            class="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl {{ $mode === 'seller' ? 'btn-gradient-seller' : 'btn-gradient-buyer' }} text-white font-bold text-xs shadow-xs transition flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
                         <x-icon name="switch" class="w-4 h-4 shrink-0" />
                         <span>Ganti ke {{ $mode === 'seller' ? 'Pembeli' : 'Penjual' }}</span>
                     </button>
@@ -70,13 +93,13 @@
 
                 @if ($mode === 'seller')
                     <a href="{{ route('katalog.pasang') }}"
-                       class="flex-1 sm:flex-initial min-h-[44px] px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-xs transition flex items-center justify-center gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+                       class="flex-1 sm:flex-initial min-h-[44px] px-4 py-2.5 rounded-xl btn-gradient-seller text-white font-bold text-xs shadow-xs transition flex items-center justify-center gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600">
                         <x-icon name="plus" class="w-4 h-4 shrink-0" />
                         <span>Pasang Iklan Baru</span>
                     </a>
                 @else
                     <a href="{{ route('wanted-ads.index') }}"
-                       class="flex-1 sm:flex-initial min-h-[44px] px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-xs transition flex items-center justify-center gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+                       class="flex-1 sm:flex-initial min-h-[44px] px-4 py-2.5 rounded-xl btn-gradient-buyer text-white font-bold text-xs shadow-xs transition flex items-center justify-center gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
                         <x-icon name="plus" class="w-4 h-4 shrink-0" />
                         <span>Pasang Wanted Ad</span>
                     </a>
@@ -84,65 +107,65 @@
             </div>
         </header>
 
-        {{-- 3 Kartu Statistik Horizontal Pendek --}}
+        {{-- 3 Kartu Statistik Minimalis --}}
         <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
             @if ($mode === 'seller')
-                <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:px-5 sm:py-4 shadow-2xs min-h-[92px] flex items-center justify-between gap-3">
+                <div class="bg-orange-50/70 border border-orange-200/60 rounded-2xl p-3.5 sm:px-5 sm:py-4 shadow-2xs min-h-[96px] flex items-center justify-between gap-3">
                     <div class="min-w-0">
                         <div class="text-[11px] sm:text-xs font-bold text-slate-600 truncate">Total Iklan</div>
-                        <div class="text-2xl sm:text-[28px] leading-tight font-black text-slate-900 mt-1">{{ $myListingsCount }}</div>
+                        <div class="text-2xl sm:text-[28px] leading-tight font-black text-orange-600 mt-1">{{ $myListingsCount }}</div>
                     </div>
-                    <div class="hidden sm:flex w-10 h-10 rounded-xl bg-slate-100 text-slate-700 items-center justify-center shrink-0">
+                    <div class="hidden sm:flex w-11 h-11 rounded-full bg-orange-100/80 text-orange-600 items-center justify-center shrink-0">
                         <x-icon name="store" class="w-5 h-5" />
                     </div>
                 </div>
 
-                <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:px-5 sm:py-4 shadow-2xs min-h-[92px] flex items-center justify-between gap-3">
+                <div class="bg-blue-50/70 border border-blue-200/60 rounded-2xl p-3.5 sm:px-5 sm:py-4 shadow-2xs min-h-[96px] flex items-center justify-between gap-3">
                     <div class="min-w-0">
                         <div class="text-[11px] sm:text-xs font-bold text-slate-600 truncate">Iklan Aktif</div>
-                        <div class="text-2xl sm:text-[28px] leading-tight font-black text-blue-700 mt-1">{{ $activeListingsCount }}</div>
+                        <div class="text-2xl sm:text-[28px] leading-tight font-black text-blue-600 mt-1">{{ $activeListingsCount }}</div>
                     </div>
-                    <div class="hidden sm:flex w-10 h-10 rounded-xl bg-blue-50 text-blue-600 items-center justify-center shrink-0">
+                    <div class="hidden sm:flex w-11 h-11 rounded-full bg-blue-100/80 text-blue-600 items-center justify-center shrink-0">
                         <x-icon name="check" class="w-5 h-5" />
                     </div>
                 </div>
 
-                <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:px-5 sm:py-4 shadow-2xs min-h-[92px] flex items-center justify-between gap-3">
+                <div class="bg-emerald-50/70 border border-emerald-200/60 rounded-2xl p-3.5 sm:px-5 sm:py-4 shadow-2xs min-h-[96px] flex items-center justify-between gap-3">
                     <div class="min-w-0">
                         <div class="text-[11px] sm:text-xs font-bold text-slate-600 truncate">Sesi Lelang</div>
-                        <div class="text-2xl sm:text-[28px] leading-tight font-black text-slate-900 mt-1">{{ $myAuctionsCount }}</div>
+                        <div class="text-2xl sm:text-[28px] leading-tight font-black text-emerald-600 mt-1">{{ $myAuctionsCount }}</div>
                     </div>
-                    <div class="hidden sm:flex w-10 h-10 rounded-xl bg-amber-50 text-amber-700 items-center justify-center shrink-0">
+                    <div class="hidden sm:flex w-11 h-11 rounded-full bg-emerald-100/80 text-emerald-600 items-center justify-center shrink-0">
                         <x-icon name="gavel" class="w-5 h-5" />
                     </div>
                 </div>
             @else
-                <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:px-5 sm:py-4 shadow-2xs min-h-[92px] flex items-center justify-between gap-3">
+                <div class="bg-orange-50/70 border border-orange-200/60 rounded-2xl p-3.5 sm:px-5 sm:py-4 shadow-2xs min-h-[96px] flex items-center justify-between gap-3">
                     <div class="min-w-0">
                         <div class="text-[11px] sm:text-xs font-bold text-slate-600 truncate">Lelang Diikuti</div>
-                        <div class="text-2xl sm:text-[28px] leading-tight font-black text-slate-900 mt-1">{{ $myBidsCount }}</div>
+                        <div class="text-2xl sm:text-[28px] leading-tight font-black text-orange-600 mt-1">{{ $myBidsCount }}</div>
                     </div>
-                    <div class="hidden sm:flex w-10 h-10 rounded-xl bg-amber-50 text-amber-700 items-center justify-center shrink-0">
+                    <div class="hidden sm:flex w-11 h-11 rounded-full bg-orange-100/80 text-orange-600 items-center justify-center shrink-0">
                         <x-icon name="gavel" class="w-5 h-5" />
                     </div>
                 </div>
 
-                <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:px-5 sm:py-4 shadow-2xs min-h-[92px] flex items-center justify-between gap-3">
+                <div class="bg-blue-50/70 border border-blue-200/60 rounded-2xl p-3.5 sm:px-5 sm:py-4 shadow-2xs min-h-[96px] flex items-center justify-between gap-3">
                     <div class="min-w-0">
                         <div class="text-[11px] sm:text-xs font-bold text-slate-600 truncate">Wanted Ads</div>
-                        <div class="text-2xl sm:text-[28px] leading-tight font-black text-blue-700 mt-1">{{ $myWantedAdsCount }}</div>
+                        <div class="text-2xl sm:text-[28px] leading-tight font-black text-blue-600 mt-1">{{ $myWantedAdsCount }}</div>
                     </div>
-                    <div class="hidden sm:flex w-10 h-10 rounded-xl bg-blue-50 text-blue-600 items-center justify-center shrink-0">
+                    <div class="hidden sm:flex w-11 h-11 rounded-full bg-blue-100/80 text-blue-600 items-center justify-center shrink-0">
                         <x-icon name="wanted" class="w-5 h-5" />
                     </div>
                 </div>
 
-                <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:px-5 sm:py-4 shadow-2xs min-h-[92px] flex items-center justify-between gap-3">
+                <div class="bg-emerald-50/70 border border-emerald-200/60 rounded-2xl p-3.5 sm:px-5 sm:py-4 shadow-2xs min-h-[96px] flex items-center justify-between gap-3">
                     <div class="min-w-0">
                         <div class="text-[11px] sm:text-xs font-bold text-slate-600 truncate">Deal Selesai</div>
-                        <div class="text-2xl sm:text-[28px] leading-tight font-black text-emerald-700 mt-1">{{ $purchasedListings->count() + $wonAuctions->count() }}</div>
+                        <div class="text-2xl sm:text-[28px] leading-tight font-black text-emerald-600 mt-1">{{ $purchasedListings->count() + $wonAuctions->count() }}</div>
                     </div>
-                    <div class="hidden sm:flex w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 items-center justify-center shrink-0">
+                    <div class="hidden sm:flex w-11 h-11 rounded-full bg-emerald-100/80 text-emerald-600 items-center justify-center shrink-0">
                         <x-icon name="check" class="w-5 h-5" />
                     </div>
                 </div>
