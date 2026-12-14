@@ -445,26 +445,49 @@
                 <!-- Quick Reply Bar -->
                 <div x-show="!activeRoom?.is_blocked && !currentListing?.chat_locked" class="px-3.5 sm:px-6 py-1.5 flex items-center gap-2 overflow-x-auto no-scrollbar border-t border-slate-100 flex-shrink-0">
                     <span class="text-[11px] font-bold text-slate-600 shrink-0">Pesan Cepat:</span>
-                    <button type="button" 
-                            @click="sendQuickReply('Halo kak, apakah barang ini masih ada?')" 
-                            class="min-h-[36px] px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-full transition flex-shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-                        Barang masih ada?
-                    </button>
-                    <button type="button" 
-                            @click="sendQuickReply('Untuk lokasi kos / area kampusnya di mana ya kak?')" 
-                            class="min-h-[36px] px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-full transition flex-shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-                        Lokasi area mana?
-                    </button>
-                    <button type="button" 
-                            @click="sendQuickReply('Halo, boleh nego tipis nggak kak?')" 
-                            class="min-h-[36px] px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-full transition flex-shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-                        Boleh nego tipis?
-                    </button>
-                    <button type="button" 
-                            @click="sendQuickReply('Boleh minta foto kondisi aslinya kak?')" 
-                            class="min-h-[36px] px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-full transition flex-shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-                        Minta foto asli
-                    </button>
+                    @if(auth()->user()?->isSeller())
+                        <button type="button" 
+                                @click="sendQuickReply('Halo kak, barangnya masih ada dan siap COD ya!')" 
+                                class="min-h-[36px] px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-full transition flex-shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+                            Masih tersedia
+                        </button>
+                        <button type="button" 
+                                @click="sendQuickReply('Untuk COD bisa di area kampus ya kak, mau ketemuan jam berapa?')" 
+                                class="min-h-[36px] px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-full transition flex-shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+                            Info lokasi COD
+                        </button>
+                        <button type="button" 
+                                @click="sendQuickReply('Boleh nego tipis kak, silakan ajukan penawarannya ya.')" 
+                                class="min-h-[36px] px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-full transition flex-shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+                            Boleh nego tipis
+                        </button>
+                        <button type="button" 
+                                @click="sendQuickReply('Kondisi barang masih bagus dan terawat kak, silakan cek ya.')" 
+                                class="min-h-[36px] px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-full transition flex-shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+                            Kondisi terawat
+                        </button>
+                    @else
+                        <button type="button" 
+                                @click="sendQuickReply('Halo kak, apakah barang ini masih ada?')" 
+                                class="min-h-[36px] px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-full transition flex-shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+                            Barang masih ada?
+                        </button>
+                        <button type="button" 
+                                @click="sendQuickReply('Untuk lokasi kos / area kampusnya di mana ya kak?')" 
+                                class="min-h-[36px] px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-full transition flex-shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+                            Lokasi area mana?
+                        </button>
+                        <button type="button" 
+                                @click="sendQuickReply('Halo, boleh nego tipis nggak kak?')" 
+                                class="min-h-[36px] px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-full transition flex-shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+                            Boleh nego tipis?
+                        </button>
+                        <button type="button" 
+                                @click="sendQuickReply('Boleh minta foto kondisi aslinya kak?')" 
+                                class="min-h-[36px] px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-full transition flex-shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+                            Minta foto asli
+                        </button>
+                    @endif
                 </div>
 
                 <!-- Chat Input Form -->
