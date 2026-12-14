@@ -128,8 +128,31 @@
                             <div class="mt-2 text-sm text-slate-700">
                                 Harga: <strong class="text-slate-900">Rp {{ number_format($listing->price, 0, ',', '.') }}</strong>
                             </div>
-                            <div class="mt-1 text-sm text-slate-700">
-                                Pemilik: {{ $report->reportedUser?->name ?? $listing->user?->name ?? '-' }}
+                            <div class="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-700">
+                                <span>Pemilik: {{ $listingOwner?->name ?? '-' }}</span>
+
+                                @if ($listingOwner)
+                                    @php
+                                        $strikeBadgeClass = match (true) {
+                                            $ownerStrikeCount >= $strikeLimit || $listingOwner->status === 'banned' => 'bg-red-100 text-red-700',
+                                            $ownerStrikeCount > 0 => 'bg-amber-100 text-amber-800',
+                                            default => 'bg-slate-200 text-slate-700',
+                                        };
+                                    @endphp
+                                    <span class="rounded-full px-2.5 py-0.5 text-xs font-bold {{ $strikeBadgeClass }}">
+                                        {{ $ownerStrikeCount }}/{{ $strikeLimit }} takedown
+                                    </span>
+
+                                    @if ($listingOwner->status === 'banned')
+                                        <span class="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-bold text-red-700">
+                                            Diblokir permanen
+                                        </span>
+                                    @elseif ($listingOwner->status === 'suspended')
+                                        <span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800">
+                                            Diblokir sementara
+                                        </span>
+                                    @endif
+                                @endif
                             </div>
                             <div class="mt-1 text-sm text-slate-700">
                                 Diunggah: {{ $listing->created_at?->format('d M Y, H:i') }}
@@ -182,11 +205,16 @@
                             </div>
                         </div>
                     @endif
-                @elseif ($report->reportedUser)
+                @elseif ($listingOwner)
                     <div class="rounded-xl bg-slate-50 p-4">
                         <div class="text-xs text-slate-600">Pengguna</div>
-                        <div class="mt-1 font-bold text-slate-900">{{ $report->reportedUser->name }}</div>
-                        <div class="text-sm text-slate-600">{{ $report->reportedUser->email }}</div>
+                        <div class="mt-1 flex flex-wrap items-center gap-2">
+                            <span class="font-bold text-slate-900">{{ $listingOwner->name }}</span>
+                            <span class="rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-bold text-slate-700">
+                                {{ $ownerStrikeCount }}/{{ $strikeLimit }} takedown
+                            </span>
+                        </div>
+                        <div class="text-sm text-slate-600">{{ $listingOwner->email }}</div>
                     </div>
                 @else
                     <p class="text-sm text-slate-600">Data objek yang dilaporkan tidak tersedia.</p>
@@ -277,7 +305,11 @@
                         } else {
                             form.action = "{{ route('admin.reports.take_down', $report) }}";
                             title.textContent = 'Turunkan Iklan?';
-                            message.textContent = 'Apakah kamu yakin ingin menurunkan iklan ini? Iklan tidak akan tampil lagi di halaman publik.';
+                            @if ($listingOwner && $listingOwner->role !== 'admin' && $listingOwner->status !== 'banned' && ($ownerStrikeCount + 1) >= $strikeLimit)
+                                message.textContent = 'Apakah kamu yakin ingin menurunkan iklan ini? Tindakan ini membuat pemilik mencapai {{ $strikeLimit }}/{{ $strikeLimit }} takedown dan akunnya akan otomatis diblokir secara permanen.';
+                            @else
+                                message.textContent = 'Apakah kamu yakin ingin menurunkan iklan ini? Iklan tidak akan tampil lagi di halaman publik dan akan menambah catatan pelanggaran pemilik.';
+                            @endif
                             icon.textContent = '!';
                             icon.className = 'mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-100 text-2xl font-bold text-red-600';
                             confirmButton.textContent = 'Ya, Turunkan';

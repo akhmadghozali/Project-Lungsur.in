@@ -169,6 +169,16 @@
 
                                     {{-- IKLAN --}}
                                     <td class="px-5 py-4">
+                                        @php
+                                            $listingOwner = $report->reportedListing?->user ?? $report->reportedUser;
+                                            $ownerId = $report->reportedListing?->user_id ?? $report->reported_user_id;
+                                            $ownerStrikeCount = $ownerId ? ($strikeCounts[$ownerId] ?? 0) : 0;
+                                            $strikeBadgeClass = match (true) {
+                                                $ownerStrikeCount >= $strikeLimit || $listingOwner?->status === 'banned' => 'bg-red-100 text-red-700',
+                                                $ownerStrikeCount > 0 => 'bg-amber-100 text-amber-800',
+                                                default => 'bg-slate-100 text-slate-600',
+                                            };
+                                        @endphp
 
                                         @if ($report->reportedListing)
 
@@ -176,8 +186,20 @@
                                                 {{ $report->reportedListing->title }}
                                             </div>
 
-                                            <div class="text-xs text-slate-400">
-                                                Iklan
+                                            <div class="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+                                                <span>{{ $listingOwner?->name ?? 'Pemilik tidak tersedia' }}</span>
+
+                                                @if ($ownerId)
+                                                    <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold {{ $strikeBadgeClass }}">
+                                                        {{ $ownerStrikeCount }}/{{ $strikeLimit }} takedown
+                                                    </span>
+                                                @endif
+
+                                                @if ($listingOwner?->status === 'banned')
+                                                    <span class="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-semibold text-red-700">
+                                                        Diblokir permanen
+                                                    </span>
+                                                @endif
 
                                                 @if ($report->reportedListing->trashed())
                                                     ·

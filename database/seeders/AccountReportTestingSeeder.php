@@ -77,6 +77,14 @@ class AccountReportTestingSeeder extends Seeder
                 'image' => 'https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?w=600',
             ],
             [
+                'seller' => $seller1,
+                'title' => 'Lemari Plastik Tester',
+                'category' => 'meja-dan-kursi',
+                'price' => 100000,
+                'description' => 'Lemari plastik untuk kebutuhan kamar kos.',
+                'image' => 'https://images.unsplash.com/photo-1595428774223-ef52624120d2?w=600',
+            ],
+            [
                 'seller' => $seller2,
                 'title' => 'Kipas Angin Berdiri Tester',
                 'category' => 'elektronik',
@@ -192,7 +200,7 @@ class AccountReportTestingSeeder extends Seeder
         // 4. Membuat percakapan buyer dengan seller 2
         $conversation2 = Conversation::updateOrCreate(
             [
-                'listing_id' => $listings[2]->id,
+                'listing_id' => $listings[3]->id,
                 'buyer_id' => $buyer->id,
                 'seller_id' => $seller2->id,
             ],
@@ -225,6 +233,6 @@ class AccountReportTestingSeeder extends Seeder
             ]
         );
 
-        $this->command->info('Data testing berhasil dibuat: 3 akun, 4 iklan, dan 2 percakapan.');
+        $this->command->info('Data testing berhasil dibuat: 3 akun, 5 iklan, dan 2 percakapan.');
     }
 }

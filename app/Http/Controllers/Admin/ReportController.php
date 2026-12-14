@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Listing;
 use App\Models\Report;
+use App\Models\User;
+use App\Services\ListingTakedownService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -59,27 +61,53 @@ class ReportController extends Controller
         return back()->with('success', 'Laporan berhasil dikirim.');
     }
 
-    public function index()
+    public function index(ListingTakedownService $takedownService)
     {
         $reports = Report::where('report_type', 'listing')
-            ->with(['reporter', 'reportedListing', 'reportedUser'])
+            ->with(['reporter', 'reportedListing.user', 'reportedUser'])
             ->latest()
             ->paginate(10);
 
-        return view('admin.reports.listings.index', compact('reports'));
+        $ownerIds = $reports->getCollection()
+            ->map(fn (Report $report) => $report->reportedListing?->user_id ?? $report->reported_user_id)
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+
+        $strikeCounts = $takedownService->getStrikeCountsForUserIds($ownerIds);
+        $strikeLimit = ListingTakedownService::AUTO_BAN_STRIKE_LIMIT;
+
+        return view('admin.reports.listings.index', compact('reports', 'strikeCounts', 'strikeLimit'));
     }
 
-    public function show(Report $report)
+    public function show(Report $report, ListingTakedownService $takedownService)
     {
         abort_if($report->report_type !== 'listing', 404);
 
-        $report->load(['reporter', 'reportedListing.images', 'reportedUser', 'resolver']);
+        $report->load(['reporter', 'reportedListing.images', 'reportedListing.user', 'reportedUser', 'resolver']);
 
         $sameListingReports = Report::where('report_type', 'listing')
             ->where('reported_listing_id', $report->reported_listing_id)
             ->count();
 
-        return view('admin.reports.listings.show', compact('report', 'sameListingReports'));
+        $ownerId = $report->reportedListing?->user_id ?? $report->reported_user_id;
+        $listingOwner = $report->reportedListing?->user
+            ?? $report->reportedUser
+            ?? ($ownerId ? User::withTrashed()->find($ownerId) : null);
+
+        $ownerStrikeCount = $listingOwner
+            ? $takedownService->getUserStrikeCount($listingOwner)
+            : 0;
+        $strikeLimit = ListingTakedownService::AUTO_BAN_STRIKE_LIMIT;
+
+        return view('admin.reports.listings.show', compact(
+            'report',
+            'sameListingReports',
+            'listingOwner',
+            'ownerStrikeCount',
+            'strikeLimit'
+        ));
     }
 
     public function ignore(Report $report)
@@ -97,24 +125,20 @@ class ReportController extends Controller
             ->with('success', 'Laporan berhasil diabaikan.');
     }
 
-    public function takeDown(Report $report)
+    public function takeDown(Report $report, ListingTakedownService $takedownService)
     {
-        abort_if($report->report_type !== 'listing', 404);
-        abort_if($report->status !== 'pending', 422, 'Laporan ini sudah ditangani.');
+        $result = $takedownService->takeDownFromReport($report, (int) Auth::id());
+        $limit = ListingTakedownService::AUTO_BAN_STRIKE_LIMIT;
 
-        $report->reportedListing?->delete(); // soft delete
-
-        // Tutup semua laporan pending lain untuk iklan yang sama
-        Report::where('report_type', 'listing')
-            ->where('reported_listing_id', $report->reported_listing_id)
-            ->where('status', 'pending')
-            ->update([
-                'status'      => 'resolved',
-                'resolved_by' => Auth::id(),
-                'resolved_at' => now(),
-            ]);
+        if ($result['auto_banned']) {
+            $message = "Iklan berhasil diturunkan. Pemilik iklan mencapai {$result['strike_count']}/{$limit} takedown dan akunnya otomatis diblokir secara permanen.";
+        } elseif ($result['already_taken_down']) {
+            $message = "Iklan sudah diturunkan sebelumnya. Jumlah strike pemilik tetap {$result['strike_count']}/{$limit} takedown.";
+        } else {
+            $message = "Iklan berhasil diturunkan. Pemilik iklan kini memiliki {$result['strike_count']}/{$limit} takedown.";
+        }
 
         return redirect()->route('admin.reports.index')
-            ->with('success', 'Iklan berhasil diturunkan.');
+            ->with('success', $message);
     }
 }
