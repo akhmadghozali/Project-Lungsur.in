@@ -147,7 +147,7 @@
         </div>
 
         @if ($boostedCollection->count() <= 3)
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-6">
                 @foreach ($boostedCollection as $listing)
                     @include('katalog.partials.card', ['listing' => $listing, 'isBoosted' => true])
                 @endforeach
@@ -463,7 +463,7 @@
             </div>
 
             @if ($listings->isNotEmpty())
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+                <div class="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-6">
                     @foreach ($listings as $listing)
                         @include('katalog.partials.card', ['listing' => $listing, 'isBoosted' => false])
                     @endforeach
