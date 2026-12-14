@@ -31,6 +31,9 @@ Route::get('/katalog', [HomeController::class, 'index'])->name('listings.index')
 Route::view('/syarat-dan-ketentuan', 'pages.terms')->name('terms');
 Route::get('/kebijakan-privasi', fn () => redirect()->to(route('terms') . '#kebijakan-privasi'))->name('privacy');
 
+// Dashboard HTML QA & Testing Report (PMPL P12-13)
+Route::view('/qa-report', 'qa-report')->name('qa-report');
+
 // Autentikasi Pengguna (Login, Register Jalur Ganda & Logout)
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
