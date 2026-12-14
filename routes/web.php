@@ -129,6 +129,9 @@ Route::middleware(['auth', 'verified_student', 'active_mode:seller'])->group(fun
     Route::get('/katalog/{listing}/lelang', [AuctionPaymentController::class, 'create'])->name('auctions.payment.create');
     Route::post('/katalog/{listing}/lelang', [AuctionPaymentController::class, 'store'])->name('auctions.payment.store');
 
+    // Halaman khusus manajemen dagangan penjual
+    Route::get('/dagangan-saya', [DaganganController::class, 'index'])->name('dagangan.index');
+
     // Tawarkan barang ke pembeli Wanted Ad
     Route::post('/cari-barang/{wantedAd}/tawari', [WantedAdController::class, 'offerItem'])->name('wanted-ads.offer');
 });
@@ -156,6 +159,7 @@ Route::get('/lelang', [AuctionController::class, 'webIndex'])
     ->name('auctions.index');
 
 Route::get('/lelang/{id}', [AuctionController::class, 'webShow'])
+    ->middleware('auth')
     ->whereNumber('id')
     ->name('auctions.show');
 
@@ -175,9 +179,9 @@ Route::post('/lelang/{id}/expire', [AuctionController::class, 'expire'])
 | Papan Kebutuhan Mahasiswa (Wanted Ads / Cari Barang)
 |--------------------------------------------------------------------------
 */
-// Papan Wanted Ads khusus Mode Pembeli (atau Guest); Penjual diarahkan ke Dasbor Peluang
+// Papan Wanted Ads khusus Mode Pembeli (wajib login; Penjual diarahkan ke Dasbor Peluang)
 Route::get('/cari-barang', [WantedAdController::class, 'index'])
-    ->middleware(['active_mode:buyer'])
+    ->middleware(['auth', 'verified_student', 'active_mode:buyer'])
     ->name('wanted-ads.index');
 
 Route::get('/wanted-ads', fn () => redirect()->route('wanted-ads.index'));
@@ -203,14 +207,6 @@ Route::middleware(['auth'])->group(function () {
         Route::patch('/conversations/{id}/read', [ChatController::class, 'markAsRead'])->name('chat.web.conversations.read');
         Route::post('/conversations/{id}/report', [ChatController::class, 'reportAccount'])->name('chat.web.conversations.report');
     });
-    Route::middleware(['auth'])->group(function () {
-    // Khusus profil, ringkasan statistik, dan aktivitas utama
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-
-    // Halaman khusus manajemen penjual (tampilan bersih seperti gambar kedua)
-    Route::get('/dagangan-saya', [DaganganController::class, 'index'])->name('dagangan.index');
-    });
-
     // Notifikasi Real-Time & Persisten
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::patch('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');

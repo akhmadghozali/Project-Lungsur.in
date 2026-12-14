@@ -93,12 +93,6 @@
                             <x-icon name="gavel" class="w-4 h-4 shrink-0 text-slate-500" />
                             <span>Lelang</span>
                         </a>
-
-                        <a href="{{ route('wanted-ads.index') }}"
-                           class="flex items-center gap-1.5 px-2.5 py-1.5 2xl:px-3 2xl:py-2 rounded-xl {{ request()->routeIs('wanted-ads.*') || request()->is('cari-barang*') ? 'text-blue-700 font-bold bg-blue-50' : 'text-slate-700 hover:text-blue-700 hover:bg-slate-50' }} transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-                            <x-icon name="wanted" class="w-4 h-4 shrink-0 text-slate-500" />
-                            <span>Kebutuhan</span>
-                        </a>
                     @endauth
                 </div>
             </div>
@@ -296,11 +290,6 @@
                         <x-icon name="gavel" class="w-3.5 h-3.5 shrink-0" />
                         <span>Lelang</span>
                     </a>
-                    <a href="{{ route('wanted-ads.index') }}"
-                       class="min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition {{ request()->routeIs('wanted-ads.*') || request()->is('cari-barang*') ? 'bg-blue-600 text-white shadow-2xs' : 'text-slate-700 hover:bg-white' }}">
-                        <x-icon name="wanted" class="w-3.5 h-3.5 shrink-0" />
-                        <span>Kebutuhan</span>
-                    </a>
                 @endauth
             </div>
 
@@ -418,11 +407,13 @@
                         <span>Lelang Terbuka</span>
                     </a>
 
-                    <a href="{{ route('wanted-ads.index') }}"
-                       class="min-h-[44px] px-3.5 py-2.5 rounded-xl flex items-center gap-2.5 text-sm font-bold transition {{ request()->routeIs('wanted-ads.*') || request()->is('cari-barang*') ? 'bg-blue-50 text-blue-700 border border-blue-200/80' : 'text-slate-800 hover:bg-slate-50' }}">
-                        <x-icon name="wanted" class="w-4 h-4 shrink-0 {{ request()->routeIs('wanted-ads.*') || request()->is('cari-barang*') ? 'text-blue-700' : 'text-slate-500' }}" />
-                        <span>{{ auth()->check() ? 'Papan Wanted Ads' : 'Kebutuhan' }}</span>
-                    </a>
+                    @auth
+                        <a href="{{ route('wanted-ads.index') }}"
+                           class="min-h-[44px] px-3.5 py-2.5 rounded-xl flex items-center gap-2.5 text-sm font-bold transition {{ request()->routeIs('wanted-ads.*') || request()->is('cari-barang*') ? 'bg-blue-50 text-blue-700 border border-blue-200/80' : 'text-slate-800 hover:bg-slate-50' }}">
+                            <x-icon name="wanted" class="w-4 h-4 shrink-0 {{ request()->routeIs('wanted-ads.*') || request()->is('cari-barang*') ? 'text-blue-700' : 'text-slate-500' }}" />
+                            <span>Papan Wanted Ads</span>
+                        </a>
+                    @endauth
                 @else
                     <div x-data="{ drawerSellerOpen: {{ request()->routeIs('dagangan.index') ? 'true' : 'false' }} }" class="sm:col-span-2 space-y-1.5">
                         <button type="button"
