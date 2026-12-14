@@ -112,8 +112,11 @@ class ChatController extends Controller
                 'latestMessage.sender:id,name',
             ])
             ->where(function ($query) use ($user) {
-                $query->where('buyer_id', $user->id)
-                      ->orWhere('seller_id', $user->id);
+                if ($user->isSeller()) {
+                    $query->where('seller_id', $user->id);
+                } else {
+                    $query->where('buyer_id', $user->id);
+                }
             })
             ->orderByDesc('last_message_at')
             ->orderByDesc('created_at')
@@ -203,13 +206,6 @@ class ChatController extends Controller
             return response()->json([
                 'status' => 'forbidden',
                 'message' => 'Akun administrator tidak diperbolehkan menggunakan fitur obrolan transaksi.',
-            ], 403);
-        }
-
-        if ($user->isSeller()) {
-            return response()->json([
-                'status' => 'forbidden',
-                'message' => 'Anda sedang berada di Mode Penjual. Beralih ke Mode Pembeli terlebih dahulu untuk menghubungi penjual barang lain.',
             ], 403);
         }
 
@@ -304,7 +300,7 @@ class ChatController extends Controller
                     title: 'Pesan Baru dari ' . $user->name,
                     message: \Illuminate\Support\Str::limit($request->message, 60),
                     type: 'chat',
-                    role: 'all',
+                    role: 'penjual',
                     url: route('chat.index', ['conversation_id' => $conversation->id])
                 ));
             } catch (\Throwable $e) {
@@ -464,13 +460,6 @@ class ChatController extends Controller
             ], 403);
         }
 
-        if ($user->isSeller()) {
-            return response()->json([
-                'status' => 'forbidden',
-                'message' => 'Anda sedang berada di Mode Penjual. Beralih ke Mode Pembeli terlebih dahulu untuk menghubungi penjual barang lain.',
-            ], 403);
-        }
-
         $validator = Validator::make($request->all(), [
             'message_text' => ['nullable', 'string', 'max:2000'],
             'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
@@ -507,6 +496,13 @@ class ChatController extends Controller
             return response()->json([
                 'status' => 'forbidden',
                 'message' => 'Anda tidak memiliki hak akses untuk mengirim pesan di percakapan ini.',
+            ], 403);
+        }
+
+        if ($user->isSeller() && (int) $conversation->seller_id !== (int) $user->id) {
+            return response()->json([
+                'status' => 'forbidden',
+                'message' => 'Anda sedang berada di Mode Penjual. Beralih ke Mode Pembeli terlebih dahulu untuk menghubungi penjual barang lain.',
             ], 403);
         }
 
@@ -601,7 +597,7 @@ class ChatController extends Controller
                     title: 'Pesan Baru dari ' . $user->name,
                     message: $preview,
                     type: 'chat',
-                    role: 'all',
+                    role: ((int) $otherParticipant->id === (int) $conversation->seller_id) ? 'penjual' : 'pelanggan',
                     url: route('chat.index', ['conversation_id' => $conversation->id])
                 ));
             } catch (\Throwable $e) {
@@ -805,9 +801,20 @@ class ChatController extends Controller
             ], 401);
         }
 
+        $unreadCount = Message::whereHas('conversation', function ($query) use ($user) {
+                if ($user->isSeller()) {
+                    $query->where('seller_id', $user->id);
+                } else {
+                    $query->where('buyer_id', $user->id);
+                }
+            })
+            ->where('sender_id', '!=', $user->id)
+            ->where('is_read', false)
+            ->count();
+
         return response()->json([
             'status' => 'success',
-            'unread_count' => $user->unreadMessagesCount(),
+            'unread_count' => $unreadCount,
         ]);
     }
 }
