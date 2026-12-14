@@ -132,4 +132,9 @@ class Listing extends Model
     {
         return $this->hasOne(BoostPayment::class)->latestOfMany();
     }
+
+    public function takedown(): HasOne
+    {
+        return $this->hasOne(ListingTakedown::class);
+    }
 }

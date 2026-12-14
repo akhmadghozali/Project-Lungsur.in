@@ -33,12 +33,15 @@ use App\Models\Listing;
     'banned_at',
     'ban_expires_at',
     'banned_by',
+    'takedown_strikes_count',
 ])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, SoftDeletes;
+
+    public const TAKEDOWN_STRIKE_LIMIT = 3;
 
     protected function casts(): array
     {
@@ -47,6 +50,7 @@ class User extends Authenticatable
             'verified_at' => 'datetime',
             'banned_at' => 'datetime',
             'ban_expires_at' => 'datetime',
+            'takedown_strikes_count' => 'integer',
             'password' => 'hashed',
         ];
     }
@@ -57,11 +61,24 @@ class User extends Authenticatable
      */
     public function refreshBanStatus(): void
     {
+        if ($this->status === 'banned') {
+            return;
+        }
+
         if (
             $this->status === 'suspended' &&
             $this->ban_expires_at !== null &&
             $this->ban_expires_at->isPast()
         ) {
+            if ((int) $this->takedown_strikes_count >= self::TAKEDOWN_STRIKE_LIMIT && $this->role !== 'admin') {
+                $this->update([
+                    'status' => 'banned',
+                    'ban_expires_at' => null,
+                ]);
+
+                return;
+            }
+
             $this->update([
                 'status' => 'active',
                 'ban_reason' => null,
@@ -125,6 +142,16 @@ class User extends Authenticatable
     public function bannedBy()
     {
         return $this->belongsTo(User::class, 'banned_by');
+    }
+
+    public function listingTakedowns(): HasMany
+    {
+        return $this->hasMany(ListingTakedown::class);
+    }
+
+    public function takedownStrikeCount(): int
+    {
+        return app(\App\Services\ListingTakedownService::class)->getUserStrikeCount($this);
     }
 
     public function getActiveMode(): string
