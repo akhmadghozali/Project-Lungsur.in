@@ -22,7 +22,7 @@ class DaganganController extends Controller
 
         $myListings = $user->listings()
             ->where('status', '!=', 'archived')
-            ->with(['category', 'images', 'latestBoostPayment', 'auction.latestPayment'])
+            ->with(['category', 'images', 'buyer', 'latestBoostPayment', 'auction.latestPayment'])
             ->latest()
             ->paginate(8)
             ->withQueryString();

@@ -68,6 +68,10 @@ class Listing extends Model
 
     public function isCurrentlyBoosted(): bool
     {
+        if (in_array($this->status, ['sold', 'archived'], true)) {
+            return false;
+        }
+
         return (bool) ($this->is_boosted && ($this->boosted_until === null || $this->boosted_until->isFuture()));
     }
 
