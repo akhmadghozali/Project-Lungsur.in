@@ -601,7 +601,7 @@
                                            name="ktm_file" 
                                            x-ref="ktmInput" 
                                            @change="handleFileSelect($event)" 
-                                           accept="image/png, image/jpeg, image/jpg" 
+                                           accept="image/png, image/jpeg, image/jpg, image/webp" 
                                            class="hidden">
 
                                     <template x-if="!ktmPreview">

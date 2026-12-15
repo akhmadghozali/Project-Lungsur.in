@@ -137,7 +137,7 @@
                            name="ktm_file" 
                            x-ref="ktmInput" 
                            @change="handleFileSelect($event)" 
-                           accept="image/jpeg,image/png,image/jpg" 
+                           accept="image/jpeg,image/png,image/jpg,image/webp" 
                            class="hidden" 
                            required>
 
@@ -152,7 +152,7 @@
                                 Ketuk untuk unggah atau ambil foto KTM
                             </div>
                             <div class="text-[11px] text-slate-600">
-                                Format JPG atau PNG, maksimal 2 MB. Pastikan Nama &amp; NIM terbaca jelas.
+                                Maksimal 2 MB. Pastikan Nama &amp; NIM terbaca jelas.
                             </div>
                         </div>
                     </template>
