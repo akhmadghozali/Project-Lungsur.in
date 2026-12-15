@@ -28,33 +28,9 @@ class BoostPaymentController extends Controller
             );
         }
 
-        // 3. Hanya iklan tersedia yang boleh diajukan Boost
-        if ($listing->status !== 'available') {
-            return redirect()->route('dagangan.index')->with(
-                'warning',
-                "Iklan \"{$listing->title}\" sudah tidak berstatus tersedia sehingga tidak dapat diajukan Boost."
-            );
-        }
-
-        // 4. Cek apakah iklan sedang aktif di-boost
-        if ($listing->isCurrentlyBoosted()) {
-            $formattedDate = $listing->boosted_until
-                ? $listing->boosted_until->translatedFormat('d F Y - H:i') . ' WIB'
-                : 'waktu yang belum ditentukan';
-
-            return redirect()->route('dashboard')->with(
-                'info',
-                "Iklan \"{$listing->title}\" saat ini sudah aktif di-boost hingga {$formattedDate}."
-            );
-        }
-
-        // 4. Cek apakah ada pembayaran boost yang masih berstatus pending verifikasi
-        $pendingPayment = $listing->boostPayments()->where('status', 'pending')->latest()->first();
-        if ($pendingPayment) {
-            return redirect()->route('dashboard')->with(
-                'warning',
-                "Pembayaran boost untuk iklan \"{$listing->title}\" (Invoice: {$pendingPayment->invoice_code}) sedang dalam proses verifikasi oleh Admin."
-            );
+        // 3. Cek kelayakan iklan untuk Boost (termasuk larangan bersamaan dengan Lelang)
+        if ($blockedResponse = $this->guardBoostEligibility($listing)) {
+            return $blockedResponse;
         }
 
         $listing->load(['category', 'images']);
@@ -76,20 +52,9 @@ class BoostPaymentController extends Controller
             );
         }
 
-        if ($listing->status !== 'available') {
-            return redirect()->route('dagangan.index')->with(
-                'warning',
-                "Iklan \"{$listing->title}\" sudah tidak berstatus tersedia sehingga tidak dapat diajukan Boost."
-            );
-        }
-
-        // Cegah duplikasi submit jika sudah aktif atau sedang pending
-        if ($listing->isCurrentlyBoosted()) {
-            return redirect()->route('dashboard')->with('info', 'Iklan ini sedang aktif di-boost.');
-        }
-
-        if ($listing->boostPayments()->where('status', 'pending')->exists()) {
-            return redirect()->route('dashboard')->with('warning', 'Pengajuan boost sedang menunggu verifikasi admin.');
+        // Cegah duplikasi submit atau bentrok dengan sesi/pengajuan lelang
+        if ($blockedResponse = $this->guardBoostEligibility($listing)) {
+            return $blockedResponse;
         }
 
         $validated = $request->validate([
@@ -125,6 +90,51 @@ class BoostPaymentController extends Controller
             'success',
             "Bukti pembayaran boost untuk \"{$listing->title}\" (Invoice: {$invoiceCode}) berhasil dikirim! Iklan akan otomatis diprioritaskan di atas selama 30 hari begitu disetujui Admin."
         );
+    }
+
+    /**
+     * Pastikan iklan memenuhi syarat untuk diajukan Boost (tidak sedang lelang/sold/archived).
+     */
+    private function guardBoostEligibility(Listing $listing): ?RedirectResponse
+    {
+        if ($listing->status !== 'available') {
+            return redirect()->route('dashboard')->with(
+                'warning',
+                "Iklan \"{$listing->title}\" berstatus \"{$listing->status}\" sehingga tidak dapat diajukan Boost."
+            );
+        }
+
+        if ($listing->isCurrentlyBoosted()) {
+            $formattedDate = $listing->boosted_until
+                ? $listing->boosted_until->translatedFormat('d F Y - H:i') . ' WIB'
+                : 'waktu yang belum ditentukan';
+
+            return redirect()->route('dashboard')->with(
+                'info',
+                "Iklan \"{$listing->title}\" saat ini sudah aktif di-boost hingga {$formattedDate}."
+            );
+        }
+
+        $pendingPayment = $listing->boostPayments()->where('status', 'pending')->latest()->first();
+        if ($pendingPayment) {
+            return redirect()->route('dashboard')->with(
+                'warning',
+                "Pembayaran boost untuk iklan \"{$listing->title}\" (Invoice: {$pendingPayment->invoice_code}) sedang dalam proses verifikasi oleh Admin."
+            );
+        }
+
+        $existingAuction = $listing->auction()->with('latestPayment')->first();
+        if ($existingAuction && (
+            in_array($existingAuction->status, ['active', 'pending_approval', 'closed'], true)
+            || ($existingAuction->latestPayment && $existingAuction->latestPayment->isPending())
+        )) {
+            return redirect()->route('dashboard')->with(
+                'warning',
+                "Iklan \"{$listing->title}\" sedang dalam proses pengajuan atau sesi lelang sehingga tidak dapat diajukan Boost secara bersamaan."
+            );
+        }
+
+        return null;
     }
 }
 

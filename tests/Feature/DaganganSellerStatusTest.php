@@ -303,7 +303,7 @@ class DaganganSellerStatusTest extends TestCase
             ->withSession(['user_mode' => 'seller'])
             ->get(route('boost.create', $soldListing));
 
-        $createResp->assertRedirect(route('dagangan.index'));
+        $createResp->assertRedirect(route('dashboard'));
         $createResp->assertSessionHas('warning');
 
         $payment = BoostPayment::create([

@@ -39,13 +39,16 @@ class AuctionPaymentController extends Controller
 
         $myListings = Listing::query()
             ->where('user_id', Auth::id())
-            ->with(['category', 'images', 'auction.latestPayment'])
+            ->with(['category', 'images', 'latestBoostPayment', 'auction.latestPayment'])
             ->orderByRaw("CASE WHEN status = 'available' THEN 0 ELSE 1 END")
             ->latest()
             ->get();
 
         $eligibleCount = $myListings->filter(function (Listing $item): bool {
             if ($item->status !== 'available') {
+                return false;
+            }
+            if ($item->isCurrentlyBoosted() || ($item->latestBoostPayment && $item->latestBoostPayment->isPending())) {
                 return false;
             }
             if (! $item->auction) {
@@ -231,6 +234,21 @@ class AuctionPaymentController extends Controller
             return redirect()->route('dashboard')->with(
                 'warning',
                 "Barang \"{$listing->title}\" saat ini berstatus \"{$listing->status}\" sehingga tidak dapat diajukan sebagai lelang baru."
+            );
+        }
+
+        if ($listing->isCurrentlyBoosted()) {
+            return redirect()->route('dashboard')->with(
+                'warning',
+                "Iklan \"{$listing->title}\" sedang aktif di-Boost sehingga tidak dapat dibuka sebagai sesi lelang secara bersamaan."
+            );
+        }
+
+        $pendingBoost = $listing->boostPayments()->where('status', 'pending')->latest()->first();
+        if ($pendingBoost) {
+            return redirect()->route('dashboard')->with(
+                'warning',
+                "Iklan \"{$listing->title}\" memiliki pengajuan Boost (Invoice: {$pendingBoost->invoice_code}) yang sedang diverifikasi Admin sehingga tidak dapat dibuka sebagai lelang secara bersamaan."
             );
         }
 

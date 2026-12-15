@@ -393,13 +393,22 @@
                                                 Rp {{ number_format($listing->price, 0, ',', '.') }}
                                             </p>
 
+                                            @php
+                                                $isPendingBoost = $listing->latestBoostPayment && $listing->latestBoostPayment->isPending();
+                                                $isPendingAuction = $listing->auction && ($listing->auction->status === 'pending_approval' || ($listing->auction->latestPayment && $listing->auction->latestPayment->isPending()));
+                                                $hasBlockingAuction = $listing->auction && (in_array($listing->auction->status, ['active', 'pending_approval', 'closed'], true) || $isPendingAuction);
+                                            @endphp
                                             <div class="pt-2 space-y-2">
                                                 @if ($listing->isCurrentlyBoosted())
                                                     <div class="text-[11px] font-bold text-amber-800 bg-amber-50 px-3 py-2 rounded-xl border border-amber-200/80 flex items-center justify-between">
                                                         <span>Boost Aktif s.d.</span>
                                                         <span class="font-black text-amber-900">{{ $listing->boosted_until ? $listing->boosted_until->translatedFormat('d M Y') : '30 Hari' }}</span>
                                                     </div>
-                                                @elseif ($listing->status === 'available')
+                                                @elseif ($isPendingBoost)
+                                                    <div class="w-full py-2 px-3 rounded-xl text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 text-center">
+                                                        Menunggu Verifikasi Boost
+                                                    </div>
+                                                @elseif ($listing->status === 'available' && ! $hasBlockingAuction)
                                                     <a href="{{ route('boost.create', $listing->id) }}" 
                                                        class="w-full min-h-[44px] py-2 px-3 rounded-xl text-xs font-extrabold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600">
                                                         <span>Boost Iklan (Rp 5.000 / 30 Hari)</span>
@@ -412,7 +421,11 @@
                                                         <span>Sesi Lelang Aktif</span>
                                                         <span>Lihat &rarr;</span>
                                                     </a>
-                                                @elseif ($listing->status === 'available')
+                                                @elseif ($isPendingAuction)
+                                                    <div class="w-full py-2 px-3 rounded-xl text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 text-center">
+                                                        Menunggu Verifikasi Lelang
+                                                    </div>
+                                                @elseif ($listing->status === 'available' && ! $listing->isCurrentlyBoosted() && ! $isPendingBoost)
                                                     <a href="{{ route('auctions.payment.create', $listing->id) }}"
                                                        class="w-full min-h-[44px] py-2 px-3 rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">
                                                         <span>Buka Lelang (Rp 5.000)</span>
