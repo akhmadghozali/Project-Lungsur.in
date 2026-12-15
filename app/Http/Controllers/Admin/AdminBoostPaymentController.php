@@ -72,6 +72,15 @@ class AdminBoostPaymentController extends Controller
                 ->with('error', "Iklan untuk transaksi {$boostPayment->invoice_code} sudah dihapus atau diturunkan. Silakan tolak pengajuan ini.");
         }
 
+        $hasConflictingAuction = $listing->auction()
+            ->whereIn('status', ['active', 'pending_approval', 'closed'])
+            ->exists();
+
+        if ($listing->status !== 'available' || $hasConflictingAuction) {
+            return redirect()->route('admin.payments.boost')
+                ->with('warning', "Iklan \"{$listing->title}\" sedang dalam proses/sesi lelang atau tidak lagi tersedia. Harap tolak pengajuan Boost ini.");
+        }
+
         $expiryDate = now()->addDays(30);
 
         DB::transaction(function () use ($boostPayment, $listing, $expiryDate): void {

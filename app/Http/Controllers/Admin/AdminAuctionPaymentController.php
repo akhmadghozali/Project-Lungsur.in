@@ -55,6 +55,13 @@ class AdminAuctionPaymentController extends Controller
                 ->with('warning', "Transaksi {$auctionPayment->invoice_code} sudah diproses sebelumnya.");
         }
 
+        $auction = $auctionPayment->auction()->with('listing')->first();
+        $listing = $auction?->listing;
+        if (! $listing || $listing->status !== 'available' || $listing->isCurrentlyBoosted()) {
+            return redirect()->route('admin.payments.auction')
+                ->with('warning', "Iklan untuk transaksi {$auctionPayment->invoice_code} sedang aktif di-Boost atau tidak lagi berstatus tersedia. Harap tolak pengajuan lelang ini.");
+        }
+
         DB::transaction(function () use ($auctionPayment): void {
             $auctionPayment->update([
                 'status' => 'verified',

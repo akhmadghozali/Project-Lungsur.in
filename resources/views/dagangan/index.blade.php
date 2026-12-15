@@ -153,25 +153,23 @@
                                             </p>
 
                                             @php
-                                                $hasPendingBoost = $listing->latestBoostPayment && $listing->latestBoostPayment->status === 'pending';
-                                                $hasActiveOrPendingAuction = $listing->auction && (
-                                                    in_array($listing->auction->status, ['active', 'pending_approval', 'closed'], true)
-                                                    || ($listing->auction->latestPayment && $listing->auction->latestPayment->isPending())
-                                                );
+                                                $isPendingBoost = $listing->latestBoostPayment && $listing->latestBoostPayment->isPending();
+                                                $isPendingAuction = $listing->auction && ($listing->auction->status === 'pending_approval' || ($listing->auction->latestPayment && $listing->auction->latestPayment->isPending()));
+                                                $hasBlockingAuction = $listing->auction && (in_array($listing->auction->status, ['active', 'pending_approval', 'closed'], true) || $isPendingAuction);
                                             @endphp
                                             <div class="pt-2 space-y-1.5">
                                                 @if ($listing->isCurrentlyBoosted())
                                                     <div class="text-[11px] font-bold text-amber-700 bg-amber-50 px-2.5 py-1.5 rounded-xl border border-amber-200/80 flex items-center justify-between">
-                                                        <span>Boost Aktif s.d.</span>
+                                                        <span>Aktif s.d.</span>
                                                         <span class="font-black text-amber-800">
                                                             {{ $listing->boosted_until ? $listing->boosted_until->translatedFormat('d M Y') : '30 Hari' }}
                                                         </span>
                                                     </div>
-                                                @elseif ($hasPendingBoost)
-                                                    <div class="text-[11px] font-bold text-amber-700 bg-amber-50 px-2.5 py-1.5 rounded-xl border border-amber-200/80 text-center">
+                                                @elseif ($isPendingBoost)
+                                                    <div class="w-full py-1.5 px-2.5 rounded-xl text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 text-center">
                                                         Menunggu Verifikasi Boost
                                                     </div>
-                                                @elseif ($listing->status === 'available' && ! $hasActiveOrPendingAuction)
+                                                @elseif ($listing->status === 'available' && ! $hasBlockingAuction)
                                                     <a href="{{ route('boost.create', $listing->id) }}"
                                                        class="w-full py-1.5 px-2.5 rounded-xl text-xs font-black bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer">
                                                         <span>Boost Iklan (Rp5.000 / 30 Hari)</span>
@@ -184,11 +182,11 @@
                                                         <span>Sesi Lelang Aktif</span>
                                                         <span>Lihat &rarr;</span>
                                                     </a>
-                                                @elseif ($hasActiveOrPendingAuction && $listing->auction->status === 'pending_approval')
-                                                    <div class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1.5 rounded-xl border border-emerald-200/80 text-center">
+                                                @elseif ($isPendingAuction)
+                                                    <div class="w-full py-1.5 px-2.5 rounded-xl text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 text-center">
                                                         Menunggu Verifikasi Lelang
                                                     </div>
-                                                @elseif ($listing->status === 'available' && ! $listing->isCurrentlyBoosted() && ! $hasPendingBoost)
+                                                @elseif ($listing->status === 'available' && ! $listing->isCurrentlyBoosted() && ! $isPendingBoost)
                                                     <a href="{{ route('auctions.payment.create', $listing->id) }}"
                                                        class="w-full py-1.5 px-2.5 rounded-xl text-xs font-black bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer">
                                                         <span>Buka Lelang (Rp5.000)</span>
