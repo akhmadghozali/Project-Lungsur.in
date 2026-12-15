@@ -28,6 +28,10 @@ class BoostPaymentController extends Controller
             );
         }
 
+        if ($blocked = $this->guardListingEligibility($listing)) {
+            return $blocked;
+        }
+
         // 3. Cek apakah iklan sedang aktif di-boost
         if ($listing->isCurrentlyBoosted()) {
             $formattedDate = $listing->boosted_until
@@ -66,6 +70,10 @@ class BoostPaymentController extends Controller
                 'warning',
                 'Anda harus berada dalam Mode Penjual untuk mengirim bukti pembayaran boost.'
             );
+        }
+
+        if ($blocked = $this->guardListingEligibility($listing)) {
+            return $blocked;
         }
 
         // Cegah duplikasi submit jika sudah aktif atau sedang pending
@@ -110,6 +118,32 @@ class BoostPaymentController extends Controller
             'success',
             "Bukti pembayaran boost untuk \"{$listing->title}\" (Invoice: {$invoiceCode}) berhasil dikirim! Iklan akan otomatis diprioritaskan di atas selama 30 hari begitu disetujui Admin."
         );
+    }
+
+    /**
+     * Pastikan iklan berstatus tersedia dan tidak sedang dalam sesi/antrean lelang.
+     */
+    private function guardListingEligibility(Listing $listing): ?RedirectResponse
+    {
+        if ($listing->status !== 'available') {
+            return redirect()->route('dashboard')->with(
+                'warning',
+                "Iklan \"{$listing->title}\" saat ini berstatus \"{$listing->status}\" sehingga tidak dapat di-boost."
+            );
+        }
+
+        $auction = $listing->auction()->with('latestPayment')->first();
+        if ($auction && (
+            in_array($auction->status, ['active', 'pending_approval', 'closed'], true)
+            || ($auction->latestPayment && $auction->latestPayment->isPending())
+        )) {
+            return redirect()->route('dashboard')->with(
+                'warning',
+                "Iklan \"{$listing->title}\" sudah terdaftar atau sedang dalam antrean verifikasi lelang, sehingga tidak dapat diajukan Boost secara bersamaan."
+            );
+        }
+
+        return null;
     }
 }
 
