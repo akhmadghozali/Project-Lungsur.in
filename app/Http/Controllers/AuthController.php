@@ -254,7 +254,7 @@ class AuthController extends Controller
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'campus' => ['required', 'string', 'max:150'],
             'custom_campus' => ['nullable', 'required_if:campus,Lainnya', 'string', 'max:150'],
-            'ktm_file' => ['nullable', 'image', 'mimes:jpeg,jpg,png', 'max:2048'],
+            'ktm_file' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:2048'],
         ], [
             'name.required' => 'Nama lengkap wajib diisi.',
             'email.required' => 'Alamat email wajib diisi.',
@@ -264,7 +264,8 @@ class AuthController extends Controller
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
             'campus.required' => 'Asal kampus wajib dipilih/diisi.',
             'custom_campus.required_if' => 'Nama kampus wajib diisi jika memilih Kampus Lainnya.',
-            'ktm_file.image' => 'Berkas KTM harus berupa gambar (JPG/PNG).',
+            'ktm_file.image' => 'Berkas KTM harus berupa gambar (JPG, PNG, atau WEBP).',
+            'ktm_file.mimes' => 'Format berkas KTM harus JPG, JPEG, PNG, atau WEBP.',
             'ktm_file.max' => 'Ukuran berkas KTM maksimal 2 MB.',
         ]);
 

@@ -1408,12 +1408,12 @@
                     if (!file) return;
                     this.ktmError = '';
 
-                    const allowedTypes = ['image/jpeg', 'image/png', 'image/jpg'];
+                    const allowedTypes = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp'];
                     const lowerName = (file.name || '').toLowerCase();
-                    const hasValidExt = /\.(jpe?g|png)$/i.test(lowerName);
+                    const hasValidExt = /\.(jpe?g|png|webp)$/i.test(lowerName);
 
                     if (!allowedTypes.includes(file.type) || !hasValidExt) {
-                        this.ktmError = 'Format berkas tidak didukung (PDF/dokumen tidak diperbolehkan). Harap unggah foto KTM berformat JPG atau PNG.';
+                        this.ktmError = 'Format berkas tidak didukung (PDF/dokumen tidak diperbolehkan). Harap unggah foto KTM berformat JPG, PNG, atau WEBP.';
                         this.ktmPreview = null;
                         this.ktmFileName = '';
                         this.ktmFileSize = '';
