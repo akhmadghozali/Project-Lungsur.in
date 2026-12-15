@@ -111,6 +111,13 @@ class IklanController extends Controller
             );
         }
 
+        if ($listing->status === 'sold') {
+            return redirect()->route('dagangan.index')->with(
+                'warning',
+                "Iklan '{$listing->title}' sudah berstatus Terjual secara permanen dan tidak dapat diedit."
+            );
+        }
+
         $categories = Category::orderBy('name')->get();
         $listing->load('images');
 
@@ -130,6 +137,13 @@ class IklanController extends Controller
     public function update(StoreListingRequest $request, Listing $listing): RedirectResponse
     {
         abort_if($listing->user_id !== Auth::id(), 403, 'Anda tidak memiliki hak untuk memperbarui iklan ini.');
+
+        if ($listing->status === 'sold') {
+            return redirect()->route('dagangan.index')->with(
+                'warning',
+                "Iklan '{$listing->title}' sudah berstatus Terjual secara permanen dan tidak dapat diperbarui."
+            );
+        }
 
         $validated = $request->validated();
         $newUploadedFilePaths = [];

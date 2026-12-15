@@ -54,7 +54,7 @@ class AuthLoginTest extends TestCase
             ->assertJsonPath('status', 'error')
             ->assertJsonPath(
                 'message',
-                'Email atau kata sandi yang Anda masukkan tidak sesuai.'
+                'Email atau kata sandi salah.'
             );
 
         // Memastikan pengguna tidak berhasil login

@@ -23,8 +23,42 @@
              offerWantedTitle: '',
              offerBuyerName: '',
              offerSubmitting: false,
-             showArchivedListings: false,
              showArchivedAuctions: true,
+             showSoldModal: false,
+             soldTitle: '',
+             soldBuyerName: '',
+             soldBuyerId: '',
+             soldAction: '',
+             soldIsBoosted: false,
+             soldSubmitting: false,
+             openSoldModal(selectId, title, action, isBoosted) {
+                 const sel = document.getElementById(selectId);
+                 if (!sel || !sel.value) {
+                     if (sel && typeof sel.reportValidity === 'function') sel.reportValidity();
+                     return;
+                 }
+                 this.soldBuyerId = sel.value;
+                 this.soldBuyerName = sel.options[sel.selectedIndex]?.text?.trim() || 'Pembeli terpilih';
+                 this.soldTitle = title;
+                 this.soldAction = action;
+                 this.soldIsBoosted = Boolean(isBoosted);
+                 this.soldSubmitting = false;
+                 this.showSoldModal = true;
+                 document.body.style.overflow = 'hidden';
+             },
+             closeSoldModal() {
+                 this.showSoldModal = false;
+                 this.soldSubmitting = false;
+                 document.body.style.overflow = '';
+             },
+             confirmSold() {
+                 if (!this.soldAction || !this.soldBuyerId || this.soldSubmitting) return;
+                 this.soldSubmitting = true;
+                 const form = document.getElementById('hidden-sold-form');
+                 form.action = this.soldAction;
+                 form.querySelector('input[name=\'buyer_id\']').value = this.soldBuyerId;
+                 form.submit();
+             },
              openOfferModal(adId, adTitle, buyerName) {
                  this.offerWantedAdId = adId;
                  this.offerWantedTitle = adTitle;
@@ -191,12 +225,9 @@
                                             </a>
                                         @else
                                             <div class="flex-1 space-y-1.5">
-                                                <form method="POST" action="{{ route('dashboard.listings.status', $listing->id) }}#listing-{{ $listing->id }}">
-                                                    @csrf
-                                                    @method('PATCH')
-                                                    @if ($listing->status === 'available')
-                                                        <input type="hidden" name="status" value="sold">
-                                                        <select name="buyer_id" required class="w-full mb-1.5 py-1 px-1.5 rounded-lg text-xs border border-slate-300">
+                                                @if ($listing->status === 'available')
+                                                    <form @submit.prevent="openSoldModal('dagangan-buyer-select-{{ $listing->id }}', '{{ addslashes($listing->title) }}', '{{ route('dashboard.listings.status', $listing->id) }}#listing-{{ $listing->id }}', {{ $listing->isCurrentlyBoosted() ? 'true' : 'false' }})">
+                                                        <select id="dagangan-buyer-select-{{ $listing->id }}" name="buyer_id" required class="w-full mb-1.5 py-1 px-1.5 rounded-lg text-xs border border-slate-300 bg-white">
                                                             <option value="">Pilih pembeli</option>
                                                             @foreach ($buyers as $b)
                                                                 <option value="{{ $b->id }}">{{ $b->name }}</option>
@@ -205,42 +236,36 @@
                                                         <button type="submit" class="w-full py-1 px-2 rounded-lg text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 cursor-pointer">
                                                             Tandai Terjual
                                                         </button>
-                                                    @elseif ($listing->status === 'sold')
-                                                        <input type="hidden" name="status" value="available">
-                                                        <button type="submit" class="w-full py-1.5 px-2 rounded-lg text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 cursor-pointer">
-                                                            Jadikan Tersedia
-                                                        </button>
-                                                    @endif
-                                                </form>
-                                                @if (in_array($listing->status, ['available', 'sold'], true))
-                                                    <form method="POST" action="{{ route('dashboard.listings.status', $listing->id) }}#listing-{{ $listing->id }}">
-                                                        @csrf
-                                                        @method('PATCH')
-                                                        <input type="hidden" name="status" value="archived">
-                                                        <button type="submit" class="w-full py-1 px-2 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 cursor-pointer">
-                                                            Arsipkan
-                                                        </button>
                                                     </form>
+                                                @elseif ($listing->status === 'sold')
+                                                    <div class="w-full py-1.5 px-2.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 text-xs">
+                                                        <p class="font-bold text-slate-800">Terjual</p>
+                                                        @if ($listing->buyer)
+                                                            <p class="text-[11px] text-slate-500 truncate">Pembeli: {{ $listing->buyer->name }}</p>
+                                                        @endif
+                                                    </div>
                                                 @endif
                                             </div>
                                         @endif
 
-                                        <a href="{{ route('iklan.edit', $listing->id) }}"
-                                           class="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50 border border-blue-200 transition"
-                                           title="Edit Iklan">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-                                            </svg>
-                                        </a>
+                                        @if ($listing->status !== 'sold')
+                                            <a href="{{ route('iklan.edit', $listing->id) }}"
+                                               class="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50 border border-blue-200 transition"
+                                               title="Edit Iklan">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                                </svg>
+                                            </a>
 
-                                        <button type="button"
-                                                @click="openDeleteModal('{{ addslashes($listing->title) }}', '{{ route('dashboard.listings.destroy', $listing->id) }}')"
-                                                class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 border border-rose-200 transition cursor-pointer"
-                                                title="Hapus Iklan">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                                            </svg>
-                                        </button>
+                                            <button type="button"
+                                                    @click="openDeleteModal('{{ addslashes($listing->title) }}', '{{ route('dashboard.listings.destroy', $listing->id) }}')"
+                                                    class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 border border-rose-200 transition cursor-pointer"
+                                                    title="Hapus Iklan">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                                </svg>
+                                            </button>
+                                        @endif
                                     </div>
                                 </div>
                             @endforeach
@@ -265,50 +290,6 @@
                                 <span>Pasang Iklan Pertamamu</span>
                                 <span>&rarr;</span>
                             </a>
-                        </div>
-                    @endif
-
-                    @if (isset($archivedListings) && $archivedListings->count() > 0)
-                        <div class="pt-4 border-t border-slate-200 space-y-4">
-                            <button type="button"
-                                    @click="showArchivedListings = !showArchivedListings"
-                                    class="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-left transition cursor-pointer">
-                                <div class="flex items-center gap-2.5">
-                                    <span class="text-xs sm:text-sm font-black text-slate-800">Arsip Iklan Selesai</span>
-                                    <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700">{{ $archivedListingsCount }}</span>
-                                </div>
-                                <span class="text-xs font-bold text-slate-600" x-text="showArchivedListings ? 'Sembunyikan' : 'Tampilkan'"></span>
-                            </button>
-
-                            <div x-show="showArchivedListings" x-cloak class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                                @foreach ($archivedListings as $arch)
-                                    <div class="border border-slate-200 rounded-2xl p-3.5 bg-slate-50/70 flex flex-col justify-between space-y-3">
-                                        <div class="space-y-1.5">
-                                            <div class="flex items-center justify-between text-[11px]">
-                                                <span class="font-semibold text-slate-600">{{ $arch->category->name ?? 'Lainnya' }}</span>
-                                                <span class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase bg-slate-700 text-white">Diarsipkan</span>
-                                            </div>
-                                            <h3 class="font-bold text-sm text-slate-900 line-clamp-1">{{ $arch->title }}</h3>
-                                            <p class="text-sm font-black text-slate-700">Rp {{ number_format($arch->price, 0, ',', '.') }}</p>
-                                        </div>
-                                        <div class="flex items-center gap-2 pt-2 border-t border-slate-200/80">
-                                            <a href="{{ route('listings.show', $arch->id) }}" class="flex-1 py-1.5 px-3 rounded-xl text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-center transition">
-                                                Detail
-                                            </a>
-                                            @if (!$arch->auction || $arch->auction->status !== 'closed')
-                                                <form method="POST" action="{{ route('dashboard.listings.status', $arch->id) }}">
-                                                    @csrf
-                                                    @method('PATCH')
-                                                    <input type="hidden" name="status" value="available">
-                                                    <button type="submit" class="py-1.5 px-3 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition cursor-pointer">
-                                                        Aktifkan
-                                                    </button>
-                                                </form>
-                                            @endif
-                                        </div>
-                                    </div>
-                                @endforeach
-                            </div>
                         </div>
                     @endif
                 </div>
@@ -495,6 +476,44 @@
             @csrf
             @method('DELETE')
         </form>
+
+        {{-- Hidden sold confirmation form --}}
+        <form id="hidden-sold-form" method="POST" action="" class="hidden">
+            @csrf
+            @method('PATCH')
+            <input type="hidden" name="status" value="sold">
+            <input type="hidden" name="buyer_id" value="">
+        </form>
+
+        {{-- Modal Konfirmasi Tandai Terjual --}}
+        <div x-show="showSoldModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4" @keydown.escape.window="closeSoldModal()">
+            <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-xs" @click="closeSoldModal()"></div>
+            <div class="relative bg-white rounded-2xl shadow-2xl border border-slate-100 w-full max-w-sm p-6 text-center space-y-4">
+                <div class="mx-auto w-14 h-14 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center">
+                    <svg class="w-7 h-7 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <div class="space-y-1.5">
+                    <h3 class="text-lg font-black text-slate-900">Konfirmasi Barang Terjual?</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        Barang <span class="font-bold text-slate-900" x-text="'\"' + soldTitle + '\"'"></span> akan ditandai terjual kepada <span class="font-bold text-slate-900" x-text="soldBuyerName"></span>.
+                    </p>
+                    <p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+                        Status <strong>Terjual</strong> bersifat permanen dan tidak dapat diaktifkan kembali, diedit, atau dihapus.
+                        <span x-show="soldIsBoosted" class="block mt-1 font-semibold">Masa aktif Boost iklan ini juga akan dihentikan otomatis.</span>
+                    </p>
+                </div>
+                <div class="flex items-center gap-3 pt-2">
+                    <button type="button" @click="closeSoldModal()" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-sm transition cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="button" @click="confirmSold()" :disabled="soldSubmitting" class="flex-1 py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white font-bold text-sm transition shadow-md shadow-amber-500/20 cursor-pointer">
+                        <span x-text="soldSubmitting ? 'Menyimpan...' : 'Ya, Terjual'"></span>
+                    </button>
+                </div>
+            </div>
+        </div>
 
         {{-- Modal Konfirmasi Hapus --}}
         <div x-show="showDeleteModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4">

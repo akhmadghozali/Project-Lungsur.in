@@ -28,7 +28,15 @@ class BoostPaymentController extends Controller
             );
         }
 
-        // 3. Cek apakah iklan sedang aktif di-boost
+        // 3. Hanya iklan tersedia yang boleh diajukan Boost
+        if ($listing->status !== 'available') {
+            return redirect()->route('dagangan.index')->with(
+                'warning',
+                "Iklan \"{$listing->title}\" sudah tidak berstatus tersedia sehingga tidak dapat diajukan Boost."
+            );
+        }
+
+        // 4. Cek apakah iklan sedang aktif di-boost
         if ($listing->isCurrentlyBoosted()) {
             $formattedDate = $listing->boosted_until
                 ? $listing->boosted_until->translatedFormat('d F Y - H:i') . ' WIB'
@@ -65,6 +73,13 @@ class BoostPaymentController extends Controller
             return redirect()->route('dashboard')->with(
                 'warning',
                 'Anda harus berada dalam Mode Penjual untuk mengirim bukti pembayaran boost.'
+            );
+        }
+
+        if ($listing->status !== 'available') {
+            return redirect()->route('dagangan.index')->with(
+                'warning',
+                "Iklan \"{$listing->title}\" sudah tidak berstatus tersedia sehingga tidak dapat diajukan Boost."
             );
         }
 

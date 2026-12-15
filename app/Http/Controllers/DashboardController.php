@@ -42,7 +42,7 @@ class DashboardController extends Controller
         // 2. Data Khusus MODE PENJUAL (pisahkan iklan aktif vs arsip)
         $myListings = $user->listings()
             ->where('status', '!=', 'archived')
-            ->with(['category', 'images', 'latestBoostPayment', 'auction.latestPayment'])
+            ->with(['category', 'images', 'buyer', 'latestBoostPayment', 'auction.latestPayment'])
             ->latest()
             ->paginate(8)
             ->withQueryString();
@@ -168,10 +168,18 @@ class DashboardController extends Controller
             ->latest()
             ->get();
 
+        // Riwayat penjualan (barang milik penjual yang sudah terjual)
+        $soldListings = $user->listings()
+            ->where('status', 'sold')
+            ->with(['buyer', 'category', 'images'])
+            ->latest('updated_at')
+            ->get();
+
         return view('dashboard.history', compact(
             'user',
             'purchasedListings',
-            'wonAuctions'
+            'wonAuctions',
+            'soldListings'
         ));
     }
 
@@ -221,6 +229,16 @@ class DashboardController extends Controller
 
     $listing->loadMissing('auction');
 
+    if ($listing->status === 'sold') {
+        return redirect()->to($targetUrl)
+            ->with('warning', "Iklan '{$listing->title}' sudah berstatus Terjual secara permanen dan tidak dapat diubah kembali.");
+    }
+
+    if ($listing->status === 'archived') {
+        return redirect()->to($targetUrl)
+            ->with('warning', "Iklan '{$listing->title}' telah diarsipkan dan tidak dapat diaktifkan kembali.");
+    }
+
     if ($listing->status === 'lelang' && $listing->auction && $listing->auction->status === 'active') {
         return redirect()->to($targetUrl)
             ->with('warning', "Iklan '{$listing->title}' sedang dalam sesi lelang aktif sehingga statusnya tidak dapat diubah langsung.");
@@ -233,7 +251,7 @@ class DashboardController extends Controller
 
     try {
         $validated = $request->validate([
-            'status' => ['required', 'in:available,sold,booked,archived'],
+            'status' => ['required', 'in:available,sold,booked'],
             'buyer_id' => ['nullable', 'required_if:status,sold', 'integer', 'exists:users,id'],
         ], [
             'status.required' => 'Status iklan wajib diisi.',
@@ -241,8 +259,6 @@ class DashboardController extends Controller
             'buyer_id.required_if' => 'Pilih pembeli terlebih dahulu.',
             'buyer_id.exists' => 'Data pembeli tidak ditemukan.',
         ]);
-
-
 
         if ($validated['status'] === 'sold') {
             $validBuyer = $listing->conversations()
@@ -258,18 +274,25 @@ class DashboardController extends Controller
             }
         }
 
-        $listing->update([
+        $updateData = [
             'status' => $validated['status'],
             'buyer_id' => $validated['status'] === 'sold'
                 ? $validated['buyer_id']
                 : null,
-        ]);
+        ];
+
+        // Jika barang terjual sebelum masa Boost berakhir, hentikan Boost otomatis tanpa menghapus catatan pembayaran.
+        if ($validated['status'] === 'sold') {
+            $updateData['is_boosted'] = false;
+            $updateData['boosted_until'] = null;
+        }
+
+        $listing->update($updateData);
 
         $statusLabel = [
             'available' => 'Tersedia',
             'sold' => 'Terjual',
             'booked' => 'Dibooking',
-            'archived' => 'Diarsipkan',
         ][$validated['status']];
 
         return redirect()->to($targetUrl)
@@ -293,6 +316,13 @@ class DashboardController extends Controller
     public function destroyListing(Listing $listing): RedirectResponse
     {
         abort_if((int) $listing->user_id !== (int) Auth::id(), 403, 'Anda tidak memiliki hak untuk menghapus iklan ini.');
+
+        if ($listing->status === 'sold') {
+            return back()->with(
+                'warning',
+                "Iklan '{$listing->title}' sudah berstatus Terjual secara permanen dan tidak dapat dihapus."
+            );
+        }
 
         $title = $listing->title;
         $listing->delete();

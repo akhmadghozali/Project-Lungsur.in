@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 
 class NotificationController extends Controller
 {
@@ -62,7 +63,9 @@ class NotificationController extends Controller
     public function markAsRead(string $id): JsonResponse
     {
         $user = Auth::user();
-        $notification = $user->notifications()->where('id', $id)->first();
+        $notification = Str::isUuid($id)
+            ? $user->notifications()->where('id', $id)->first()
+            : null;
 
         if ($notification && is_null($notification->read_at)) {
             $notification->markAsRead();
