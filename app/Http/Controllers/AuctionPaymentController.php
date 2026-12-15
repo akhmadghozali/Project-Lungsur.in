@@ -48,7 +48,7 @@ class AuctionPaymentController extends Controller
             if ($item->status !== 'available') {
                 return false;
             }
-            if ($item->isCurrentlyBoosted() || ($item->latestBoostPayment && $item->latestBoostPayment->status === 'pending')) {
+            if ($item->isCurrentlyBoosted() || ($item->latestBoostPayment && $item->latestBoostPayment->isPending())) {
                 return false;
             }
             if (! $item->auction) {
@@ -240,14 +240,15 @@ class AuctionPaymentController extends Controller
         if ($listing->isCurrentlyBoosted()) {
             return redirect()->route('dashboard')->with(
                 'warning',
-                "Barang \"{$listing->title}\" sedang aktif di-Boost sehingga tidak dapat dibuka sebagai lelang secara bersamaan."
+                "Iklan \"{$listing->title}\" sedang aktif di-Boost sehingga tidak dapat dibuka sebagai sesi lelang secara bersamaan."
             );
         }
 
-        if ($listing->boostPayments()->where('status', 'pending')->exists()) {
+        $pendingBoost = $listing->boostPayments()->where('status', 'pending')->latest()->first();
+        if ($pendingBoost) {
             return redirect()->route('dashboard')->with(
                 'warning',
-                "Barang \"{$listing->title}\" sedang dalam antrean verifikasi pembayaran Boost sehingga tidak dapat diajukan buka lelang secara bersamaan."
+                "Iklan \"{$listing->title}\" memiliki pengajuan Boost (Invoice: {$pendingBoost->invoice_code}) yang sedang diverifikasi Admin sehingga tidak dapat dibuka sebagai lelang secara bersamaan."
             );
         }
 

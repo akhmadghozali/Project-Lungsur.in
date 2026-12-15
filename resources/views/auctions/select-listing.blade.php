@@ -72,7 +72,8 @@
                         $isPendingApproval = $auction && ($auction->status === 'pending_approval' || ($latestPayment && $latestPayment->isPending()));
                         $isClosedAuction = $auction && $auction->status === 'closed';
                         $isRejectedPayment = $auction && $latestPayment && $latestPayment->isRejected();
-                        $isEligible = $item->status === 'available' && ! $isActiveAuction && ! $isPendingApproval && ! $isClosedAuction;
+                        $isBoostedOrPending = $item->isCurrentlyBoosted() || ($item->latestBoostPayment && $item->latestBoostPayment->isPending());
+                        $isEligible = $item->status === 'available' && ! $isBoostedOrPending && ! $isActiveAuction && ! $isPendingApproval && ! $isClosedAuction;
                     @endphp
 
                     <div class="bg-white rounded-2xl border {{ $isEligible ? 'border-slate-200 hover:border-emerald-400 hover:shadow-md' : 'border-slate-200/70 opacity-85' }} overflow-hidden flex flex-col justify-between transition">
@@ -94,13 +95,29 @@
                                             <x-icon name="gavel" class="w-3 h-3" />
                                             <span>Sedang Dilelang</span>
                                         </span>
-                                    @elseif ($isPendingApproval)
+                                    @elseif ($item->isCurrentlyBoosted())
+                                <div class="w-full py-2.5 px-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-bold text-xs text-center">
+                                    Sedang Aktif Di-Boost (Tidak Bisa Dilelang)
+                                </div>
+                            @elseif ($item->latestBoostPayment && $item->latestBoostPayment->isPending())
+                                <div class="w-full py-2.5 px-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-bold text-xs text-center">
+                                    Menunggu Verifikasi Boost
+                                </div>
+                            @elseif ($isPendingApproval)
                                         <span class="px-2.5 py-1 rounded-full bg-amber-500 text-white text-[10px] font-black uppercase shadow-xs">
                                             Menunggu Verifikasi Admin
                                         </span>
                                     @elseif ($isClosedAuction)
                                         <span class="px-2.5 py-1 rounded-full bg-slate-700 text-white text-[10px] font-black uppercase shadow-xs">
                                             Lelang Selesai
+                                        </span>
+                                    @elseif ($item->isCurrentlyBoosted())
+                                        <span class="px-2.5 py-1 rounded-full bg-amber-500 text-white text-[10px] font-black uppercase shadow-xs">
+                                            Sedang Di-Boost
+                                        </span>
+                                    @elseif ($item->latestBoostPayment && $item->latestBoostPayment->isPending())
+                                        <span class="px-2.5 py-1 rounded-full bg-amber-500 text-white text-[10px] font-black uppercase shadow-xs">
+                                            Menunggu Verifikasi Boost
                                         </span>
                                     @elseif ($item->status === 'available')
                                         <span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[10px] font-black uppercase shadow-xs">
@@ -154,6 +171,14 @@
                                     <span>Lihat Sesi Lelang</span>
                                     <span>&rarr;</span>
                                 </a>
+                            @elseif ($item->isCurrentlyBoosted())
+                                <div class="w-full py-2.5 px-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-bold text-xs text-center">
+                                    Sedang Aktif Di-Boost (Tidak Bisa Dilelang)
+                                </div>
+                            @elseif ($item->latestBoostPayment && $item->latestBoostPayment->isPending())
+                                <div class="w-full py-2.5 px-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-bold text-xs text-center">
+                                    Menunggu Verifikasi Boost
+                                </div>
                             @elseif ($isPendingApproval)
                                 <div class="w-full py-2.5 px-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-bold text-xs text-center">
                                     ⏳ Sedang Diverifikasi Admin
